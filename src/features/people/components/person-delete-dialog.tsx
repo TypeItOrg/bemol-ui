@@ -18,6 +18,7 @@ import {
 import { PEOPLE_ERROR_MESSAGES } from "@features/people/constants/error-messages.constants";
 import { safelyRunAction } from "@common/utils/safe-action.util";
 import { deletePersonAction } from "../actions/delete-person.action";
+import type { PeopleScope } from "../utils/people-scope.util";
 
 type PersonDeleteDialogProps = {
   institutionId: string;
@@ -27,6 +28,7 @@ type PersonDeleteDialogProps = {
   onOpenChange: (open: boolean) => void;
   onDeleted: () => void;
   trigger?: React.ReactElement;
+  scope?: PeopleScope;
 };
 
 export function PersonDeleteDialog({
@@ -37,9 +39,11 @@ export function PersonDeleteDialog({
   onOpenChange,
   onDeleted,
   trigger,
+  scope = "admin",
 }: PersonDeleteDialogProps): React.ReactElement {
   const [isPending, startTransition] = React.useTransition();
   const [error, setError] = React.useState<string>();
+  const buttonSize = scope === "institutional" ? "lg" : "default";
 
   function handleOpenChange(nextOpen: boolean): void {
     if (isPending && !nextOpen) return;
@@ -54,7 +58,7 @@ export function PersonDeleteDialog({
 
     startTransition(async () => {
       const result = await safelyRunAction(
-        deletePersonAction(institutionId, personId),
+        deletePersonAction(institutionId, personId, scope),
         PEOPLE_ERROR_MESSAGES.DELETE_FALLBACK,
       );
 
@@ -89,8 +93,10 @@ export function PersonDeleteDialog({
         ) : null}
 
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>Cancelar</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" disabled={isPending} onClick={handleDelete}>
+          <AlertDialogCancel size={buttonSize} disabled={isPending}>
+            Cancelar
+          </AlertDialogCancel>
+          <AlertDialogAction size={buttonSize} variant="destructive" disabled={isPending} onClick={handleDelete}>
             {isPending ? "Eliminando..." : "Eliminar usuario"}
           </AlertDialogAction>
         </AlertDialogFooter>
