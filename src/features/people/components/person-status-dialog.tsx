@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CircleAlertIcon } from "lucide-react";
+import { CircleAlertIcon, UserCheckIcon, UserXIcon } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@common/components/ui/alert";
 import {
@@ -14,6 +14,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@common/components/ui/alert-dialog";
+import { cn } from "@common/utils/cn.util";
 import { safelyRunAction } from "@common/utils/safe-action.util";
 import { updatePersonStatusAction } from "@features/people/actions/update-person-status.action";
 import { PEOPLE_ERROR_MESSAGES } from "@features/people/constants/error-messages.constants";
@@ -71,11 +72,27 @@ export function PersonStatusDialog({
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
+          <div
+            className={cn(
+              "flex size-12 items-center justify-center rounded-2xl mb-1",
+              nextEnabled ? "bg-emerald-500/10 text-emerald-600" : "bg-destructive/10 text-destructive",
+            )}
+          >
+            {nextEnabled ? <UserCheckIcon className="size-6" /> : <UserXIcon className="size-6" />}
+          </div>
           <AlertDialogTitle>{actionLabel}</AlertDialogTitle>
           <AlertDialogDescription>
-            {nextEnabled
-              ? `${personName} recuperará el acceso al portal institucional.`
-              : `${personName} perderá el acceso y se cerrarán todas sus sesiones activas.`}
+            {nextEnabled ? (
+              <>
+                <span className="font-semibold text-foreground">{personName}</span> recuperará el acceso al portal
+                institucional.
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-foreground">{personName}</span> perderá el acceso y se cerrarán todas
+                sus sesiones activas.
+              </>
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
