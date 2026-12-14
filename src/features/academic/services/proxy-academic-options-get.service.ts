@@ -3,19 +3,11 @@ import { z } from "zod";
 import { createPassthroughResponse } from "@common/utils/create-passthrough-response.util";
 
 import { academicApiFetch } from "@features/academic/services/academic-api-fetch.service";
+import { ACADEMIC_OPTION_OPERATIONS } from "@features/academic/types/academic-option-operation.types";
 import { getAcademicApiBase, type AcademicScope } from "@features/academic/utils/academic-scope.util";
 
 const academicOptionsRequestSchema = z.object({
-  operation: z
-    .enum([
-      "COURSE_CREATE",
-      "COURSE_UPDATE",
-      "STUDY_PLAN_CREATE",
-      "STUDY_PLAN_CURRICULUM_UPDATE",
-      "ENROLLMENT_PERIOD_CREATE",
-      "ENROLLMENT_PERIOD_UPDATE",
-    ])
-    .optional(),
+  operation: z.enum(ACADEMIC_OPTION_OPERATIONS).optional(),
   resource: z.enum(["training-paths", "academic-spaces", "study-plans", "academic-years", "instruments"]),
   institutionId: z.uuid(),
   active: z.enum(["true", "false", "all"]).default("true"),

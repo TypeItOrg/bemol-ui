@@ -20,19 +20,15 @@ const EMAIL_VERIFICATION_ENDPOINTS = {
 } as const;
 
 async function submit(endpoint: string, data: unknown): Promise<EmailVerificationState> {
-  let response: Response;
-
-  try {
-    response = await authenticatedApiFetch(endpoint, undefined, {
+  const error = await getResponseErrorActionState(
+    authenticatedApiFetch(endpoint, undefined, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
-    });
-  } catch {
-    return { error: INSTITUTIONAL_AUTH_ERROR_MESSAGES.EMAIL_VERIFICATION_REQUEST_FAILED };
-  }
-
-  const error = await getResponseErrorActionState(response, FIELDS, INSTITUTIONAL_AUTH_ERROR_MESSAGES.EMAIL_VERIFICATION_REQUEST_FAILED);
+    }),
+    FIELDS,
+    INSTITUTIONAL_AUTH_ERROR_MESSAGES.EMAIL_VERIFICATION_REQUEST_FAILED,
+  );
 
   return error ?? { success: true };
 }

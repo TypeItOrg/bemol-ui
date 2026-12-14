@@ -117,7 +117,6 @@ export function parseAcademicPaginationParams(
   resource: AcademicCollectionResource = AcademicResource.ACADEMIC_YEAR,
 ): AcademicPaginationParams {
   const pagination = parsePaginationQuery(searchParams, {
-    allowedPageSizes: new Set<number>(ACADEMIC_PAGE_SIZE_OPTIONS),
     defaultSize: DEFAULT_PAGE_SIZE,
   });
 

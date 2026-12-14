@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 
 import { createPassthroughResponse } from "@common/utils/create-passthrough-response.util";
 

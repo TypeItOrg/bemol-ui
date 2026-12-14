@@ -1,4 +1,4 @@
-import { AcademicScope } from "@features/academic/utils/academic-scope.util";
+import type { AcademicScope } from "@features/academic/utils/academic-scope.util";
 import type { EnrollmentApplicationCourse } from "@features/enrollment-applications/types/enrollment-application-course.types";
 
 export type EnrollmentApplicationCourseDialogProps = {

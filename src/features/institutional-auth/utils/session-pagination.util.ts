@@ -7,7 +7,6 @@ export const SESSIONS_PAGE_SIZE_OPTIONS = PAGE_SIZE_OPTIONS;
 
 export function parseSessionsPaginationParams(searchParams: PaginationSearchParams): PaginationParams {
   const { page, size } = parsePaginationQuery(searchParams, {
-    allowedPageSizes: new Set<number>(SESSIONS_PAGE_SIZE_OPTIONS),
     defaultSize: DEFAULT_SESSIONS_PAGE_SIZE,
   });
 

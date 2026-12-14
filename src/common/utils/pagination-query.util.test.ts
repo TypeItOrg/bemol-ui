@@ -25,11 +25,12 @@ describe("pagination-query.util", () => {
     });
   });
 
-  it("honors a caller's page sizes and defaults", () => {
-    const options = { allowedPageSizes: new Set([5, 15]), defaultPage: 1, defaultSize: 5 };
+  it("honors a caller's defaults within the shared page-size contract", () => {
+    const options = { defaultPage: 1, defaultSize: 20 as const };
 
-    expect(parsePaginationQuery({}, options)).toEqual({ page: 1, size: 5, search: "" });
-    expect(parsePaginationQuery({ page: "0", size: "15" }, options)).toEqual({ page: 0, size: 15, search: "" });
+    expect(parsePaginationQuery({}, options)).toEqual({ page: 1, size: 20, search: "" });
+    expect(parsePaginationQuery({ page: "0", size: "15" }, options)).toEqual({ page: 0, size: 20, search: "" });
+    expect(parsePaginationQuery({ page: "0", size: "50" }, options)).toEqual({ page: 0, size: 50, search: "" });
   });
 
   it("serializes a trimmed search with URL encoding", () => {

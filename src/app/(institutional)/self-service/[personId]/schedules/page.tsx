@@ -9,7 +9,7 @@ import { parseHttpResponse } from "@common/utils/http-response-error.util";
 
 import { formatStudyPlanLabel } from "@features/academic/utils/study-plan-label.util";
 import { MyWeeklySchedule } from "@features/course-enrollments/components/my-weekly-schedule";
-import { fetchMyWeeklySchedules } from "@features/course-enrollments/services/my-schedules.service";
+import type { fetchMyWeeklySchedules } from "@features/course-enrollments/services/my-schedules.service";
 import type { WeeklyScheduleItem } from "@features/course-enrollments/types/weekly-schedule-item.types";
 import { getScheduleWeek } from "@features/course-enrollments/utils/schedule-week.util";
 import { getSelfServiceApiPath } from "@features/guardian-workspace/services/operating-profile.service";

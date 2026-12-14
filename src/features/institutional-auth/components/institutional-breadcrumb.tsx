@@ -43,6 +43,7 @@ const SEGMENT_LABELS: Readonly<Record<string, string>> = {
   "my-dependents": "Personas a cargo",
   "my-enrollment-applications": "Mis inscripciones",
   "course-enrollments": "Cursadas",
+  reports: "Indicadores y reportes",
   "my-course-enrollments": "Mis materias",
   "my-schedules": "Mis horarios",
   "my-teaching": "Mis clases",

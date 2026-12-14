@@ -2,7 +2,7 @@
 
 import { useCallback, useId, useMemo, type ReactElement } from "react";
 
-import { LibraryBigIcon } from "lucide-react";
+import type { LibraryBigIcon } from "lucide-react";
 
 import { AsyncDropdown } from "@common/components/ui/async-dropdown";
 import { useDataTableNavigation } from "@common/components/ui/data-table-navigation";

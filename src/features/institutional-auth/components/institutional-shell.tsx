@@ -53,7 +53,7 @@ export function InstitutionalShell({
 
   const navigationItems = navigationSections
     .flatMap((section) => section.items)
-    .filter((item) => item.url !== primaryItem.url)
+    .filter((item) => item.url !== primaryItem.url && !item.hideFromMobileShortcuts)
     .slice(0, 4);
 
   function handleSidebarOpenChange(open: boolean): void {

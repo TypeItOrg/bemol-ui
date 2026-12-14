@@ -34,7 +34,6 @@ export type PlatformAccountPaginationParams = PaginationParams & {
 
 export function parsePlatformAccountPaginationParams(searchParams: PlatformAccountSearchParams): PlatformAccountPaginationParams {
   const { page, size, search } = parsePaginationQuery(searchParams, {
-    allowedPageSizes: new Set<number>(PLATFORM_ACCOUNT_PAGE_SIZE_OPTIONS),
     defaultSize: DEFAULT_PLATFORM_ACCOUNT_PAGE_SIZE,
   });
 

@@ -8,7 +8,7 @@ import { DataTableNavigationProvider } from "@common/components/ui/data-table-na
 import { parseHttpResponse } from "@common/utils/http-response-error.util";
 
 import { MySubjects } from "@features/course-enrollments/components/my-subjects";
-import { fetchMyCourseEnrollments } from "@features/course-enrollments/services/course-enrollment.service";
+import type { fetchMyCourseEnrollments } from "@features/course-enrollments/services/course-enrollment.service";
 import { COURSE_ENROLLMENT_STATUS } from "@features/course-enrollments/types/course-enrollment-status.types";
 import {
   parseCourseEnrollmentPaginationParams,

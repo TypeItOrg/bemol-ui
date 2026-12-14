@@ -10,9 +10,9 @@ import { institutionalApiFetch } from "@features/institutional-auth/services/ins
 import { INSTITUTIONAL_PERMISSION } from "@features/institutional-auth/types/institutional-permission.types";
 import { hasInstitutionalPermission } from "@features/institutional-auth/utils/institutional-permission.util";
 import { INSTITUTION_ERROR_MESSAGES } from "@features/institutions/constants/error-messages.constants";
-import type { UploadedInstitutionLogo } from "@features/institutions/types/institution-logo-change.types";
 import type { InstitutionLogoState } from "@features/institutions/types/institution-logo-state.types";
 import type { Institution } from "@features/institutions/types/institution.types";
+import type { UploadedInstitutionLogo } from "@features/institutions/types/uploaded-institution-logo.types";
 import { getInstitutionLogoFileError } from "@features/institutions/utils/institution-logo-form.util";
 import { getInstitutionLogoUrl } from "@features/institutions/utils/institution-logo-url.util";
 

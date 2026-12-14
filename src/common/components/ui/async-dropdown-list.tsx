@@ -6,7 +6,7 @@ import { SearchIcon } from "lucide-react";
 
 import { DropdownEmptyState, ErrorState, LoadingState, VirtualizedDropdownItems } from "@common/components/ui/async-dropdown-virtual-list";
 import { CommandEmpty, CommandGroup, CommandItem } from "@common/components/ui/command";
-import { useAsyncDropdown } from "@common/hooks/use-async-dropdown";
+import type { useAsyncDropdown } from "@common/hooks/use-async-dropdown";
 import type { AsyncDropdownProps } from "@common/types/async-dropdown-props.types";
 import { cn } from "@common/utils/cn.util";
 

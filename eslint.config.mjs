@@ -23,6 +23,10 @@ const explicitImportRestrictions = [
     selector: "TSQualifiedName[left.name='React']",
     message: "Importá el tipo directamente desde react, sin usar React.algo.",
   },
+  {
+    selector: "CallExpression[callee.property.name='boolean'][callee.object.property.name='coerce']",
+    message: "Validá booleanos crudos de formularios sin z.coerce.boolean().",
+  },
 ];
 
 const statementPaddingRules = [
@@ -87,6 +91,39 @@ const eslintConfig = defineConfig([
         "error",
         {
           patterns: [{ group: ["./**", "../**"], message: "Usá los aliases @features, @common, @app o @/." }],
+        },
+      ],
+      "@typescript-eslint/consistent-type-imports": [
+        "error",
+        {
+          prefer: "type-imports",
+          fixStyle: "separate-type-imports",
+        },
+      ],
+    },
+  },
+  {
+    files: ["**/*.test.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/consistent-type-imports": [
+        "error",
+        {
+          prefer: "type-imports",
+          fixStyle: "separate-type-imports",
+          disallowTypeAnnotations: false,
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/app/api/**/*.ts", "src/**/actions/**/*.ts"],
+    ignores: ["**/*.test.ts", "**/*.test.tsx"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        {
+          name: "fetch",
+          message: "Usá authenticatedApiFetch o publicApiFetch para llamadas backend desde el servidor.",
         },
       ],
     },

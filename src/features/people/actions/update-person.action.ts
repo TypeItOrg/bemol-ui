@@ -12,6 +12,7 @@ import { personRoleAssignmentsSchema } from "@features/people/schemas/person-rol
 import { peopleApiFetch } from "@features/people/services/people-api-fetch.service";
 import type { PersonActionState } from "@features/people/types/person-action-state.types";
 import { PERSON_FORM_FIELD_NAMES } from "@features/people/types/person-form-field-name.types";
+import type { RoleAssignment } from "@features/people/types/role-assignment.types";
 import { PeopleScope, getPeoplePath, type PeopleScope as PeopleScopeType } from "@features/people/utils/people-scope.util";
 import { requirePlatformAccount } from "@features/platform-auth/services/get-platform-account.service";
 
@@ -104,9 +105,7 @@ async function updatePersonActionInternal(
   return { success: true };
 }
 
-function parseRoleAssignments(
-  value: FormDataEntryValue | null,
-): import("@features/people/types/role-assignment.types").RoleAssignment[] | null | undefined {
+function parseRoleAssignments(value: FormDataEntryValue | null): RoleAssignment[] | null | undefined {
   if (value === null) {
     return undefined;
   }

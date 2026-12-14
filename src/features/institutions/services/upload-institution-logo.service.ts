@@ -2,7 +2,8 @@ import { putPresignedFile } from "@common/utils/presigned-upload.util";
 
 import { presignInstitutionLogoUploadAction } from "@features/institutions/actions/presign-institution-logo.action";
 import { INSTITUTION_ERROR_MESSAGES } from "@features/institutions/constants/error-messages.constants";
-import type { InstitutionLogoScope, UploadedInstitutionLogo } from "@features/institutions/types/institution-logo-change.types";
+import type { InstitutionLogoScope } from "@features/institutions/types/institution-logo-scope.types";
+import type { UploadedInstitutionLogo } from "@features/institutions/types/uploaded-institution-logo.types";
 import { appendUploadedInstitutionLogo } from "@features/institutions/utils/institution-logo-form.util";
 
 export type InstitutionLogoUploadResult = { logo: UploadedInstitutionLogo; error?: undefined } | { logo?: undefined; error: string };

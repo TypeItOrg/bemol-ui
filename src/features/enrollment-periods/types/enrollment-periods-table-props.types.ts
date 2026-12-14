@@ -1,7 +1,7 @@
 import type { PaginatedResponse } from "@common/types/paginated-response.types";
 
 import type { AcademicYear } from "@features/academic/types/academic-year.types";
-import { AcademicScope } from "@features/academic/utils/academic-scope.util";
+import type { AcademicScope } from "@features/academic/utils/academic-scope.util";
 import { type EnrollmentPeriodStatus } from "@features/enrollment-periods/types/enrollment-period-status.types";
 import type { EnrollmentPeriod } from "@features/enrollment-periods/types/enrollment-period.types";
 

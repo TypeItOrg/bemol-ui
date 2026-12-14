@@ -1,4 +1,4 @@
-import { InstitutionalHostKind } from "@common/services/institutional-host/institutional-host-kind.types";
+import type { InstitutionalHostKind } from "@common/services/institutional-host/institutional-host-kind.types";
 
 export type InstitutionalHost =
   | { kind: InstitutionalHostKind.PLATFORM; hostname: string }

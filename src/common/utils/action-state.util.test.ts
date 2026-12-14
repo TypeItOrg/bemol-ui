@@ -4,16 +4,18 @@ describe("action response errors", () => {
   const fields = ["email", "password"] as const;
 
   it("returns no error state for successful responses", async () => {
-    await expect(getResponseErrorActionState(new Response(null, { status: 204 }), fields, "Fallback")).resolves.toBeUndefined();
+    await expect(getResponseErrorActionState(Promise.resolve(new Response(null, { status: 204 })), fields, "Fallback")).resolves.toBeUndefined();
   });
 
   it("returns backend and recognized field errors", async () => {
-    const response = Response.json(
-      {
-        message: "Credenciales inválidas",
-        fieldErrors: { email: "Correo inválido", ignored: "No mostrar" },
-      },
-      { status: 401 },
+    const response = Promise.resolve(
+      Response.json(
+        {
+          message: "Credenciales inválidas",
+          fieldErrors: { email: "Correo inválido", ignored: "No mostrar" },
+        },
+        { status: 401 },
+      ),
     );
 
     await expect(getResponseErrorActionState(response, fields, "Fallback")).resolves.toEqual({
@@ -27,7 +29,7 @@ describe("action response errors", () => {
       error: "Fallback",
     });
 
-    await expect(getResponseErrorActionState(new Response("not-json", { status: 500 }), fields, "Fallback")).resolves.toEqual({
+    await expect(getResponseErrorActionState(Promise.resolve(new Response("not-json", { status: 500 })), fields, "Fallback")).resolves.toEqual({
       error: "Fallback",
     });
   });

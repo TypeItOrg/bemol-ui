@@ -16,7 +16,7 @@ import { ACADEMIC_DETAIL_COLUMN_ICONS, ACADEMIC_RESOURCE_ICONS } from "@features
 import type { AcademicCollectionResource } from "@features/academic/types/academic-collection-resource.types";
 import type { AcademicLifecycleActionKind } from "@features/academic/types/academic-lifecycle-action-kind.types";
 import { AcademicResource } from "@features/academic/types/academic-resource.types";
-import { ACADEMIC_ROW_ACTION_KIND } from "@features/academic/types/academic-row-action-kind.types";
+import type { ACADEMIC_ROW_ACTION_KIND } from "@features/academic/types/academic-row-action-kind.types";
 import type { AcademicRowAction } from "@features/academic/types/academic-row-action.types";
 import type { AcademicStatusSelection } from "@features/academic/types/academic-status-selection.types";
 import type { AcademicTableColumns } from "@features/academic/types/academic-table-columns.types";
