@@ -76,8 +76,8 @@ export function InstitutionalAcademicDashboard({
     },
     {
       view: "approvals",
-      title: "Espacios curriculares aprobados",
-      description: "Cursadas aprobadas por espacio.",
+      title: "Resultados por espacio curricular",
+      description: "Estudiantes aprobados y regularizados por espacio.",
       icon: CircleCheckIcon,
       entries: approvedSpaces.slice(0, previewSize),
       empty: "Sin aprobaciones",
