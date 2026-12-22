@@ -16,8 +16,8 @@ const copy = {
   icon: GraduationCapIcon,
   singular: "docente",
   plural: "docentes",
-  emptyTitle: "No hay docentes con estudiantes",
-  emptyDescription: "Los docentes con estudiantes en sus clases van a aparecer acá.",
+  emptyTitle: "No hay docentes asignados",
+  emptyDescription: "Los docentes con clases en este ciclo van a aparecer acá.",
 };
 
 export function TeacherReportTable({ data, hasSearch }: { data: PaginatedResponse<TeacherStudentCount>; hasSearch: boolean }): ReactElement {

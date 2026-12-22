@@ -2,6 +2,8 @@ import type { PaginatedResponse } from "@common/types/paginated-response.types";
 import type { PaginationParams } from "@common/types/pagination-params.types";
 import { isValidUuid } from "@common/utils/uuid.util";
 
+import { formatStudyPlanLabel } from "@features/academic/utils/study-plan-label.util";
+import type { ApprovedSpaceCount } from "@features/institutional-reports/types/approved-space-count.types";
 import type { InstrumentEnrollmentCount } from "@features/institutional-reports/types/instrument-enrollment-count.types";
 import type { ReportSearchParams } from "@features/institutional-reports/types/report-search-params.types";
 import type { ReportSection } from "@features/institutional-reports/types/report-section.types";
@@ -57,4 +59,9 @@ export function paginateReport<T>(
 // Most students first, as the API already sends the other reports.
 export function rankInstruments(instruments: readonly InstrumentEnrollmentCount[]): InstrumentEnrollmentCount[] {
   return [...instruments].sort((a, b) => b.totalStudents - a.totalStudents || a.instrumentName.localeCompare(b.instrumentName, "es-AR"));
+}
+
+// Leaves out the space's own name, which the label would take as the plan's.
+export function formatApprovedSpacePlan({ studyPlanName, studyPlanVersion, trainingPathName }: ApprovedSpaceCount): string {
+  return formatStudyPlanLabel({ studyPlanName, studyPlanVersion, trainingPathName });
 }

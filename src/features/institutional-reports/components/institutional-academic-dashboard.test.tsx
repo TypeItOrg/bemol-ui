@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 
 import { InstitutionalAcademicDashboard } from "@features/institutional-reports/components/institutional-academic-dashboard";
 import type { AcademicCycleActivity } from "@features/institutional-reports/types/academic-cycle-activity.types";
+import type { InstitutionalAcademicReport } from "@features/institutional-reports/types/institutional-academic-report.types";
 import type { InstrumentEnrollmentCount } from "@features/institutional-reports/types/instrument-enrollment-count.types";
 
 jest.mock("@features/institutional-reports/components/report-filters", () => ({ ReportFilters: () => null }));
@@ -18,6 +19,7 @@ function renderDashboard(
   history: AcademicCycleActivity[],
   names: string[],
   instruments: InstrumentEnrollmentCount[] = [],
+  report: Partial<InstitutionalAcademicReport> = {},
 ): void {
   render(
     <InstitutionalAcademicDashboard
@@ -28,6 +30,7 @@ function renderDashboard(
         history,
         teachers: names.map((name, index) => ({ id: name, firstName: name, lastName: "Gómez", count: 10 - index })),
         approvedSpaces: [],
+        ...report,
       }}
       instruments={instruments}
     />,
@@ -66,11 +69,30 @@ describe("InstitutionalAcademicDashboard", () => {
     expect(within(items[0]).getByTitle("Guitarra")).toBeInTheDocument();
   });
 
+  it("tells apart the same space in two plans and leaves teachers without students out of the indicator", () => {
+    const space = { name: "Conjunto", studyPlanName: "Plan 2025", studyPlanVersion: 1, academicLevelName: null };
+    renderDashboard(empty, [], [], [], {
+      teachers: [
+        { id: "1", firstName: "Ana", lastName: "Gómez", count: 3 },
+        { id: "2", firstName: "Bruno", lastName: "Paz", count: 0 },
+      ],
+      approvedSpaces: [
+        { ...space, id: "1", trainingPathName: "Profesorado", count: 2 },
+        { ...space, id: "2", trainingPathName: "Tecnicatura", count: 1 },
+      ],
+    });
+
+    const spaces = within(screen.getByRole("list", { name: "Espacios aprobados" })).getAllByRole("listitem");
+    expect(spaces.map((item) => item.textContent)).toEqual(["ConjuntoProfesorado · Plan 20252", "ConjuntoTecnicatura · Plan 20251"]);
+    expect(within(screen.getByRole("list", { name: "Docentes" })).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(screen.getByRole("region", { name: "Indicadores del ciclo" })).getByText("1")).toBeInTheDocument();
+  });
+
   it("explains an empty cycle instead of drawing empty charts", () => {
     renderDashboard(empty, [], []);
 
     expect(screen.getByText("Sin matrícula registrada")).toBeInTheDocument();
     expect(screen.getByText("Sin cursadas")).toBeInTheDocument();
-    expect(screen.getByText("No hay docentes con estudiantes en este ciclo.")).toBeInTheDocument();
+    expect(screen.getByText("No hay docentes asignados en este ciclo.")).toBeInTheDocument();
   });
 });

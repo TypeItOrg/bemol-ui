@@ -14,7 +14,7 @@ import { AcademicReportList } from "@features/institutional-reports/components/a
 import { ReportFilters } from "@features/institutional-reports/components/report-filters";
 import type { InstitutionalAcademicReport } from "@features/institutional-reports/types/institutional-academic-report.types";
 import type { InstrumentEnrollmentCount } from "@features/institutional-reports/types/instrument-enrollment-count.types";
-import { getReportHref, rankInstruments } from "@features/institutional-reports/utils/academic-report.util";
+import { formatApprovedSpacePlan, getReportHref, rankInstruments } from "@features/institutional-reports/utils/academic-report.util";
 import { DashboardEmptyState } from "@features/platform-dashboard/components/dashboard-empty-state";
 
 const previewSize = 5;
@@ -41,7 +41,7 @@ export function InstitutionalAcademicDashboard({
   const summaries = [
     { label: "Estudiantes inscriptos", value: cycle.students, icon: UsersIcon },
     { label: "Cursos con cursadas", value: cycle.courses, icon: BookOpenIcon },
-    { label: "Docentes con estudiantes", value: teachers.length, icon: GraduationCapIcon },
+    { label: "Docentes con estudiantes", value: teachers.filter(({ count }) => count > 0).length, icon: GraduationCapIcon },
     { label: "Aprobaciones", value: cycle.approvals, icon: CircleCheckIcon },
   ];
 
@@ -94,19 +94,25 @@ export function InstitutionalAcademicDashboard({
                 count,
                 icon: <PersonInitialsAvatar firstName={firstName} lastName={lastName} />,
               }))}
-              empty="No hay docentes con estudiantes en este ciclo."
+              empty="No hay docentes asignados en este ciclo."
             />
           </AcademicReportCard>
           <AcademicReportCard
             className="@xl/academic-reports:col-span-2"
             title="Espacios aprobados"
-            description="Cursadas aprobadas por espacio"
+            description="Estudiantes aprobados o promocionados"
             href={getReportHref({ academicYearId: academicYear.id, report: "approvals" })}
           >
             <AcademicReportList
               label="Espacios aprobados"
-              entries={approvedSpaces.slice(0, previewSize).map((space) => ({ ...space, icon: <DataTableIconBadge icon={BookOpenIcon} /> }))}
-              empty="No hay cursadas aprobadas en este ciclo."
+              entries={approvedSpaces.slice(0, previewSize).map((space) => ({
+                id: space.id,
+                name: space.name,
+                detail: formatApprovedSpacePlan(space),
+                count: space.count,
+                icon: <DataTableIconBadge icon={BookOpenIcon} />,
+              }))}
+              empty="No hay estudiantes aprobados en este ciclo."
             />
           </AcademicReportCard>
         </div>
