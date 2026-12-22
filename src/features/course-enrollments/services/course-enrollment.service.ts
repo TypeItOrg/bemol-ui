@@ -53,9 +53,18 @@ export async function fetchMyCourseEnrollments(
 
 export async function fetchInstitutionalCourseEnrollments(
   institutionId: string,
-  params: CourseEnrollmentListParams = {},
+  params: CourseEnrollmentListParams & { academicYearId?: string; instrumentId?: string } = {},
 ): Promise<PaginatedResponse<CourseEnrollment>> {
   const searchParams = courseEnrollmentSearchParams(params);
+
+  if (params.academicYearId) {
+    searchParams.set("academicYearId", params.academicYearId);
+  }
+
+  if (params.instrumentId) {
+    searchParams.set("instrumentId", params.instrumentId);
+    searchParams.append("sort", "id,desc");
+  }
 
   const response = await institutionalApiFetch(`/api/v1/institutions/${institutionId}/course-enrollments?${searchParams}`);
 

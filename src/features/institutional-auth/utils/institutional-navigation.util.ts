@@ -3,6 +3,7 @@ import {
   BookOpenIcon,
   BookMarkedIcon,
   Building2Icon,
+  ChartNoAxesCombinedIcon,
   CalendarRangeIcon,
   ClockIcon,
   FilePenLineIcon,
@@ -64,7 +65,12 @@ export function getInstitutionalNavigationSections(
 
   const canReadEnrollmentPeriods = hasInstitutionalPermission(user, INSTITUTIONAL_PERMISSION.ENROLLMENT_PERIOD_READ);
 
+  const canReadCourseEnrollments = hasInstitutionalPermission(user, INSTITUTIONAL_PERMISSION.COURSE_ENROLLMENT_READ);
+
   const platformItems: NavigationItem[] = [
+    ...(canReadCourseEnrollments
+      ? [{ title: "Indicadores y reportes", url: "/reports", icon: ChartNoAxesCombinedIcon, hideFromMobileShortcuts: true }]
+      : []),
     ...(canReadInstitution ? [{ title: "Institución", url: "/institution", icon: Building2Icon }] : []),
     ...(canManagePeople ? [{ title: "Usuarios", url: "/people", icon: UsersIcon }] : []),
     ...(canReadRoles ? [{ title: "Roles y permisos", url: "/roles", icon: UserLockIcon }] : []),
@@ -97,9 +103,7 @@ export function getInstitutionalNavigationSections(
         ...(hasInstitutionalPermission(user, INSTITUTIONAL_PERMISSION.COURSE_READ)
           ? [{ title: "Cursos", url: "/courses", icon: GraduationCapIcon }]
           : []),
-        ...(hasInstitutionalPermission(user, INSTITUTIONAL_PERMISSION.COURSE_ENROLLMENT_READ)
-          ? [{ title: "Cursadas", url: "/course-enrollments", icon: ScrollTextIcon }]
-          : []),
+        ...(canReadCourseEnrollments ? [{ title: "Cursadas", url: "/course-enrollments", icon: ScrollTextIcon }] : []),
         ...(user.capabilities.canViewTeaching ? [{ title: "Mis clases", url: "/my-teaching", icon: GraduationCapIcon }] : []),
         ...(user.capabilities.canViewTeaching ? [{ title: "Mis horarios", url: "/my-teaching/schedules", icon: CalendarRangeIcon }] : []),
         ...(hasInstitutionalPermission(user, INSTITUTIONAL_PERMISSION.SHIFT_READ) ? [{ title: "Turnos", url: "/shifts", icon: ClockIcon }] : []),

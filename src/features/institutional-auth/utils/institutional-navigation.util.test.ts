@@ -42,6 +42,14 @@ describe("getInstitutionalNavigationSections", () => {
     expect(urls([INSTITUTIONAL_PERMISSION.GUARDIAN_LINK_REVIEW])).toContain("/guardian-links");
   });
 
+  it("shows the reports only to people who can read course enrollments", () => {
+    const urls = (permissions: string[]) =>
+      getInstitutionalNavigationSections({ ...USER, permissions }).flatMap((section) => section.items.map(({ url }) => url));
+
+    expect(urls([INSTITUTIONAL_PERMISSION.COURSE_READ])).not.toContain("/reports");
+    expect(urls([INSTITUTIONAL_PERMISSION.COURSE_ENROLLMENT_READ])).toContain("/reports");
+  });
+
   it("shows accessible academic resources without an overview link", () => {
     const sections = getInstitutionalNavigationSections({
       ...USER,

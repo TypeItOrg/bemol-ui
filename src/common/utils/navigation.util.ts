@@ -6,6 +6,7 @@ export type NavigationItem = {
   icon: LucideIcon;
   exact?: boolean;
   ariaLabel?: string;
+  hideFromMobileShortcuts?: boolean;
 };
 
 export function isNavigationItemActive(pathname: string, url: string, exact = false): boolean {
