@@ -33,11 +33,13 @@ export function InstitutionalAcademicDashboard({
   academicYear,
   dashboard,
   instruments,
+  canReadEnrollmentReport = false,
 }: {
   institutionId: string;
   academicYear: Pick<AcademicYear, "id" | "year">;
   dashboard: InstitutionalAcademicReport;
   instruments: InstrumentEnrollmentCount[];
+  canReadEnrollmentReport?: boolean;
 }): ReactElement {
   const { cycle, teachers, approvedSpaces } = dashboard;
 
@@ -82,6 +84,18 @@ export function InstitutionalAcademicDashboard({
       entries: approvedSpaces.slice(0, previewSize),
       empty: "Sin aprobaciones",
     },
+    ...(canReadEnrollmentReport
+      ? [
+          {
+            view: "enrollments",
+            title: "Inscripciones detalladas",
+            description: "Postulantes, datos demográficos, secundaria, turno y espacios.",
+            icon: ClipboardListIcon,
+            entries: [],
+            empty: "Consultá el detalle filtrado por ciclo, trayecto, nivel y estado.",
+          },
+        ]
+      : []),
   ];
 
   return (
