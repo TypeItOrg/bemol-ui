@@ -88,6 +88,7 @@ export const INSTITUTIONAL_PERMISSION = {
   COURSE_ENROLLMENT_CREATE: "institution:course-enrollment:create",
   COURSE_ENROLLMENT_WITHDRAW: "institution:course-enrollment:withdraw",
   COURSE_ENROLLMENT_ACADEMIC_STATUS_UPDATE: "institution:course-enrollment:academic-status-update",
+  COURSE_ENROLLMENT_PREREQUISITE_EXCEPTION: "institution:course-enrollment:prerequisite-exception",
   ENROLLMENT_APPLICATION_COURSE_READ: "institution:enrollment-application-course:read",
   ENROLLMENT_APPLICATION_COURSE_ENROLL: "institution:enrollment-application-course:enroll",
   ENROLLMENT_APPLICATION_COURSE_REJECT: "institution:enrollment-application-course:reject",

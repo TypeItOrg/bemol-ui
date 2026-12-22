@@ -34,6 +34,8 @@ export default async function NewCourseEnrollmentPage({
 
   const returnTo = getSafeReturnTo((await searchParams).returnTo, "/course-enrollments");
 
+  const canAuthorizePrerequisiteException = hasInstitutionalPermission(user, INSTITUTIONAL_PERMISSION.COURSE_ENROLLMENT_PREREQUISITE_EXCEPTION);
+
   return (
     <PlatformPageShell
       backHref={returnTo}
@@ -41,7 +43,13 @@ export default async function NewCourseEnrollmentPage({
       breadcrumb={<InstitutionalBreadcrumb segmentLabels={{ new: "Alta manual de cursada" }} />}
       actions={<PlatformPageIcon icon={ClipboardPlusIcon} />}
     >
-      <CourseManualEnrollmentForm institutionId={user.institutionId} userId={user.userId} personId={user.personId ?? null} returnTo={returnTo} />
+      <CourseManualEnrollmentForm
+        institutionId={user.institutionId}
+        userId={user.userId}
+        personId={user.personId ?? null}
+        returnTo={returnTo}
+        canAuthorizePrerequisiteException={canAuthorizePrerequisiteException}
+      />
     </PlatformPageShell>
   );
 }

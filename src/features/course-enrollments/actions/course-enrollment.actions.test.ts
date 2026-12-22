@@ -114,3 +114,23 @@ it("keeps the form open after a backend failure", async () => {
   await expect(createManualCourseEnrollmentAction(manualForm("/course-enrollments?page=2"))).resolves.toEqual({ error: "Sin cupos" });
   expect(redirect).not.toHaveBeenCalled();
 });
+
+it("forwards prerequisiteExceptionReason when authorizing an exceptional manual enrollment", async () => {
+  const data = manualForm("/course-enrollments");
+  data.set("prerequisiteExceptionReason", "Autorización excepcional de dirección");
+
+  await expect(createManualCourseEnrollmentAction(data)).rejects.toThrow("NEXT_REDIRECT");
+  expect(institutionalApiFetch).toHaveBeenCalledWith(
+    `/api/v1/institutions/${ID}/course-enrollments`,
+    expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({
+        studentId: ID,
+        courseId: ID,
+        courseClassId: ID,
+        assignments: [{ classScheduleId: ID, individualSlotId: null }],
+        prerequisiteExceptionReason: "Autorización excepcional de dirección",
+      }),
+    }),
+  );
+});

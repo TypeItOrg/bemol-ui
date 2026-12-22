@@ -52,13 +52,24 @@ function parseAssignments(value: FormDataEntryValue | null): { classScheduleId: 
 function buildAssignmentBody(formData: FormData): {
   courseClassId: string;
   assignments: { classScheduleId: string; individualSlotId: string | null }[];
+  prerequisiteExceptionReason?: string;
 } | null {
   const courseClassId = formData.get("courseClassId");
 
   const assignments = parseAssignments(formData.get("assignments"));
 
+  const rawExceptionReason = formData.get("prerequisiteExceptionReason");
+
+  if (rawExceptionReason !== null && typeof rawExceptionReason !== "string") {
+    return null;
+  }
+
   if (typeof courseClassId !== "string" || !isValidUuid(courseClassId) || !assignments || assignments.length === 0) {
     return null;
+  }
+
+  if (rawExceptionReason !== null) {
+    return { courseClassId, assignments, prerequisiteExceptionReason: rawExceptionReason };
   }
 
   return { courseClassId, assignments };
