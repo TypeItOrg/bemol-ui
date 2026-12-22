@@ -2,6 +2,7 @@ import type { AcademicEnrollmentStatus } from "@features/course-enrollments/type
 import { type CourseEnrollmentSchedule } from "@features/course-enrollments/types/course-enrollment-schedule.types";
 import type { CourseEnrollmentSource } from "@features/course-enrollments/types/course-enrollment-source.types";
 import type { CourseEnrollmentStatus } from "@features/course-enrollments/types/course-enrollment-status.types";
+import type { PrerequisiteException } from "@features/course-enrollments/types/prerequisite-exception.types";
 
 export interface CourseEnrollment {
   id: string;
@@ -29,4 +30,5 @@ export interface CourseEnrollment {
   withdrawnAt?: string | null;
   version: number;
   schedules: CourseEnrollmentSchedule[];
+  prerequisiteExceptions?: PrerequisiteException[];
 }

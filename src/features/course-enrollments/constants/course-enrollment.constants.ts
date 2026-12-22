@@ -47,6 +47,10 @@ export const COURSE_ENROLLMENT_MESSAGES = {
   SCHEDULE_REQUIRED: (day: string) => `Completá el horario del ${day}.`,
   PERIOD_REQUIRED: (day: string) => `Completá el período del ${day}.`,
   CATALOG_FAILED: "No se pudo cargar el catálogo.",
+  ELIGIBILITY_FAILED: "No se pudieron verificar las correlatividades. Intentá nuevamente.",
+  ELIGIBILITY_TIMEOUT: "La consulta de correlatividades tardó demasiado. Intentá nuevamente.",
+  PREREQUISITE_EXCEPTION_REQUIRED: "El estudiante no cumple las correlatividades requeridas para inscribirse en este curso.",
+  PREREQUISITE_EXCEPTION_REASON_REQUIRED: "Indicá un motivo obligatorio para autorizar la excepción de correlatividades.",
 } as const;
 
 export const WAITLIST_REASON_LABELS: Record<string, string> = {
@@ -66,7 +70,9 @@ export const COURSE_DAY_LABELS: Record<string, string> = {
 
 export const COURSE_ENROLLMENT_OPERATION_LABELS: Record<string, string> = {
   APPLICATION_ENROLLMENT: "Inscripción desde solicitud",
+  APPLICATION_ENROLLMENT_WITH_EXCEPTION: "Inscripción desde solicitud con excepción de correlatividades",
   MANUAL_ENROLLMENT: "Alta manual",
+  MANUAL_ENROLLMENT_WITH_EXCEPTION: "Alta manual con excepción de correlatividades",
   ACADEMIC_STATUS_UPDATE: "Actualización del resultado académico",
   COURSE_FINISHED: "Finalización del curso",
   WITHDRAWN: "Baja voluntaria",

@@ -8,6 +8,7 @@ import { Badge } from "@common/components/ui/badge";
 import { formatStudyPlanName } from "@features/academic/utils/study-plan-label.util";
 import { Detail, SectionHeader } from "@features/course-enrollments/components/course-enrollment-detail-items";
 import { CourseEnrollmentHistorySection } from "@features/course-enrollments/components/course-enrollment-history";
+import { CourseEnrollmentPrerequisiteExceptions } from "@features/course-enrollments/components/course-enrollment-prerequisite-exceptions";
 import { CourseEnrollmentScheduleCards } from "@features/course-enrollments/components/course-enrollment-schedule-cards";
 import type { CourseEnrollmentHistory } from "@features/course-enrollments/types/course-enrollment-history.types";
 import type { CourseEnrollment } from "@features/course-enrollments/types/course-enrollment.types";
@@ -78,6 +79,8 @@ export function CourseEnrollmentDetail({ enrollment, history }: CourseEnrollment
           ) : null}
         </div>
       </section>
+
+      <CourseEnrollmentPrerequisiteExceptions exceptions={enrollment.prerequisiteExceptions ?? []} />
 
       <CourseEnrollmentHistorySection history={history} />
     </div>
