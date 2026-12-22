@@ -82,6 +82,14 @@ export function InstitutionalAcademicDashboard({
       entries: approvedSpaces.slice(0, previewSize),
       empty: "Sin aprobaciones",
     },
+    {
+      view: "demographics",
+      title: "Demografía de estudiantes",
+      description: "Distribución por nivel, sexo, nacionalidad, secundaria y edad.",
+      icon: UsersIcon,
+      entries: [],
+      empty: "Consultá las estadísticas demográficas del ciclo.",
+    },
   ];
 
   return (
