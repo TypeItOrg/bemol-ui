@@ -1,12 +1,10 @@
 import { Suspense, type ReactElement } from "react";
 
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { ChartNoAxesCombinedIcon, CircleCheckIcon, GraduationCapIcon, Music2Icon } from "lucide-react";
+import { ChartNoAxesCombinedIcon, CircleCheckIcon, Music2Icon } from "lucide-react";
 
 import { SectionHeader } from "@common/components/section-header";
-import { Button } from "@common/components/ui/button";
 import { DataTableNavigationProvider } from "@common/components/ui/data-table-navigation";
 import { Skeleton } from "@common/components/ui/skeleton";
 import type { QueryParamValue } from "@common/types/query-param.types";
@@ -29,6 +27,8 @@ import { InstitutionalAcademicDashboard } from "@features/institutional-reports/
 import { InstrumentReportDetail } from "@features/institutional-reports/components/instrument-report-detail";
 import { InstrumentReportOverview } from "@features/institutional-reports/components/instrument-report-overview";
 import { ReportAcademicYearFilter } from "@features/institutional-reports/components/report-academic-year-filter";
+import { ReportBackToDashboard } from "@features/institutional-reports/components/report-back-to-dashboard";
+import { TeacherActivitySection } from "@features/institutional-reports/components/teacher-activity-section";
 import {
   fetchInstitutionalAcademicReport,
   fetchInstrumentEnrollmentCounts,
@@ -44,6 +44,8 @@ const title = "Indicadores y reportes";
 
 type ReportSearchParams = CourseEnrollmentSearchParams & {
   academicYearId?: QueryParamValue;
+  trainingPathId?: QueryParamValue;
+  teacherId?: QueryParamValue;
   instrumentId?: QueryParamValue;
   metric?: QueryParamValue;
   report?: QueryParamValue;
@@ -54,6 +56,10 @@ type ReportSection = "dashboard" | "instruments" | "teachers" | "approvals";
 function getReportSection(params: ReportSearchParams): ReportSection {
   if (params.report === "teachers" || params.report === "approvals" || params.report === "instruments") {
     return params.report;
+  }
+
+  if (isValidUuid(params.teacherId)) {
+    return "teachers";
   }
 
   return isValidUuid(params.instrumentId) || params.metric === "active" || params.metric === "total" ? "instruments" : "dashboard";
@@ -107,7 +113,7 @@ async function ReportContent({
   searchParams: ReportSearchParams;
   section: ReportSection;
 }): Promise<ReactElement> {
-  const { academicYearId, instrumentId, metric: requestedMetric } = searchParams;
+  const { academicYearId, trainingPathId, teacherId, instrumentId, metric: requestedMetric } = searchParams;
 
   const selectedYearId = isValidUuid(academicYearId) ? academicYearId : undefined;
 
@@ -134,35 +140,36 @@ async function ReportContent({
     );
   }
 
-  if (section === "teachers" || section === "approvals") {
+  if (section === "teachers") {
+    return (
+      <TeacherActivitySection
+        institutionId={institutionId}
+        academicYear={academicYear}
+        trainingPathId={isValidUuid(trainingPathId) ? trainingPathId : undefined}
+        teacherId={isValidUuid(teacherId) ? teacherId : undefined}
+      />
+    );
+  }
+
+  if (section === "approvals") {
     const dashboard = await fetchInstitutionalAcademicReport(institutionId, academicYear.id);
-
-    const teachers = section === "teachers";
-
-    const icon = teachers ? GraduationCapIcon : CircleCheckIcon;
-
-    const entries = teachers ? dashboard.teachers : dashboard.approvedSpaces;
 
     return (
       <>
-        <BackToDashboard academicYearId={academicYear.id} />
+        <ReportBackToDashboard academicYearId={academicYear.id} />
         <SectionHeader
-          icon={icon}
-          title={teachers ? "Estudiantes por docente" : "Espacios curriculares aprobados"}
-          description={teachers ? "Estudiantes únicos de las clases asignadas a cada docente." : "Cursadas con resultado Aprobado por espacio."}
+          icon={CircleCheckIcon}
+          title="Espacios curriculares aprobados"
+          description="Cursadas con resultado Aprobado por espacio."
           descriptionBreakpoint="sm"
         />
         <ReportAcademicYearFilter institutionId={institutionId} academicYear={academicYear} />
-        {entries.length > 0 ? (
+        {dashboard.approvedSpaces.length > 0 ? (
           <div className="bg-muted/50 rounded-lg p-4 sm:p-5">
-            <AcademicReportRanking key={academicYear.id} entries={entries} searchLabel={teachers ? "Buscar docente" : "Buscar espacio curricular"} />
+            <AcademicReportRanking key={academicYear.id} entries={dashboard.approvedSpaces} searchLabel="Buscar espacio curricular" />
           </div>
         ) : (
-          <DashboardEmptyState
-            icon={icon}
-            title={teachers ? "Sin estudiantes por docente" : "Sin aprobaciones"}
-            description="No hay resultados para este ciclo."
-          />
+          <DashboardEmptyState icon={CircleCheckIcon} title="Sin aprobaciones" description="No hay resultados para este ciclo." />
         )}
       </>
     );
@@ -206,7 +213,7 @@ async function ReportContent({
 
   return (
     <>
-      <BackToDashboard academicYearId={academicYear.id} />
+      <ReportBackToDashboard academicYearId={academicYear.id} />
       <SectionHeader
         icon={Music2Icon}
         title="Estudiantes por instrumento"
@@ -222,15 +229,5 @@ async function ReportContent({
         initialSearch={search}
       />
     </>
-  );
-}
-
-function BackToDashboard({ academicYearId }: { academicYearId: string }): ReactElement {
-  return (
-    <div>
-      <Button asChild variant="outline" size="lg">
-        <Link href={`/reports?${new URLSearchParams({ academicYearId })}`}>Volver</Link>
-      </Button>
-    </div>
   );
 }
