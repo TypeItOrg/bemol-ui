@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { createStrictFormBooleanSchema } from "@common/utils/strict-form-boolean.schema";
+
 function optionalText(max: number) {
   return z
     .string()
@@ -20,7 +22,7 @@ export const enrollmentPdfSettingsSchema = z.object({
   showResponsibleSignature: z.boolean(),
 });
 
-const explicitBoolean = z.enum(["true", "false"], "Seleccioná una opción válida.").transform((value) => value === "true");
+const explicitBoolean = createStrictFormBooleanSchema("Seleccioná una opción válida.");
 
 export const enrollmentPdfSettingsFormSchema = enrollmentPdfSettingsSchema.extend({
   showApplicantSignature: explicitBoolean,

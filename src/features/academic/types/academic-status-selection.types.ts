@@ -1,4 +1,4 @@
-import { AcademicResource } from "@features/academic/types/academic-resource.types";
+import type { AcademicResource } from "@features/academic/types/academic-resource.types";
 import type { AcademicYearStatus } from "@features/academic/types/academic-year-status.types";
 import type { ActiveAcademicStatusResource } from "@features/academic/types/active-academic-status-resource.types";
 import type { CourseStatus } from "@features/academic/types/course-status.types";

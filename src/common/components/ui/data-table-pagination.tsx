@@ -7,6 +7,7 @@ import { ChevronLeftIcon, ChevronRightIcon, ChevronsLeft, ChevronsRight } from "
 import { Button } from "@common/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@common/components/ui/select";
 import type { PaginationParams } from "@common/types/pagination-params.types";
+import { PAGE_SIZE_OPTIONS } from "@common/utils/pagination-query.util";
 
 type DataTablePaginationProps = PaginationParams & {
   /**
@@ -17,7 +18,7 @@ type DataTablePaginationProps = PaginationParams & {
   isPending?: boolean;
   pageSizeCompactLabel?: string;
   pageSizeLabel?: string;
-  pageSizeOptions: readonly number[];
+  pageSizeOptions?: typeof PAGE_SIZE_OPTIONS;
   summaryLabel: ReactNode;
   totalPages: number;
   onPageChange: (page: number) => void;
@@ -47,7 +48,7 @@ export function DataTablePagination({
   size,
   summaryLabel,
   totalPages,
-  pageSizeOptions,
+  pageSizeOptions = PAGE_SIZE_OPTIONS,
   isInline = false,
   isPending = false,
   pageSizeCompactLabel = "Filas",

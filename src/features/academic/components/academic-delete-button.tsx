@@ -5,7 +5,7 @@ import { useState, type ComponentProps, type ReactElement } from "react";
 import { Button } from "@common/components/ui/button";
 
 import { AcademicDeleteDialog } from "@features/academic/components/academic-delete-dialog";
-import { AcademicResource } from "@features/academic/types/academic-resource.types";
+import type { AcademicResource } from "@features/academic/types/academic-resource.types";
 import type { AcademicScope } from "@features/academic/utils/academic-scope.util";
 
 type AcademicDeleteButtonProps = {

@@ -32,7 +32,7 @@ export async function issuePlatformAccountSetupCodeAction(id: string): Promise<P
     return { requiresReauth: true };
   }
 
-  const errorState = await getResponseErrorActionState(response, [], PLATFORM_ACCOUNT_ERROR_MESSAGES.ISSUE_SETUP_CODE);
+  const errorState = await getResponseErrorActionState(Promise.resolve(response), [], PLATFORM_ACCOUNT_ERROR_MESSAGES.ISSUE_SETUP_CODE);
 
   if (errorState) {
     return errorState;

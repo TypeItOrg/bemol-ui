@@ -1,4 +1,5 @@
-import { HTMLAttributes, type ReactElement } from "react";
+import type { HTMLAttributes } from "react";
+import { type ReactElement } from "react";
 
 import Link from "next/link";
 

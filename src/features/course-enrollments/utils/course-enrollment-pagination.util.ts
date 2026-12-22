@@ -33,7 +33,6 @@ function parseAcademicStatus(value: string | undefined): AcademicEnrollmentStatu
 
 export function parseCourseEnrollmentPaginationParams(searchParams: CourseEnrollmentSearchParams): CourseEnrollmentPaginationParams {
   const { page, size } = parsePaginationQuery(searchParams, {
-    allowedPageSizes: new Set<number>(COURSE_ENROLLMENT_PAGE_SIZE_OPTIONS),
     defaultSize: DEFAULT_COURSE_ENROLLMENT_PAGE_SIZE,
   });
 

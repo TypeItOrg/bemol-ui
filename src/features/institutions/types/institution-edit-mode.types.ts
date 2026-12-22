@@ -1,4 +1,4 @@
-import { FORM_MODE } from "@common/types/form-mode.types";
+import type { FORM_MODE } from "@common/types/form-mode.types";
 
 import type { Institution } from "@features/institutions/types/institution.types";
 

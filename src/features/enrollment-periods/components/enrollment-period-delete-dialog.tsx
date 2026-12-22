@@ -16,7 +16,7 @@ import {
 } from "@common/components/ui/alert-dialog";
 import { Button } from "@common/components/ui/button";
 
-import { AcademicScope } from "@features/academic/utils/academic-scope.util";
+import type { AcademicScope } from "@features/academic/utils/academic-scope.util";
 import { deleteEnrollmentPeriodAction } from "@features/enrollment-periods/actions/enrollment-period.actions";
 import type { EnrollmentPeriodActionState } from "@features/enrollment-periods/types/enrollment-period-action-state.types";
 

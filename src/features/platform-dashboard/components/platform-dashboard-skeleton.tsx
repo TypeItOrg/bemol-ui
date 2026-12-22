@@ -3,9 +3,9 @@ import type { ReactElement } from "react";
 import { Card, CardContent, CardHeader } from "@common/components/ui/card";
 import { Skeleton } from "@common/components/ui/skeleton";
 
-export function PlatformDashboardSkeleton(): ReactElement {
+export function PlatformDashboardSkeleton({ label = "Cargando resumen de la plataforma" }: { label?: string }): ReactElement {
   return (
-    <div className="flex flex-col gap-4" aria-label="Cargando resumen de la plataforma" role="status">
+    <div className="flex flex-col gap-4" aria-label={label} role="status">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
           <Card key={index} className="bg-background p-5 shadow-xs ring-0 sm:p-6">

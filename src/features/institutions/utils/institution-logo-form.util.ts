@@ -4,11 +4,9 @@ import {
   INSTITUTION_LOGO_MIME_TYPES,
   MAX_INSTITUTION_LOGO_BYTES,
 } from "@features/institutions/constants/institution-logo.constants";
-import type {
-  InstitutionLogoChange,
-  InstitutionLogoSubmission,
-  UploadedInstitutionLogo,
-} from "@features/institutions/types/institution-logo-change.types";
+import type { InstitutionLogoChange } from "@features/institutions/types/institution-logo-change.types";
+import type { InstitutionLogoSubmission } from "@features/institutions/types/institution-logo-submission.types";
+import type { UploadedInstitutionLogo } from "@features/institutions/types/uploaded-institution-logo.types";
 
 export function getInstitutionLogoFileError(file: Pick<File, "size" | "type">): string | undefined {
   if (file.size > MAX_INSTITUTION_LOGO_BYTES) {

@@ -8,9 +8,12 @@ import { GET as getCountryProvinces } from "@app/api/countries/[countryId]/provi
 import { GET as getCountries } from "@app/api/countries/route";
 import { GET as getProvinceCities } from "@app/api/provinces/[provinceId]/cities/route";
 
+jest.mock("next/headers", () => ({ headers: async () => new Headers({ host: "app.example.test" }) }));
+
 const API_URL = "https://api.example.test";
 const LOCATION_ID = "019e18e4-c93b-7583-90a6-0e9410ce3ad3";
-const originalApiUrl = process.env.BEMOL_API_URL;
+const ENVIRONMENT = { BEMOL_API_URL: API_URL, FRONTEND_PUBLIC_URL: "https://example.test", INSTITUTIONAL_BASE_DOMAIN: "example.test" };
+const originalEnvironment = Object.keys(ENVIRONMENT).map((key) => [key, process.env[key]] as const);
 const requests: Request[] = [];
 const payload = { items: [{ id: LOCATION_ID, name: "Córdoba" }], page: 2, totalPages: 3 };
 const server = setupServer(
@@ -26,10 +29,12 @@ afterEach(() => server.resetHandlers());
 afterAll(() => {
   server.close();
 
-  if (originalApiUrl === undefined) {
-    delete process.env.BEMOL_API_URL;
-  } else {
-    process.env.BEMOL_API_URL = originalApiUrl;
+  for (const [key, value] of originalEnvironment) {
+    if (value === undefined) {
+      delete process.env[key];
+    } else {
+      process.env[key] = value;
+    }
   }
 });
 
@@ -40,6 +45,7 @@ async function expectProxiedResponse(response: Response, path: string): Promise<
   expect(requests[0].url).toBe(`${API_URL}${path}?page=2&size=20&search=C%C3%B3rdoba`);
   expect(requests[0].headers.get("accept")).toBe("application/json");
   expect(requests[0].headers.get("authorization")).toBeNull();
+  expect(requests[0].headers.get("x-institutional-host")).toBe("app.example.test");
   expect(requests[0].cache).toBe("no-store");
   expect(requests[0].signal).toBeInstanceOf(AbortSignal);
 }
@@ -48,7 +54,7 @@ describe("location routes and real HTTP transport", () => {
   const request = new Request("https://app.example.test/api/locations?page=2&size=20&search=C%C3%B3rdoba");
 
   beforeEach(() => {
-    process.env.BEMOL_API_URL = API_URL;
+    Object.assign(process.env, ENVIRONMENT);
     requests.length = 0;
   });
 

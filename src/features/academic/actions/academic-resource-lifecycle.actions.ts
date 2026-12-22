@@ -19,7 +19,7 @@ import {
 } from "@features/academic/config/academic-resource-action.config";
 import { academicApiFetch } from "@features/academic/services/academic-api-fetch.service";
 import type { AcademicActionState } from "@features/academic/types/academic-action-state.types";
-import { AcademicResource } from "@features/academic/types/academic-resource.types";
+import type { AcademicResource } from "@features/academic/types/academic-resource.types";
 import type { LifecycleResource } from "@features/academic/types/lifecycle-resource.types";
 import { authorizeAcademicAction } from "@features/academic/utils/academic-action-auth.util";
 import {

@@ -1,8 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  agentRules: false,
   logging: { serverFunctions: false },
   images: {
+    // Omit image/avif: Cloudflare non-Enterprise ignores Vary: Accept on /_next/image.
     qualities: [75, 90],
     // Matches the public asset TTL so a replaced file updates on both paths.
     minimumCacheTTL: 86_400,

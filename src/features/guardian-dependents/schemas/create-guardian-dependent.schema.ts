@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { createStrictFormBooleanSchema } from "@common/utils/strict-form-boolean.schema";
+
 import { GUARDIAN_DEPENDENT_MESSAGES } from "@features/guardian-dependents/constants/guardian-dependent.constants";
 import { GUARDIAN_RELATIONSHIP } from "@features/guardian-dependents/types/guardian-relationship.types";
 import { requiredNationalitySchema, requiredPhoneSchema } from "@features/people/schemas/person-form.schema";
@@ -12,8 +14,8 @@ const guardianLinkFields = z.object({
     .regex(/^\d{8}$/, GUARDIAN_DEPENDENT_MESSAGES.INVALID_DOCUMENT),
   relationship: z.enum(Object.values(GUARDIAN_RELATIONSHIP) as [string, ...string[]], GUARDIAN_DEPENDENT_MESSAGES.INVALID_RELATIONSHIP),
   // Raw form value: it must be explicit, a missing value is invalid rather than an implicit false.
-  isPrimaryContact: z.enum(["true", "false"], GUARDIAN_DEPENDENT_MESSAGES.INVALID_PRIMARY_CONTACT).transform((value) => value === "true"),
-  ownAccessRequested: z.enum(["true", "false"], GUARDIAN_DEPENDENT_MESSAGES.INVALID_OWN_ACCESS).transform((value) => value === "true"),
+  isPrimaryContact: createStrictFormBooleanSchema(GUARDIAN_DEPENDENT_MESSAGES.INVALID_PRIMARY_CONTACT),
+  ownAccessRequested: createStrictFormBooleanSchema(GUARDIAN_DEPENDENT_MESSAGES.INVALID_OWN_ACCESS),
   email: z
     .union([z.literal(""), z.string().trim().email(GUARDIAN_DEPENDENT_MESSAGES.INVALID_EMAIL).max(150, GUARDIAN_DEPENDENT_MESSAGES.EMAIL_MAX_LENGTH)])
     .transform((value) => value || undefined),

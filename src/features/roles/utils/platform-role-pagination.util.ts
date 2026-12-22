@@ -35,7 +35,6 @@ const SORT_FIELDS = new Set<PlatformRoleSortField>(PLATFORM_ROLES_SORT_FIELDS);
 
 export function parsePlatformRolesPaginationParams(searchParams: PlatformRolesSearchParams): PlatformRolesPaginationParams {
   const { page, size, search } = parsePaginationQuery(searchParams, {
-    allowedPageSizes: new Set<number>(PLATFORM_ROLES_PAGE_SIZE_OPTIONS),
     defaultSize: DEFAULT_PLATFORM_ROLES_PAGE_SIZE,
   });
 

@@ -1,6 +1,8 @@
+import type { DocumentRequirement } from "@features/enrollment-applications/types/document-requirement.types";
 import type { EnrollmentApplicationCourse } from "@features/enrollment-applications/types/enrollment-application-course.types";
 import type { EnrollmentApplicationData } from "@features/enrollment-applications/types/enrollment-application-data.types";
 import type { EnrollmentApplicationStatus } from "@features/enrollment-applications/types/enrollment-application-status.types";
+import type { EnrollmentDocumentRequest } from "@features/enrollment-applications/types/enrollment-document-request.types";
 import type { EnrollmentFormDefinition } from "@features/enrollment-forms/types/enrollment-form-definition.types";
 import type { EnrollmentPeriod } from "@features/enrollment-periods/types/enrollment-period.types";
 
@@ -20,8 +22,8 @@ export interface EnrollmentApplicationResponse {
   periodOpen?: boolean;
   canReadAttachments?: boolean;
   canRequestDocuments?: boolean;
-  documentRequests?: import("@features/enrollment-applications/types/enrollment-document-request.types").EnrollmentDocumentRequest[];
-  documents?: import("@features/enrollment-applications/types/document-requirement.types").DocumentRequirement[];
+  documentRequests?: EnrollmentDocumentRequest[];
+  documents?: DocumentRequirement[];
   canApproveProvisionally?: boolean;
   canConfirm?: boolean;
   admissionHistory?: Array<{

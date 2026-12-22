@@ -4,8 +4,8 @@ import { useReducer, useState } from "react";
 
 import type { Shift } from "@features/academic/types/shift.types";
 import { calculateAge } from "@features/enrollment-applications/schemas/enrollment-application.schema";
-import type { EnrollmentEducationLevel } from "@features/enrollment-applications/types/enrollment-academic-background.types";
 import type { EnrollmentApplicationResponse } from "@features/enrollment-applications/types/enrollment-application-response.types";
+import type { EnrollmentEducationLevel } from "@features/enrollment-applications/types/enrollment-education-level.types";
 import type { EnrollmentHealthInclusion } from "@features/enrollment-applications/types/enrollment-health-inclusion.types";
 import type { EnrollmentPreference } from "@features/enrollment-applications/types/enrollment-preference.types";
 import type { EnrollmentResponsible } from "@features/enrollment-applications/types/enrollment-responsible.types";

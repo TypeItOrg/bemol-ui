@@ -30,5 +30,3 @@ export interface CourseEnrollment {
   version: number;
   schedules: CourseEnrollmentSchedule[];
 }
-
-export type { CourseEnrollmentSchedule } from "@features/course-enrollments/types/course-enrollment-schedule.types";

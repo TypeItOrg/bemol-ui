@@ -1,5 +1,5 @@
 import type { AcademicResource } from "@features/academic/types/academic-resource.types";
-import { ACADEMIC_ROW_ACTION_KIND } from "@features/academic/types/academic-row-action-kind.types";
+import type { ACADEMIC_ROW_ACTION_KIND } from "@features/academic/types/academic-row-action-kind.types";
 import type { AcademicYearStatus } from "@features/academic/types/academic-year-status.types";
 import type { ActiveAcademicStatusResource } from "@features/academic/types/active-academic-status-resource.types";
 import type { CourseStatus } from "@features/academic/types/course-status.types";

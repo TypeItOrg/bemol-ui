@@ -7,7 +7,8 @@ import { CircleAlertIcon } from "lucide-react";
 import { Alert, AlertDescription } from "@common/components/ui/alert";
 import { Button } from "@common/components/ui/button";
 
-import type { BulkPublishClassResult, BulkPublishResult } from "@features/course-enrollments/types/bulk-publish-grades.types";
+import type { BulkPublishClassResult } from "@features/course-enrollments/types/bulk-publish-class-result.types";
+import type { BulkPublishResult } from "@features/course-enrollments/types/bulk-publish-grades.types";
 
 type BulkPublishOutcomeProps = {
   state: BulkPublishResult;

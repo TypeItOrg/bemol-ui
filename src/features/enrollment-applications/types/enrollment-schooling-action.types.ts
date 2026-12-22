@@ -1,4 +1,4 @@
-import type { EnrollmentEducationLevel } from "@features/enrollment-applications/types/enrollment-academic-background.types";
+import type { EnrollmentEducationLevel } from "@features/enrollment-applications/types/enrollment-education-level.types";
 
 export type SchoolingFormAction =
   | { type: "attendanceChanged"; value: boolean }

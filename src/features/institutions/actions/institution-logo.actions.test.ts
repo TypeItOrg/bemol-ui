@@ -2,7 +2,7 @@ import { getInstitutionalUser } from "@features/institutional-auth/services/get-
 import { institutionalApiFetch } from "@features/institutional-auth/services/institutional-api-fetch.service";
 import { INSTITUTIONAL_PERMISSION } from "@features/institutional-auth/types/institutional-permission.types";
 import { uploadInstitutionalInstitutionLogo, removeInstitutionalInstitutionLogo } from "@features/institutions/actions/institution-logo.actions";
-import type { UploadedInstitutionLogo } from "@features/institutions/types/institution-logo-change.types";
+import type { UploadedInstitutionLogo } from "@features/institutions/types/uploaded-institution-logo.types";
 
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn() }));
 jest.mock("@features/institutional-auth/services/institutional-api-fetch.service", () => ({

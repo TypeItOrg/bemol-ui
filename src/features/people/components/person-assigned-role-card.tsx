@@ -7,7 +7,7 @@ import type { AssignableRole } from "@features/people/types/assignable-role.type
 import type { PersonRole } from "@features/people/types/person-role.types";
 import type { SelectedRole } from "@features/people/types/person-selected-role.types";
 import type { RoleAssignment } from "@features/people/types/role-assignment.types";
-import { PeopleScope } from "@features/people/utils/people-scope.util";
+import type { PeopleScope } from "@features/people/utils/people-scope.util";
 import { formatAssignedAt } from "@features/people/utils/person-role-assigned-at.util";
 
 export function PersonAssignedRoleCard({

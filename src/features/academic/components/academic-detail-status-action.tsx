@@ -6,6 +6,8 @@ import type { AcademicCollectionConfig } from "@features/academic/types/academic
 import type { AcademicCollection } from "@features/academic/types/academic-collection.types";
 import { AcademicResource } from "@features/academic/types/academic-resource.types";
 import { type RouteDetailInput } from "@features/academic/types/academic-route-detail-input.types";
+import type { CourseStatus } from "@features/academic/types/course-status.types";
+import type { Course } from "@features/academic/types/course.types";
 import { isDetailStatusResource } from "@features/academic/utils/academic-detail-status-resource.util";
 import { hasActiveAcademicStatus } from "@features/academic/utils/has-active-academic-status.util";
 
@@ -32,10 +34,9 @@ export function getAcademicDetailStatusAction({
   let statusAction: ReactNode;
 
   if (currentResource === AcademicResource.COURSE) {
-    const course = item as import("@features/academic/types/course.types").Course;
+    const course = item as Course;
 
-    const courseStatus = (course.status ??
-      (course.active ? "ACTIVE" : "INACTIVE")) as import("@features/academic/types/course-status.types").CourseStatus;
+    const courseStatus = (course.status ?? (course.active ? "ACTIVE" : "INACTIVE")) as CourseStatus;
 
     if ((canEdit || config.canChangeStatus(input.access)) && courseStatus !== "CLOSED") {
       statusAction = (

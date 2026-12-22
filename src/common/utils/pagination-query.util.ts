@@ -11,9 +11,8 @@ export const PAGE_SIZE_OPTIONS = [10, 20, 30, 40, 50] as const;
 const DEFAULT_ALLOWED_PAGE_SIZES = new Set<number>(PAGE_SIZE_OPTIONS);
 
 type ParsePaginationQueryOptions = {
-  allowedPageSizes?: Set<number>;
   defaultPage?: number;
-  defaultSize?: number;
+  defaultSize?: (typeof PAGE_SIZE_OPTIONS)[number];
 };
 
 type BuildPaginationSearchParamsInput = PaginationParams & {
@@ -21,15 +20,13 @@ type BuildPaginationSearchParamsInput = PaginationParams & {
 };
 
 export function parsePaginationQuery(searchParams: PaginationSearchParams, options: ParsePaginationQueryOptions = {}): PaginationQuery {
-  const allowedPageSizes = options.allowedPageSizes ?? DEFAULT_ALLOWED_PAGE_SIZES;
-
   const defaultPage = options.defaultPage ?? DEFAULT_PAGE;
 
   const defaultSize = options.defaultSize ?? DEFAULT_SIZE;
 
   return {
     page: parsePage(searchParams.page, defaultPage),
-    size: parseSize(searchParams.size, allowedPageSizes, defaultSize),
+    size: parseSize(searchParams.size, DEFAULT_ALLOWED_PAGE_SIZES, defaultSize),
     search: parseSearch(searchParams.search),
   };
 }

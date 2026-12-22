@@ -10,6 +10,7 @@ import type { AcademicCollection } from "@features/academic/types/academic-colle
 import type { CourseFilterLabels } from "@features/academic/types/course-filter-labels.types";
 import { academicSpaceFormatLabels, academicSpaceTypeLabels } from "@features/academic/utils/academic-labels.util";
 import type { AcademicPaginationParams } from "@features/academic/utils/academic-pagination.util";
+import type { AcademicScope } from "@features/academic/utils/academic-scope.util";
 import { formatStudyPlanLabel } from "@features/academic/utils/study-plan-label.util";
 
 export function AcademicCollectionFilters({
@@ -37,7 +38,7 @@ export function AcademicCollectionFilters({
   useAdvancedFilters,
   yearFilters,
 }: {
-  scope: import("@features/academic/utils/academic-scope.util").AcademicScope;
+  scope: AcademicScope;
   isCourse: boolean;
   effectiveInstitutionId: string | undefined;
   selectedAcademicSpace: AcademicCollection | undefined;

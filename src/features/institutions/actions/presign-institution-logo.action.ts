@@ -12,7 +12,7 @@ import { institutionalApiFetch } from "@features/institutional-auth/services/ins
 import { INSTITUTIONAL_PERMISSION } from "@features/institutional-auth/types/institutional-permission.types";
 import { hasInstitutionalPermission } from "@features/institutional-auth/utils/institutional-permission.util";
 import { INSTITUTION_ERROR_MESSAGES } from "@features/institutions/constants/error-messages.constants";
-import type { InstitutionLogoScope } from "@features/institutions/types/institution-logo-change.types";
+import type { InstitutionLogoScope } from "@features/institutions/types/institution-logo-scope.types";
 import { getInstitutionLogoFileError } from "@features/institutions/utils/institution-logo-form.util";
 import { platformApiFetch } from "@features/platform-auth/services/platform-api-fetch.service";
 
@@ -34,46 +34,34 @@ export async function presignInstitutionLogoUploadAction(
     return { error: fileError };
   }
 
-  const response = await requestPresign(institutionId, scope, contentType, fileSize);
+  if (scope !== "platform") {
+    const user = await getInstitutionalUser();
 
-  if (!response) {
-    return { error: INSTITUTION_ERROR_MESSAGES.LOGO_FORBIDDEN };
+    if (!user || user.institutionId !== institutionId || !hasInstitutionalPermission(user, INSTITUTIONAL_PERMISSION.INSTITUTION_UPDATE)) {
+      return { error: INSTITUTION_ERROR_MESSAGES.LOGO_FORBIDDEN };
+    }
   }
 
-  const errorState = await getResponseErrorActionState(response, ["file"], INSTITUTION_ERROR_MESSAGES.LOGO_UPDATE);
-
-  if (errorState) {
-    return { error: errorState.fieldErrors?.file ?? errorState.error ?? INSTITUTION_ERROR_MESSAGES.LOGO_UPDATE };
-  }
-
-  try {
-    return { upload: presignedResponseSchema.parse(await response.json()) };
-  } catch {
-    return { error: INSTITUTION_ERROR_MESSAGES.LOGO_UPDATE };
-  }
-}
-
-async function requestPresign(
-  institutionId: string,
-  scope: InstitutionLogoScope,
-  contentType: string,
-  fileSize: number,
-): Promise<Response | undefined> {
   const init = {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ contentType, fileSize }),
   };
 
-  if (scope === "platform") {
-    return platformApiFetch(`/api/v1/admin/institutions/${institutionId}/logo/upload-url`, init);
+  const pending =
+    scope === "platform"
+      ? platformApiFetch(`/api/v1/admin/institutions/${institutionId}/logo/upload-url`, init)
+      : institutionalApiFetch(`/api/v1/institutions/${institutionId}/logo/upload-url`, init);
+
+  const errorState = await getResponseErrorActionState(pending, ["file"], INSTITUTION_ERROR_MESSAGES.LOGO_UPDATE);
+
+  if (errorState) {
+    return { error: errorState.fieldErrors?.file ?? errorState.error ?? INSTITUTION_ERROR_MESSAGES.LOGO_UPDATE };
   }
 
-  const user = await getInstitutionalUser();
-
-  if (!user || user.institutionId !== institutionId || !hasInstitutionalPermission(user, INSTITUTIONAL_PERMISSION.INSTITUTION_UPDATE)) {
-    return undefined;
+  try {
+    return { upload: presignedResponseSchema.parse(await (await pending).json()) };
+  } catch {
+    return { error: INSTITUTION_ERROR_MESSAGES.LOGO_UPDATE };
   }
-
-  return institutionalApiFetch(`/api/v1/institutions/${institutionId}/logo/upload-url`, init);
 }

@@ -1,13 +1,4 @@
-export type BulkPublishClassStatus = "published" | "failed" | "uncertain";
-
-export type BulkPublishClassResult = {
-  classId: string;
-  status: BulkPublishClassStatus;
-  publishedGrades?: number;
-  deletedGrades?: number;
-  affectedStudents?: number;
-  error?: string;
-};
+import type { BulkPublishClassResult } from "@features/course-enrollments/types/bulk-publish-class-result.types";
 
 export type BulkPublishResult = {
   error?: string;

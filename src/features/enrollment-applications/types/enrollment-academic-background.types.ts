@@ -10,5 +10,3 @@ export interface EnrollmentAcademicBackground {
   secondaryCompleted?: boolean | null;
   secondaryDegreeTitle?: string | null;
 }
-
-export type { EnrollmentEducationLevel } from "@features/enrollment-applications/types/enrollment-education-level.types";

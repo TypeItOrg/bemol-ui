@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getValidationActionState } from "@common/utils/action-state.util";
 
 import { ACADEMIC_ACTION_FIELDS } from "@features/academic/constants/academic-action-fields.constants";
-import { academicStatusSchema } from "@features/academic/schemas/academic-form.schema";
+import type { academicStatusSchema } from "@features/academic/schemas/academic-form.schema";
 import type { AcademicActionState } from "@features/academic/types/academic-action-state.types";
 import { AcademicResource } from "@features/academic/types/academic-resource.types";
 import type { ActiveAcademicStatusResource } from "@features/academic/types/active-academic-status-resource.types";

@@ -1,4 +1,4 @@
-import { AcademicResource } from "@features/academic/types/academic-resource.types";
+import type { AcademicResource } from "@features/academic/types/academic-resource.types";
 
 export type StatusResource =
   | AcademicResource.ACADEMIC_YEAR

@@ -36,7 +36,6 @@ export type PeoplePaginationParams = PaginationParams & {
 
 export function parsePeoplePaginationParams(searchParams: PeopleSearchParams): PeoplePaginationParams {
   const { page, size, search } = parsePaginationQuery(searchParams, {
-    allowedPageSizes: new Set<number>(PEOPLE_PAGE_SIZE_OPTIONS),
     defaultSize: DEFAULT_PEOPLE_PAGE_SIZE,
   });
 

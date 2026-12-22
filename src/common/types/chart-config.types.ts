@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 
-import { THEMES } from "@common/components/ui/chart";
+import type { THEMES } from "@common/components/ui/chart";
 
 export type ChartConfig = Record<
   string,

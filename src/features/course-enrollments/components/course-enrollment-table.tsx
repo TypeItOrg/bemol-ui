@@ -22,10 +22,11 @@ import type { AcademicEnrollmentStatus } from "@features/course-enrollments/type
 import type { CourseEnrollmentStatus } from "@features/course-enrollments/types/course-enrollment-status.types";
 import type { CourseEnrollment } from "@features/course-enrollments/types/course-enrollment.types";
 import { INSTITUTIONAL_PERMISSION as P } from "@features/institutional-auth/types/institutional-permission.types";
+import type { InstitutionalUser } from "@features/institutional-auth/types/institutional-user.types";
 import { scopeIncludesTrainingPath } from "@features/institutional-auth/utils/institutional-permission.util";
 
 type CourseEnrollmentTableProps = {
-  permissionScopes?: import("@features/institutional-auth/types/institutional-user.types").InstitutionalUser["permissionScopes"];
+  permissionScopes?: InstitutionalUser["permissionScopes"];
   data: PaginatedResponse<CourseEnrollment>;
   page: number;
   size: number;

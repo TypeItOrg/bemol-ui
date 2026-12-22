@@ -17,7 +17,7 @@ export function getValidationActionState<TField extends string>(
 }
 
 export async function getResponseErrorActionState<TField extends string>(
-  response: Response | Promise<Response>,
+  response: Promise<Response>,
   fields: readonly TField[],
   fallbackMessage: string,
 ): Promise<FieldActionState<TField> | undefined> {

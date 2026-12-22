@@ -4,7 +4,7 @@ import { startTransition, useActionState } from "react";
 
 import { toast } from "sonner";
 
-import { AcademicScope } from "@features/academic/utils/academic-scope.util";
+import type { AcademicScope } from "@features/academic/utils/academic-scope.util";
 import { ENROLLMENT_MESSAGES } from "@features/enrollment-applications/constants/enrollment-messages.constants";
 import { updateEnrollmentPeriodStatusAction } from "@features/enrollment-periods/actions/enrollment-period.actions";
 import type { EnrollmentPeriodActionState } from "@features/enrollment-periods/types/enrollment-period-action-state.types";

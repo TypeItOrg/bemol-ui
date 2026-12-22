@@ -4,7 +4,8 @@ import { INVALID_ACTION_ARGUMENTS, isValidUuid } from "@common/utils/action-argu
 import { getResponseErrorActionState } from "@common/utils/action-state.util";
 
 import { COURSE_ENROLLMENT_GRADE_BULK_PUBLISH_LIMIT } from "@features/course-enrollments/constants/course-enrollment-grade.constants";
-import type { BulkPublishClassResult, BulkPublishResult } from "@features/course-enrollments/types/bulk-publish-grades.types";
+import type { BulkPublishClassResult } from "@features/course-enrollments/types/bulk-publish-class-result.types";
+import type { BulkPublishResult } from "@features/course-enrollments/types/bulk-publish-grades.types";
 import { revalidateCourseEnrollmentViews } from "@features/course-enrollments/utils/revalidate-course-enrollment-views.util";
 import { requireInstitutionalUser } from "@features/institutional-auth/services/get-institutional-user.service";
 import { institutionalApiFetch } from "@features/institutional-auth/services/institutional-api-fetch.service";

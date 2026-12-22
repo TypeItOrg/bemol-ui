@@ -34,7 +34,6 @@ export type InstitutionPaginationParams = PaginationParams & {
 
 export function parseInstitutionPaginationParams(searchParams: InstitutionSearchParams): InstitutionPaginationParams {
   const { page, size, search } = parsePaginationQuery(searchParams, {
-    allowedPageSizes: new Set<number>(INSTITUTION_PAGE_SIZE_OPTIONS),
     defaultSize: DEFAULT_INSTITUTION_PAGE_SIZE,
   });
 

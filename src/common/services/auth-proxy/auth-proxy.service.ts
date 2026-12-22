@@ -10,6 +10,7 @@ import { SessionStatus } from "@common/services/auth-proxy/session-status.types"
 import { INSTITUTIONAL_HOST_HEADER } from "@common/services/institutional-host/institutional-host.service";
 import { getApiUrlOrThrow } from "@common/utils/get-api-url-or-throw.util";
 
+// Instance-local optimization; the backend replay cache is the cross-instance boundary.
 const inFlightRefreshes = new Map<string, Promise<RefreshAttempt>>();
 
 const AUTH_PROXY_REQUEST_TIMEOUT_MS = 15_000;

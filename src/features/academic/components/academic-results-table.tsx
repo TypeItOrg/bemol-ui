@@ -8,7 +8,7 @@ import type { PaginatedResponse } from "@common/types/paginated-response.types";
 
 import { AcademicTableRow } from "@features/academic/components/academic-table-row";
 import { type AcademicLifecycleActionKind } from "@features/academic/types/academic-lifecycle-action-kind.types";
-import { AcademicResource } from "@features/academic/types/academic-resource.types";
+import type { AcademicResource } from "@features/academic/types/academic-resource.types";
 import type { AcademicStatusSelection } from "@features/academic/types/academic-status-selection.types";
 import type { AcademicTableColumns } from "@features/academic/types/academic-table-columns.types";
 import type { AcademicTableRow as AcademicTableRowData } from "@features/academic/types/academic-table-row.types";

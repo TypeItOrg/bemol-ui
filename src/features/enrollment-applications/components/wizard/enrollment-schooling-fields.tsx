@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 
 import { EnrollmentBooleanField } from "@features/enrollment-applications/components/wizard/enrollment-boolean-field";
 import { SCHOOLING_EDUCATION_LEVEL_OPTIONS } from "@features/enrollment-applications/constants/enrollment-application.constants";
-import type { EnrollmentEducationLevel } from "@features/enrollment-applications/types/enrollment-academic-background.types";
+import type { EnrollmentEducationLevel } from "@features/enrollment-applications/types/enrollment-education-level.types";
 import type { SchoolingFormAction } from "@features/enrollment-applications/types/enrollment-schooling-action.types";
 import type { SchoolingFormState } from "@features/enrollment-applications/types/enrollment-schooling-state.types";
 

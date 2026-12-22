@@ -15,7 +15,7 @@ import { WEEK_DAY_LABELS } from "@features/academic/constants/course-week-day-la
 import { type ClassDraft } from "@features/academic/types/course-class-draft.types";
 import type { CourseWeekDay } from "@features/academic/types/course-week-day.types";
 import { COURSE_WEEK_DAY } from "@features/academic/types/course-week-day.types";
-import { AcademicScope } from "@features/academic/utils/academic-scope.util";
+import type { AcademicScope } from "@features/academic/utils/academic-scope.util";
 import { emptyDay, formatCount, individualFormat } from "@features/academic/utils/course-form-draft.util";
 
 export function ClassCard({ courseClass, fieldErrors, format, institutionId, onRemove, onUpdate, scope, title }: ClassCardProps): ReactElement {

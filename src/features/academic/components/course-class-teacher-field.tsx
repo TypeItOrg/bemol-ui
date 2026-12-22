@@ -11,7 +11,7 @@ import { Button } from "@common/components/ui/button";
 import { FormField } from "@features/academic/components/academic-form-controls";
 import { fetchCourseTeacherOptions, type CourseTeacherOption } from "@features/academic/services/course-options.service";
 import { type ClassDraft } from "@features/academic/types/course-class-draft.types";
-import { AcademicScope } from "@features/academic/utils/academic-scope.util";
+import type { AcademicScope } from "@features/academic/utils/academic-scope.util";
 
 export function CourseClassTeacherField({
   teachersFieldId,

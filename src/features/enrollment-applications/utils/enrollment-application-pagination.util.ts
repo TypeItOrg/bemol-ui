@@ -27,7 +27,6 @@ export type EnrollmentApplicationPaginationParams = PaginationParams & {
 
 export function parseEnrollmentApplicationPaginationParams(searchParams: EnrollmentApplicationSearchParams): EnrollmentApplicationPaginationParams {
   const { page, size } = parsePaginationQuery(searchParams, {
-    allowedPageSizes: new Set<number>(ENROLLMENT_APPLICATION_PAGE_SIZE_OPTIONS),
     defaultSize: DEFAULT_ENROLLMENT_APPLICATION_PAGE_SIZE,
   });
 
