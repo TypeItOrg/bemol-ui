@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { getApiUnavailableResponse } from "@common/services/auth-proxy/api-unavailable-response.util";
-import { INSTITUTIONAL_UNAVAILABLE_PATH, RouteAccess, getRouteAccess } from "@common/services/auth-proxy/auth-proxy-route.util";
+import { INSTITUTIONAL_UNAVAILABLE_PATH, LANDING_CONTACT_PATH, RouteAccess, getRouteAccess } from "@common/services/auth-proxy/auth-proxy-route.util";
 import { handleGuestOnlyRoute, handleProtectedRoute } from "@common/services/auth-proxy/auth-proxy.service";
 import { classifyInstitutionalHost } from "@common/services/institutional-host/classify-institutional-host.util";
 import { InstitutionalHostError } from "@common/services/institutional-host/institutional-host-error";
@@ -59,6 +59,10 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       }
 
       return NextResponse.json({ message: "Acceso no disponible en este dominio." }, { status: 404 });
+    }
+
+    if (host.kind === InstitutionalHostKind.GENERIC && pathname !== LANDING_CONTACT_PATH) {
+      throw new InstitutionalHostError(404);
     }
 
     if (host.kind === InstitutionalHostKind.PLATFORM && !pathname.startsWith("/api/")) {

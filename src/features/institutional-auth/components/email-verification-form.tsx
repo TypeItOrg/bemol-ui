@@ -9,12 +9,11 @@ import { InstitutionalAuthStepHeader } from "@features/institutional-auth/compon
 import { useInstitutionalBrand } from "@features/institutional-auth/components/institutional-brand-context";
 import { VerificationRequestForm } from "@features/institutional-auth/components/verification-request-form";
 import type { EmailVerificationContext } from "@features/institutional-auth/types/email-verification-context.types";
-import type { PublicInstitution } from "@features/institutions/types/public-institution.types";
 
 export function EmailVerificationForm({ context }: { context?: EmailVerificationContext }): ReactElement {
   const institution = useInstitutionalBrand();
 
-  const [identity, setIdentity] = useState(() => getInitialIdentity(institution, context));
+  const [documentNumber, setDocumentNumber] = useState(() => (context && context.institutionId === institution?.id ? context.documentNumber : ""));
 
   return (
     <div className="flex h-full flex-col">
@@ -22,15 +21,9 @@ export function EmailVerificationForm({ context }: { context?: EmailVerification
         <InstitutionalAuthStepHeader
           showInstitutionName={false}
           title="Verificá tu correo electrónico"
-          description={
-            <InstitutionalAuthDescription
-              generic="Ingresá tus datos para recibir un nuevo enlace de verificación."
-              before="Ingresá tus datos para verificar tu cuenta del portal institucional del "
-              after="."
-            />
-          }
+          description={<InstitutionalAuthDescription before="Ingresá tus datos para verificar tu cuenta del portal institucional del " after="." />}
         />
-        <VerificationRequestForm identity={identity} onIdentityChange={setIdentity} />
+        <VerificationRequestForm documentNumber={documentNumber} onDocumentNumberChange={setDocumentNumber} />
       </div>
 
       <footer className="text-muted-foreground flex min-h-[4.5rem] items-center justify-center gap-1 border-t px-5 text-center text-sm sm:px-8">
@@ -41,27 +34,4 @@ export function EmailVerificationForm({ context }: { context?: EmailVerification
       </footer>
     </div>
   );
-}
-
-function getInitialIdentity(
-  institution: PublicInstitution | undefined,
-  context: EmailVerificationContext | undefined,
-): EmailVerificationContext | undefined {
-  if (institution) {
-    return {
-      institutionId: institution.id,
-      institutionName: institution.name,
-      documentNumber: context?.institutionId === institution.id ? context.documentNumber : "",
-    };
-  }
-
-  if (context?.institutionName) {
-    return context;
-  }
-
-  if (context) {
-    return { ...context, institutionId: "" };
-  }
-
-  return undefined;
 }

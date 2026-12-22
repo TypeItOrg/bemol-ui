@@ -10,7 +10,6 @@ import { useAuthRateLimit } from "@common/hooks/use-auth-rate-limit";
 
 import { consumeInstitutionalLoginFlashes } from "@features/institutional-auth/actions/consume-institutional-login-flashes.action";
 import { institutionalCredentialsLogin } from "@features/institutional-auth/actions/institutional-credentials-login.action";
-import type { InstitutionalInstitution } from "@features/institutional-auth/components/institution-picker";
 import { useInstitutionalBrand } from "@features/institutional-auth/components/institutional-brand-context";
 import { useInstitutionalPasskeyLogin } from "@features/institutional-auth/hooks/use-institutional-passkey-login";
 import type { InstitutionalCredentialsLoginState } from "@features/institutional-auth/types/institutional-credentials-login-state.types";
@@ -18,21 +17,20 @@ import type { InstitutionalCredentialsLoginState } from "@features/institutional
 export function useInstitutionalLogin({ emailVerified = false, passwordChanged = false }: { emailVerified?: boolean; passwordChanged?: boolean }) {
   const router = useRouter();
 
-  const fixedInstitution = useInstitutionalBrand();
+  const institution = useInstitutionalBrand();
 
   const rateLimit = useAuthRateLimit();
 
   const rateLimited = rateLimit.rateLimited;
 
   const [identity, setIdentity] = useState<{
-    institution?: InstitutionalInstitution;
     documentNumber: string;
     method: "PASSWORD" | "PASSKEY";
     revision: number;
     rememberMe: boolean;
   }>({ documentNumber: "", method: "PASSWORD", revision: 0, rememberMe: false });
 
-  const { institution, documentNumber, method, revision, rememberMe } = identity;
+  const { documentNumber, method, revision, rememberMe } = identity;
 
   const [status, setStatus] = useState<{ pending: boolean; error: string | null }>({
     pending: false,
@@ -112,21 +110,6 @@ export function useInstitutionalLogin({ emailVerified = false, passwordChanged =
     invalidateInput({ documentNumber: value });
   }
 
-  function changeInstitution(value: InstitutionalInstitution | undefined): void {
-    if (pendingRef.current) {
-      return;
-    }
-
-    if (value?.id !== institution?.id) {
-      passkey.cancel();
-      invalidateInput({ institution: value });
-
-      return;
-    }
-
-    setIdentity((current) => ({ ...current, institution: value }));
-  }
-
   function submitPassword(event: SyntheticEvent<HTMLFormElement>): void {
     event.preventDefault();
 
@@ -149,14 +132,12 @@ export function useInstitutionalLogin({ emailVerified = false, passwordChanged =
 
   const showNotice = !status.pending && !displayedError && !rateLimited && !Object.keys(fieldErrors ?? {}).length;
 
-  const activeInstitution = fixedInstitution ?? institution;
-
   function setRememberMe(value: boolean): void {
     setIdentity((current) => ({ ...current, rememberMe: value }));
   }
 
   const passkey = useInstitutionalPasskeyLogin({
-    input: { institutionId: activeInstitution?.id ?? "" },
+    input: { institutionId: institution?.id ?? "" },
     rememberMe,
     onPendingChange: setPending,
     onError: setError,
@@ -174,7 +155,6 @@ export function useInstitutionalLogin({ emailVerified = false, passwordChanged =
   }
 
   return {
-    institution,
     documentNumber,
     rememberMe,
     status: { ...status, error: displayedError },
@@ -183,7 +163,6 @@ export function useInstitutionalLogin({ emailVerified = false, passwordChanged =
     fieldErrors,
     showNotice,
     changeDocument,
-    changeInstitution,
     submitPassword,
     setRememberMe,
     passkey,

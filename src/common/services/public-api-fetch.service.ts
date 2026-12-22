@@ -14,9 +14,7 @@ export async function publicApiFetch(path: string, init: RequestInit = {}, reque
     outgoing.set("Accept", "application/json");
   }
 
-  if (process.env.INSTITUTIONAL_BASE_DOMAIN?.trim() || requestHeaders || path.startsWith("/api/v1/admin/")) {
-    rebuildInstitutionalHostHeader(outgoing, requestHeaders ?? (await getRequestHeaders()));
-  }
+  rebuildInstitutionalHostHeader(outgoing, requestHeaders ?? (await getRequestHeaders()));
 
   const timeoutSignal = AbortSignal.timeout(15_000);
 

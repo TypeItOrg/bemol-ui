@@ -30,11 +30,7 @@ export function ResetInstitutionalPasswordForm({ token }: { token: string }): Re
         title="Restablecer contraseña"
         showInstitutionName={false}
         description={
-          <InstitutionalAuthDescription
-            generic="Ingresá una clave de al menos 8 caracteres."
-            before="Ingresá una clave de al menos 8 caracteres para tu cuenta del portal institucional del "
-            after="."
-          />
+          <InstitutionalAuthDescription before="Ingresá una clave de al menos 8 caracteres para tu cuenta del portal institucional del " after="." />
         }
       />
 

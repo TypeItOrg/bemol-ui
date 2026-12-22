@@ -21,6 +21,7 @@ jest.mock("@tanstack/react-virtual", () => ({
   useVirtualizer: jest.requireActual("@/../test/utils/mock-virtualizer").mockVirtualizer,
 }));
 
+jest.mock("next/headers", () => ({ headers: async () => new Headers({ host: "cboero.example.test" }) }));
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn() }));
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
@@ -60,6 +61,7 @@ const CREATE_URL = `${API_URL}/api/v1/institutions/${INSTITUTION_ID}/representat
 const originalEnvironment = {
   BEMOL_API_URL: process.env.BEMOL_API_URL,
   INSTITUTIONAL_BASE_DOMAIN: process.env.INSTITUTIONAL_BASE_DOMAIN,
+  FRONTEND_PUBLIC_URL: process.env.FRONTEND_PUBLIC_URL,
 };
 const STORAGE_URL = "https://storage.example.test/upload";
 const requests: { body: unknown; authorization: string | null }[] = [];
@@ -99,7 +101,8 @@ async function fillForm(user: ReturnType<typeof userEvent.setup>): Promise<void>
 
 beforeAll(() => {
   process.env.BEMOL_API_URL = API_URL;
-  delete process.env.INSTITUTIONAL_BASE_DOMAIN;
+  process.env.INSTITUTIONAL_BASE_DOMAIN = "example.test";
+  process.env.FRONTEND_PUBLIC_URL = "https://example.test";
   server.listen({ onUnhandledRequest: "error" });
 });
 

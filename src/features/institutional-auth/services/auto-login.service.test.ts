@@ -8,14 +8,22 @@ import {
 
 import { proxy } from "@/proxy";
 
+const institution = {
+  id: "22222222-2222-4222-8222-222222222222",
+  name: "Conservatorio",
+  shortName: null,
+  publicSubdomain: "cboero",
+  logoUrl: null,
+};
+
 describe("automatic login", () => {
   const originalEnv = { ...process.env };
   const originalFetch = global.fetch;
   const fetchMock = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>();
 
   function request(path = "/", headers: Record<string, string> = {}): NextRequest {
-    return new NextRequest(`https://staging.example.test${path}`, {
-      headers: { host: "staging.example.test", ...headers },
+    return new NextRequest(`https://cboero.staging.example.test${path}`, {
+      headers: { host: "cboero.staging.example.test", ...headers },
     });
   }
 
@@ -24,9 +32,10 @@ describe("automatic login", () => {
     process.env.AUTO_LOGIN_ENABLED = "true";
     process.env.FRONTEND_PUBLIC_URL = "https://staging.example.test";
     process.env.INSTITUTIONAL_BASE_DOMAIN = "staging.example.test";
+    process.env.PLATFORM_PUBLIC_URL = "https://admin.staging.example.test";
     process.env.BEMOL_API_URL = "http://api:8080";
     process.env.AUTH_COOKIE_SECURE = "true";
-    global.fetch = fetchMock;
+    global.fetch = async (url, init) => (String(url).endsWith("/by-subdomain/cboero") ? Response.json(institution) : fetchMock(url, init));
     fetchMock.mockReset();
   });
 
@@ -43,7 +52,7 @@ describe("automatic login", () => {
       const response = await proxy(request());
 
       expect(response.status).toBe(303);
-      expect(response.headers.get("location")).toBe("https://staging.example.test/");
+      expect(response.headers.get("location")).toBe("https://cboero.staging.example.test/");
       expect(response.headers.get("cache-control")).toBe("private, no-store");
       expect(response.cookies.get(INSTITUTIONAL_ACCESS_TOKEN_COOKIE)).toMatchObject({
         value: "access",
@@ -59,7 +68,7 @@ describe("automatic login", () => {
       const [url, init] = fetchMock.mock.calls[0];
       expect(String(url)).toBe("http://api:8080/api/v1/auth/login/auto");
       expect(init).toMatchObject({ method: "POST", cache: "no-store" });
-      expect(new Headers(init?.headers).get("X-Institutional-Host")).toBe("staging.example.test");
+      expect(new Headers(init?.headers).get("X-Institutional-Host")).toBe("cboero.staging.example.test");
     },
   );
 
@@ -86,15 +95,15 @@ describe("automatic login", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("refuses a different public host", async () => {
-    expect(await tryAutoLogin(request("/", { host: "other.example.test" }))).toBeUndefined();
+  it.each(["other.example.test", "staging.example.test", "admin.staging.example.test"])("refuses the host %s", async (host) => {
+    expect(await tryAutoLogin(request("/", { host }))).toBeUndefined();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("falls back to the normal login when the backend is unavailable", async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 503 }));
     const response = await proxy(request());
-    expect(response.headers.get("location")).toBe("https://staging.example.test/auth/login");
+    expect(response.headers.get("location")).toBe("https://cboero.staging.example.test/auth/login");
     expect(response.cookies.get(INSTITUTIONAL_ACCESS_TOKEN_COOKIE)).toBeUndefined();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

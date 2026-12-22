@@ -11,6 +11,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { getRequestInstitution } from "@common/services/institutional-host/institutional-host.service";
+
 import { ACADEMIC_RESOURCE_DESCRIPTIONS, getReadableAcademicResources } from "@features/academic/components/academic-resource-links";
 import { ACADEMIC_COLLECTION_CONFIG } from "@features/academic/config/academic-collection.config";
 import { ACADEMIC_RESOURCE_ICONS } from "@features/academic/config/academic-resource-icons.config";
@@ -26,7 +28,6 @@ import { InstitutionalHomeHero } from "@features/institutional-auth/components/i
 import { InstitutionalHomeSkeleton } from "@features/institutional-auth/components/institutional-home-skeleton";
 import { InstitutionalHomeSelector, type InstitutionalHomeSectionItem } from "@features/institutional-auth/components/institutional-home-subsection";
 import { fetchInstitutionalPerson } from "@features/institutional-auth/services/fetch-institutional-person.service";
-import { getInstitutionalBrand } from "@features/institutional-auth/services/get-institutional-brand.service";
 import { requireInstitutionalUser } from "@features/institutional-auth/services/get-institutional-user.service";
 import { canStartEnrollmentApplication, canViewOwnFormation } from "@features/institutional-auth/utils/institutional-applicant-role.util";
 import { getGreeting } from "@features/institutional-auth/utils/institutional-greeting.util";
@@ -40,7 +41,7 @@ import {
 import type { PublicInstitution } from "@features/institutions/types/public-institution.types";
 
 export async function InstitutionalHome({ personId }: { personId?: string }): Promise<ReactElement> {
-  const institution = await getInstitutionalBrand();
+  const institution = await getRequestInstitution();
 
   return (
     <Suspense fallback={<InstitutionalHomeSkeleton institution={institution} />}>

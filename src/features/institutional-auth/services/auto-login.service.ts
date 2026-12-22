@@ -3,6 +3,8 @@ import "server-only";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { classifyInstitutionalHost } from "@common/services/institutional-host/classify-institutional-host.util";
+import { InstitutionalHostKind } from "@common/services/institutional-host/institutional-host-kind.types";
 import { publicApiFetch } from "@common/services/public-api-fetch.service";
 import { createAuthRequestHeaders } from "@common/utils/auth-request-headers.util";
 
@@ -33,9 +35,12 @@ export async function tryAutoLogin(request: NextRequest): Promise<NextResponse |
   }
 
   try {
-    const publicUrl = new URL(process.env.FRONTEND_PUBLIC_URL ?? "");
+    const host = request.headers.get("host");
 
-    if (publicUrl.protocol !== "https:" || request.headers.get("host") !== publicUrl.host) {
+    if (
+      new URL(process.env.FRONTEND_PUBLIC_URL ?? "").protocol !== "https:" ||
+      classifyInstitutionalHost(host).kind !== InstitutionalHostKind.INSTITUTIONAL
+    ) {
       return undefined;
     }
 
@@ -57,7 +62,7 @@ export async function tryAutoLogin(request: NextRequest): Promise<NextResponse |
       return undefined;
     }
 
-    const redirect = NextResponse.redirect(new URL("/", publicUrl), { status: 303, headers: { "Cache-Control": "private, no-store" } });
+    const redirect = NextResponse.redirect(new URL("/", `https://${host}`), { status: 303, headers: { "Cache-Control": "private, no-store" } });
 
     institutionalAuthProxyPolicy.setRefreshedCookies(redirect, tokens);
 

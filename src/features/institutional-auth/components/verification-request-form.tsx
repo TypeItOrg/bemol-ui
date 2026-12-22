@@ -12,15 +12,14 @@ import { NumericInput } from "@common/components/ui/restricted-input";
 import { resendEmailVerification } from "@features/institutional-auth/actions/email-verification.actions";
 import { EmailVerificationFeedback } from "@features/institutional-auth/components/email-verification-feedback";
 import { InstitutionalAuthInstitutionField } from "@features/institutional-auth/components/institutional-auth-institution-field";
-import type { EmailVerificationContext } from "@features/institutional-auth/types/email-verification-context.types";
 import type { EmailVerificationState } from "@features/institutional-auth/types/email-verification-state.types";
 
 export function VerificationRequestForm({
-  identity,
-  onIdentityChange,
+  documentNumber,
+  onDocumentNumberChange,
 }: {
-  identity?: EmailVerificationContext;
-  onIdentityChange: (value: EmailVerificationContext) => void;
+  documentNumber: string;
+  onDocumentNumberChange: (value: string) => void;
 }): ReactElement {
   const [state, action, pending] = useActionState<EmailVerificationState, FormData>(resendEmailVerification, {});
 
@@ -28,19 +27,7 @@ export function VerificationRequestForm({
     <ActionForm resetOnSuccess={Boolean(state.success)} action={action} noValidate className="mt-6 space-y-5">
       <EmailVerificationFeedback state={state} successMessage="Si tu cuenta está pendiente, recibirás un enlace." />
       <FieldGroup>
-        <InstitutionalAuthInstitutionField
-          id="verification-institution"
-          institution={identity ? { id: identity.institutionId, name: identity.institutionName ?? "" } : undefined}
-          disabled={pending}
-          error={state.fieldErrors?.institutionId}
-          onChange={(item) =>
-            onIdentityChange({
-              institutionId: item?.id ?? "",
-              institutionName: item?.name,
-              documentNumber: identity?.documentNumber ?? "",
-            })
-          }
-        />
+        <InstitutionalAuthInstitutionField error={state.fieldErrors?.institutionId} />
         <Field data-invalid={!!state.fieldErrors?.documentNumber}>
           <FieldLabel htmlFor="verification-document" required>
             Documento
@@ -51,15 +38,9 @@ export function VerificationRequestForm({
             maxLength={8}
             autoComplete="username"
             disabled={pending}
-            value={identity?.documentNumber ?? ""}
+            value={documentNumber}
             aria-invalid={!!state.fieldErrors?.documentNumber}
-            onChange={(event) =>
-              onIdentityChange({
-                ...identity,
-                institutionId: identity?.institutionId ?? "",
-                documentNumber: event.target.value,
-              })
-            }
+            onChange={(event) => onDocumentNumberChange(event.target.value)}
           />
           <FieldError>{state.fieldErrors?.documentNumber}</FieldError>
         </Field>

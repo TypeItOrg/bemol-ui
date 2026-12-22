@@ -15,6 +15,7 @@ const originalEnvironment = {
   BEMOL_API_URL: process.env.BEMOL_API_URL,
   PLATFORM_PUBLIC_URL: process.env.PLATFORM_PUBLIC_URL,
   INSTITUTIONAL_BASE_DOMAIN: process.env.INSTITUTIONAL_BASE_DOMAIN,
+  FRONTEND_PUBLIC_URL: process.env.FRONTEND_PUBLIC_URL,
 };
 
 jest.mock("next/headers", () => ({
@@ -35,7 +36,8 @@ beforeEach(() => {
   process.env.BEMOL_API_URL = API_URL;
   process.env.PLATFORM_PUBLIC_URL = "https://admin.example.test";
   mockHost = "app.example.test";
-  process.env.INSTITUTIONAL_BASE_DOMAIN = "";
+  process.env.INSTITUTIONAL_BASE_DOMAIN = "example.test";
+  process.env.FRONTEND_PUBLIC_URL = "https://example.test";
   mockCookies.set("platform_access_token", "platform-token");
   mockCookies.set("institutional_access_token", "institutional-token");
   requests.length = 0;

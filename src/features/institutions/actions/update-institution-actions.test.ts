@@ -4,6 +4,7 @@ import { INVALID_ACTION_ARGUMENTS } from "@common/utils/action-argument.util";
 
 import { getInstitutionalUser } from "@features/institutional-auth/services/get-institutional-user.service";
 import { institutionalApiFetch } from "@features/institutional-auth/services/institutional-api-fetch.service";
+import { createInstitutionAction } from "@features/institutions/actions/create-institution.action";
 import { updateInstitutionAction } from "@features/institutions/actions/update-institution.action";
 import { updateInstitutionalInstitutionAction } from "@features/institutions/actions/update-institutional-institution.action";
 import { INSTITUTION_ERROR_MESSAGES } from "@features/institutions/constants/error-messages.constants";
@@ -78,10 +79,43 @@ beforeEach(() => {
 
 const LOGO_VERSION = "44444444-4444-4444-8444-444444444444";
 
-describe("platform institution update", () => {
-  it.each(["cboero", ""])("keeps public name '%s' in the complete multipart payload", async (publicName) => {
+describe("platform institution creation", () => {
+  it("sends the subdomain with the profile", async () => {
+    await createInstitutionAction(form());
+
+    const [path, options] = jest.mocked(platformApiFetch).mock.calls[0];
+    expect(path).toBe("/api/v1/admin/institutions");
+    expect(JSON.parse(options?.body as string)).toEqual({ ...EXPECTED_PROFILE, publicSubdomain: "cboero", active: false });
+  });
+
+  it.each([undefined, "", "Bad Name"])("requires a valid subdomain instead of %s", async (publicName) => {
     const data = form();
-    data.set("publicSubdomain", publicName);
+
+    if (publicName === undefined) {
+      data.delete("publicSubdomain");
+    } else {
+      data.set("publicSubdomain", publicName);
+    }
+
+    await expect(createInstitutionAction(data)).resolves.toEqual({
+      publicSubdomainError: INSTITUTION_ERROR_MESSAGES.PUBLIC_ACCESS_INVALID,
+    });
+    expect(platformApiFetch).not.toHaveBeenCalled();
+  });
+
+  it("shows a taken subdomain next to its field", async () => {
+    jest
+      .mocked(platformApiFetch)
+      .mockResolvedValue(Response.json({ fieldErrors: { publicSubdomain: "Ese subdominio ya está en uso." } }, { status: 409 }));
+
+    await expect(createInstitutionAction(form())).resolves.toMatchObject({ publicSubdomainError: "Ese subdominio ya está en uso." });
+  });
+});
+
+describe("platform institution update", () => {
+  it("sends the subdomain in the complete payload", async () => {
+    const data = form();
+    data.set("publicSubdomain", "cboero");
 
     await expect(updateInstitutionAction(ID, data)).resolves.toEqual({ success: true });
 
@@ -92,7 +126,7 @@ describe("platform institution update", () => {
     expect(options?.headers).toEqual({ "Content-Type": "application/json" });
     expect(JSON.parse(options?.body as string)).toEqual({
       institution: { ...EXPECTED_PROFILE, active: false },
-      publicSubdomain: publicName || null,
+      publicSubdomain: "cboero",
       logoIntent: "KEEP",
       logo: null,
     });
@@ -125,21 +159,24 @@ describe("platform institution update", () => {
     expect(platformApiFetch).not.toHaveBeenCalled();
   });
 
-  it.each([undefined, "Bad Name", "a.b", "-bad", "bad-", "a".repeat(64)])("rejects invalid public name %s before transport", async (publicName) => {
-    const data = form();
+  it.each([undefined, "", "Bad Name", "a.b", "-bad", "bad-", "a".repeat(64)])(
+    "rejects invalid public name %s before transport",
+    async (publicName) => {
+      const data = form();
 
-    if (publicName === undefined) {
-      data.delete("publicSubdomain");
-    } else {
-      data.set("publicSubdomain", publicName);
-    }
+      if (publicName === undefined) {
+        data.delete("publicSubdomain");
+      } else {
+        data.set("publicSubdomain", publicName);
+      }
 
-    await expect(updateInstitutionAction(ID, data)).resolves.toEqual({
-      publicSubdomainError: INSTITUTION_ERROR_MESSAGES.PUBLIC_ACCESS_INVALID,
-    });
-    expect(platformApiFetch).not.toHaveBeenCalled();
-    expect(revalidatePath).not.toHaveBeenCalled();
-  });
+      await expect(updateInstitutionAction(ID, data)).resolves.toEqual({
+        publicSubdomainError: INSTITUTION_ERROR_MESSAGES.PUBLIC_ACCESS_INVALID,
+      });
+      expect(platformApiFetch).not.toHaveBeenCalled();
+      expect(revalidatePath).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     ["../foreign", "false"],

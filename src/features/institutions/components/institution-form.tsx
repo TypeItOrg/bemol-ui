@@ -112,9 +112,10 @@ export function InstitutionForm({ mode, institution, returnTo, baseDomain = "" }
 
     const formData = createInstitutionFormData(values, active);
 
+    formData.set("publicSubdomain", publicSubdomain);
+
     if (isEdit) {
       appendInstitutionLogoChange(formData, logoChange);
-      formData.set("publicSubdomain", publicSubdomain);
     }
 
     startTransition(() => {
@@ -141,31 +142,30 @@ export function InstitutionForm({ mode, institution, returnTo, baseDomain = "" }
 
         <InstitutionGeneralFields defaultValues={defaultValues} errors={errors} register={register} />
 
+        <InstitutionPublicAccessField
+          value={publicSubdomain}
+          baseDomain={baseDomain}
+          error={errors.root?.publicSubdomain?.message}
+          onChange={(value) => {
+            clearErrors("root.publicSubdomain");
+            setPublicSubdomain(value);
+          }}
+        />
+
         {isEdit ? (
-          <>
-            <InstitutionPublicAccessField
-              value={publicSubdomain}
-              baseDomain={baseDomain}
-              error={errors.root?.publicSubdomain?.message}
-              onChange={(value) => {
-                clearErrors("root.publicSubdomain");
-                setPublicSubdomain(value);
-              }}
-            />
-            <InstitutionLogoField
-              institutionId={institution.id}
-              institutionName={institution.name}
-              logoUrl={institution.logoUrl}
-              value={logoChange}
-              disabled={isPending}
-              error={errors.root?.logo?.message}
-              onChange={(change) => {
-                clearErrors("root.logo");
-                setLogoChange(change);
-              }}
-              onError={(message) => (message ? setError("root.logo", { type: "client", message }) : clearErrors("root.logo"))}
-            />
-          </>
+          <InstitutionLogoField
+            institutionId={institution.id}
+            institutionName={institution.name}
+            logoUrl={institution.logoUrl}
+            value={logoChange}
+            disabled={isPending}
+            error={errors.root?.logo?.message}
+            onChange={(change) => {
+              clearErrors("root.logo");
+              setLogoChange(change);
+            }}
+            onError={(message) => (message ? setError("root.logo", { type: "client", message }) : clearErrors("root.logo"))}
+          />
         ) : null}
 
         <InstitutionLocationFields

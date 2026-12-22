@@ -29,19 +29,13 @@ export function classifyInstitutionalHost(
       return { kind: InstitutionalHostKind.PLATFORM, hostname };
     }
 
-    const base = baseDomain.trim().toLowerCase();
+    const canonical = new URL(publicUrl);
 
-    // Optional branded mode must not require new configuration in existing deployments.
-    // A syntactically valid old Host remains generic; there is never a branded lookup here.
-    if (!base) {
-      return { kind: InstitutionalHostKind.GENERIC, hostname };
-    }
+    const base = baseDomain.trim().toLowerCase() || canonical.hostname.toLowerCase();
 
     if (!base.split(".").every((label) => LABEL.test(label))) {
       return { kind: InstitutionalHostKind.INVALID };
     }
-
-    const canonical = new URL(publicUrl);
 
     if (!["http:", "https:"].includes(canonical.protocol) || canonical.username || canonical.password) {
       return { kind: InstitutionalHostKind.INVALID };

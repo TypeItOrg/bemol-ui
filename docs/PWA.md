@@ -80,8 +80,7 @@ Las instalaciones de instituciones diferentes siguen separadas por origen aunque
 compartan ícono. El dispositivo puede recortar visualmente el nombre.
 
 El manifiesto se resuelve desde el Host real y no se comparte entre instituciones.
-El dominio general instala la aplicación de plataforma desde `/admin`; el login
-institucional con selector se conserva para pruebas, sin declarar una PWA. No se persisten rutas,
+El dominio general es solo de la landing y no declara una PWA. No se persisten rutas,
 tokens ni parámetros de recuperación en el manifiesto. La autenticación existente
 controla qué puede abrir cada usuario; instalar no concede acceso ni conserva una sesión.
 

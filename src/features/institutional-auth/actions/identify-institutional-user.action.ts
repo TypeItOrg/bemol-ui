@@ -46,7 +46,6 @@ export async function identifyInstitutionalUser(
   if (output.data.nextStep === "EMAIL_VERIFICATION") {
     const context = emailVerificationContextSchema.safeParse({
       ...parsed.data,
-      institutionName: formData.get("institutionName") || undefined,
     });
 
     await setEmailVerificationContext(context.success ? context.data : parsed.data);

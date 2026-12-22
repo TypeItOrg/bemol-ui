@@ -6,9 +6,7 @@ export const emailVerificationIdentifierSchema = z.object({
   institutionId: z.uuid(messages.REQUIRED_INSTITUTION),
   documentNumber: z.string().regex(/^\d{8}$/, messages.INVALID_DOCUMENT),
 });
-export const emailVerificationContextSchema = emailVerificationIdentifierSchema.extend({
-  institutionName: z.string().max(255).optional(),
-});
+export const emailVerificationContextSchema = emailVerificationIdentifierSchema.extend({});
 export const confirmEmailSchema = z.object({
   token: z.string().regex(/^[A-Za-z0-9_-]{43}$/, "El enlace de verificación es inválido. Solicitá uno nuevo."),
 });

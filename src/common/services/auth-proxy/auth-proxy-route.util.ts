@@ -2,6 +2,8 @@ import { INSTITUTIONAL_LOGIN_PATH } from "@features/institutional-auth/utils/ins
 import { PLATFORM_LOGIN_PATH } from "@features/platform-auth/utils/platform-auth-proxy-policy.util";
 
 export const HEALTH_PROBE_PATH = "/api/health";
+// The main domain belongs to the landing: it only reaches the portal to send its contact form.
+export const LANDING_CONTACT_PATH = "/api/public/contact";
 export const INSTITUTIONAL_UNAVAILABLE_PATH = "/institutional-unavailable";
 
 const ADMIN_SESSION_ROOT_PATHS = ["/admin", "/api/admin"] as const;
@@ -16,7 +18,7 @@ const INSTITUTIONAL_PUBLIC_ROOT_PATHS = [
 ] as const;
 
 const PUBLIC_API_PATHS = [
-  /^\/api\/(?:institutions|countries|cities)\/?$/,
+  /^\/api\/(?:countries|cities)\/?$/,
   /^\/api\/countries\/[^/]+\/provinces\/?$/,
   /^\/api\/provinces\/[^/]+\/cities\/?$/,
 ] as const;

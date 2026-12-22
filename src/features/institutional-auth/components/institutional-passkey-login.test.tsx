@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 
 import { beginInstitutionalPasskeyLogin } from "@features/institutional-auth/actions/begin-passkey-login.action";
 import { finishPasskeyLogin } from "@features/institutional-auth/actions/finish-passkey-login.action";
+import { InstitutionalBrandProvider } from "@features/institutional-auth/components/institutional-brand-context";
 import { InstitutionalLoginForm } from "@features/institutional-auth/components/institutional-login-form";
 import { INSTITUTIONAL_AUTH_ERROR_MESSAGES } from "@features/institutional-auth/constants/error-messages.constants";
 
@@ -10,20 +11,6 @@ const pushMock = jest.fn();
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
-}));
-
-jest.mock("@features/institutional-auth/components/institution-picker", () => ({
-  InstitutionPicker: ({ onValueChange }: { onValueChange: (value: string, item: { id: string; name: string }) => void }) => (
-    <input
-      aria-label="Institución"
-      onChange={(event) =>
-        onValueChange(event.target.value === "Otra" ? "inst-2" : "inst-1", {
-          id: event.target.value === "Otra" ? "inst-2" : "inst-1",
-          name: event.target.value,
-        })
-      }
-    />
-  ),
 }));
 
 jest.mock("@features/institutional-auth/actions/institutional-credentials-login.action", () => ({
@@ -44,6 +31,14 @@ jest.mock("@features/institutional-auth/actions/consume-institutional-login-flas
 
 const beginMock = jest.mocked(beginInstitutionalPasskeyLogin);
 const finishMock = jest.mocked(finishPasskeyLogin);
+
+const institution = {
+  id: "22222222-2222-4222-8222-222222222222",
+  name: "Conservatorio Boero",
+  shortName: null,
+  publicSubdomain: "cboero",
+  logoUrl: null,
+};
 
 describe("InstitutionalLoginForm", () => {
   beforeEach(() => {
@@ -88,9 +83,11 @@ describe("InstitutionalLoginForm", () => {
         configurable: true,
       });
 
-      const view = render(<InstitutionalLoginForm />);
-
-      await user.type(screen.getByLabelText("Institución"), "Boero");
+      const view = render(
+        <InstitutionalBrandProvider institution={institution}>
+          <InstitutionalLoginForm />
+        </InstitutionalBrandProvider>,
+      );
 
       if (documentNumber) {
         await user.type(screen.getByLabelText(/Documento/), documentNumber);
@@ -122,26 +119,8 @@ describe("InstitutionalLoginForm", () => {
           rememberMe: true,
         }),
       );
-      expect(beginMock).toHaveBeenCalledWith({ institutionId: "inst-1" });
+      expect(beginMock).toHaveBeenCalledWith({ institutionId: institution.id });
       expect(getMock.mock.calls[0][0].publicKey.allowCredentials).toEqual([]);
-    });
-
-    it("does not open a stale browser prompt when the institution changes during preparation", async () => {
-      await prepareLogin();
-      const begin = deferred<Awaited<ReturnType<typeof beginInstitutionalPasskeyLogin>>>();
-      beginMock.mockReturnValueOnce(begin.promise);
-      fireEvent.click(passkeyButton());
-      expect(beginMock).toHaveBeenCalledTimes(1);
-
-      fireEvent.change(screen.getByLabelText("Institución"), { target: { value: "Otra" } });
-      await act(async () => {
-        begin.resolve({ ceremonyId: "stale", options: validOptions });
-        await begin.promise;
-      });
-
-      expect(getMock).not.toHaveBeenCalled();
-      expect(finishMock).not.toHaveBeenCalled();
-      expect(passkeyButton()).toBeEnabled();
     });
 
     it("shows an inline error when the browser does not support passkeys", async () => {
@@ -161,7 +140,7 @@ describe("InstitutionalLoginForm", () => {
 
       expect(await screen.findByText("Seleccioná una institución.")).toBeInTheDocument();
       expect(getMock).not.toHaveBeenCalled();
-      fireEvent.change(screen.getByLabelText("Institución"), { target: { value: "Otra" } });
+      fireEvent.change(screen.getByLabelText(/Documento/), { target: { value: "87654321" } });
       expect(screen.queryByText("Seleccioná una institución.")).not.toBeInTheDocument();
       expect(passkeyButton()).toBeEnabled();
     });
@@ -177,33 +156,12 @@ describe("InstitutionalLoginForm", () => {
       await waitFor(() => {
         expect(beginMock).toHaveBeenCalledTimes(1);
         expect(beginMock).toHaveBeenCalledWith({
-          institutionId: "inst-1",
+          institutionId: institution.id,
         });
         expect(getMock).toHaveBeenCalledTimes(1);
         expect(screen.getByLabelText(/Contraseña/)).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Continuar" })).not.toBeInTheDocument();
       });
-    });
-
-    it("ignores a stale rejection after a newer ceremony completed", async () => {
-      await prepareLogin();
-      const first = deferred<unknown>();
-      getMock.mockReturnValueOnce(first.promise);
-      fireEvent.click(passkeyButton());
-      await waitFor(() => expect(getMock).toHaveBeenCalled());
-
-      fireEvent.change(screen.getByLabelText("Institución"), { target: { value: "Otra" } });
-      expect(passkeyButton()).toBeEnabled();
-
-      getMock.mockResolvedValueOnce(fakeCredential);
-      finishMock.mockResolvedValueOnce({ error: "second-error" });
-      fireEvent.click(passkeyButton());
-      expect(await screen.findByText("second-error")).toBeInTheDocument();
-
-      first.reject(new Error("stale-error"));
-
-      await waitFor(() => expect(screen.getByText("second-error")).toBeInTheDocument());
-      expect(screen.queryByText(INSTITUTIONAL_AUTH_ERROR_MESSAGES.PASSKEY_FAILED)).not.toBeInTheDocument();
     });
 
     it.each([
@@ -252,21 +210,7 @@ describe("InstitutionalLoginForm", () => {
 
       expect(signal.aborted).toBe(false);
       expect(beginMock).toHaveBeenCalledTimes(1);
-      expect(beginMock).toHaveBeenCalledWith({ institutionId: "inst-1" });
-    });
-
-    it("aborts the pending ceremony when changing institution", async () => {
-      await prepareLogin();
-      getMock.mockReturnValue(new Promise(() => {}));
-      fireEvent.click(passkeyButton());
-      await waitFor(() => expect(getMock).toHaveBeenCalled());
-
-      const signal = getMock.mock.calls[0][0].signal as AbortSignal | undefined;
-
-      fireEvent.change(screen.getByLabelText("Institución"), { target: { value: "Otra" } });
-
-      expect(signal?.aborted).toBe(true);
-      expect(await screen.findByLabelText(/Documento/)).toBeInTheDocument();
+      expect(beginMock).toHaveBeenCalledWith({ institutionId: institution.id });
     });
 
     it("aborts the pending ceremony on unmount", async () => {

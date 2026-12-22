@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, type ReactElement } from "react";
+import { useActionState, type ReactElement } from "react";
 
 import Link from "next/link";
 
@@ -14,7 +14,6 @@ import { NumericInput } from "@common/components/ui/restricted-input";
 import { cn } from "@common/utils/cn.util";
 
 import { requestPasswordRecovery } from "@features/institutional-auth/actions/request-institutional-password-recovery.action";
-import { type InstitutionalInstitution } from "@features/institutional-auth/components/institution-picker";
 import { InstitutionalAuthDescription } from "@features/institutional-auth/components/institutional-auth-description";
 import { InstitutionalAuthInstitutionField } from "@features/institutional-auth/components/institutional-auth-institution-field";
 import { InstitutionalAuthStepHeader } from "@features/institutional-auth/components/institutional-auth-step-header";
@@ -26,19 +25,13 @@ const INITIAL_STATE: PasswordRecoveryActionState = {};
 export function InstitutionalPasswordRecoveryForm(): ReactElement {
   const [state, formAction, isPending] = useActionState(requestPasswordRecovery, INITIAL_STATE);
 
-  const [institution, setInstitution] = useState<InstitutionalInstitution>();
-
   return (
     <ActionForm resetOnSuccess={Boolean(state.success)} action={formAction} className="flex flex-col justify-center p-5 sm:p-8">
       <InstitutionalAuthStepHeader
         title="Recuperar contraseña"
         showInstitutionName={false}
         description={
-          <InstitutionalAuthDescription
-            generic="Ingresá tu documento para recibir un enlace."
-            before="Ingresá tu documento para recuperar tu contraseña del portal institucional del "
-            after="."
-          />
+          <InstitutionalAuthDescription before="Ingresá tu documento para recuperar tu contraseña del portal institucional del " after="." />
         }
       />
 
@@ -59,13 +52,7 @@ export function InstitutionalPasswordRecoveryForm(): ReactElement {
         ) : null}
 
         <FieldGroup>
-          <InstitutionalAuthInstitutionField
-            id="institution-id"
-            institution={institution}
-            onChange={setInstitution}
-            disabled={isPending}
-            error={state.fieldErrors?.institutionId}
-          />
+          <InstitutionalAuthInstitutionField error={state.fieldErrors?.institutionId} />
           <Field data-invalid={!!state.fieldErrors?.documentNumber}>
             <FieldLabel htmlFor="document-number" required>
               Documento Nacional de Identidad

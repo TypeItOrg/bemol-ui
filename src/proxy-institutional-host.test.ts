@@ -72,9 +72,11 @@ afterAll(() => {
   global.fetch = originalFetch;
 });
 
-it("[A03.untrusted-header] strips forged internal tenant headers on generic requests", async () => {
+it("[A03.untrusted-header] strips forged internal tenant headers on the main domain", async () => {
   const response = await proxy(
     createRequest("testing.typeit.com.ar", {
+      path: "/api/public/contact",
+      method: "POST",
       headers: {
         "X-Institutional-Host": "cboero.testing.typeit.com.ar",
         "X-Forwarded-Host": "cboero.testing.typeit.com.ar",
@@ -85,6 +87,21 @@ it("[A03.untrusted-header] strips forged internal tenant headers on generic requ
   expect(response.status).toBe(200);
   expect(response.headers.get("x-middleware-request-x-institutional-host")).toBe("testing.typeit.com.ar");
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it.each(["/", "/auth/login", "/auth/password-recovery", "/people"])("does not serve the portal on the main domain: %s", async (path) => {
+  const response = await proxy(createRequest("testing.typeit.com.ar", { path }));
+
+  expect(response.status).toBe(404);
+  expect(response.headers.get("x-middleware-rewrite")).toContain("/institutional-unavailable");
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it.each(["/api/countries", "/api/institutional/search"])("does not serve the portal API on the main domain: %s", async (path) => {
+  const response = await proxy(createRequest("testing.typeit.com.ar", { path }));
+
+  expect(response.status).toBe(404);
+  await expect(response.json()).resolves.toEqual({ message: expect.any(String) });
 });
 
 it("[A03.untrusted-header] rebuilds branded context from actual configured Host", async () => {

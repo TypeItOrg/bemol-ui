@@ -27,7 +27,9 @@ export function InstitutionPublicAccessField({
         <SectionHeader icon={GlobeIcon} title="Acceso público institucional" description="Subdominio para ingresar al portal de la institución." />
       </header>
       <Field className="mt-5" data-invalid={Boolean(error)}>
-        <FieldLabel htmlFor={id}>Subdominio</FieldLabel>
+        <FieldLabel htmlFor={id} required>
+          Subdominio
+        </FieldLabel>
         <div className="bg-background focus-within:ring-ring/50 flex min-w-0 items-center overflow-hidden rounded-lg border focus-within:ring-2">
           <Input
             id={id}

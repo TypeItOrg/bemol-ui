@@ -38,8 +38,6 @@ export function useInstitutionalPasskeyLogin({
 
   const ceremonyRef = useRef<AbortController | null>(null);
 
-  const verifyingRef = useRef(false);
-
   const passkeyPending = ceremony.phase !== "idle";
 
   const passkeyVerifying = ceremony.phase === "verifying";
@@ -52,22 +50,8 @@ export function useInstitutionalPasskeyLogin({
     };
   }, []);
 
-  function abortCeremony(): void {
-    ceremonyRef.current?.abort();
-    ceremonyRef.current = null;
-  }
-
   function isCurrentCeremony(controller: AbortController): boolean {
     return ceremonyRef.current === controller;
-  }
-
-  function handleCancelCeremony(): void {
-    if (verifyingRef.current) {
-      return;
-    }
-
-    abortCeremony();
-    setCeremony({ phase: "idle" });
   }
 
   async function handlePasskeyLogin(): Promise<void> {
@@ -117,7 +101,6 @@ export function useInstitutionalPasskeyLogin({
         return;
       }
 
-      verifyingRef.current = true;
       setCeremony({ phase: "verifying" });
       onPendingChange(true);
 
@@ -158,7 +141,6 @@ export function useInstitutionalPasskeyLogin({
     } finally {
       if (isCurrentCeremony(controller)) {
         ceremonyRef.current = null;
-        verifyingRef.current = false;
         onPendingChange(false);
         setCeremony({ phase: "idle" });
       }
@@ -169,6 +151,5 @@ export function useInstitutionalPasskeyLogin({
     pending: passkeyPending,
     verifying: passkeyVerifying,
     login: handlePasskeyLogin,
-    cancel: handleCancelCeremony,
   };
 }

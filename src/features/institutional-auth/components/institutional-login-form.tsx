@@ -16,7 +16,6 @@ type InstitutionalLoginFormProps = { emailVerified?: boolean; passwordChanged?: 
 
 export function InstitutionalLoginForm(props: InstitutionalLoginFormProps): ReactElement {
   const {
-    institution,
     documentNumber,
     rememberMe,
     status,
@@ -25,7 +24,6 @@ export function InstitutionalLoginForm(props: InstitutionalLoginFormProps): Reac
     fieldErrors,
     showNotice,
     changeDocument,
-    changeInstitution,
     submitPassword,
     setRememberMe,
     passkey,
@@ -37,13 +35,7 @@ export function InstitutionalLoginForm(props: InstitutionalLoginFormProps): Reac
       <InstitutionalAuthStepHeader
         title="Iniciar sesión"
         showInstitutionName={false}
-        description={
-          <InstitutionalAuthDescription
-            generic="Ingresá con tu contraseña o una llave de acceso."
-            before="Ingresá al portal institucional del "
-            after=" con tu contraseña o una llave de acceso."
-          />
-        }
+        description={<InstitutionalAuthDescription before="Ingresá al portal institucional del " after=" con tu contraseña o una llave de acceso." />}
       />
       <form className="mt-6 space-y-6" onSubmit={submitPassword} noValidate>
         <InstitutionalLoginFeedback
@@ -52,13 +44,7 @@ export function InstitutionalLoginForm(props: InstitutionalLoginFormProps): Reac
           showNotice={showNotice}
           error={status.error}
         />
-        <InstitutionalAuthInstitutionField
-          id="institution-id"
-          institution={institution}
-          onChange={changeInstitution}
-          disabled={status.pending}
-          error={fieldErrors?.institutionId}
-        />
+        <InstitutionalAuthInstitutionField error={fieldErrors?.institutionId} />
         <Field data-invalid={Boolean(fieldErrors?.documentNumber)}>
           <FieldLabel htmlFor="document-number">Documento Nacional de Identidad</FieldLabel>
           <NumericInput

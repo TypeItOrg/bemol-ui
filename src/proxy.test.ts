@@ -11,6 +11,14 @@ import { PLATFORM_ACCESS_TOKEN_COOKIE, PLATFORM_REFRESH_TOKEN_COOKIE } from "@fe
 
 import { config, proxy } from "@/proxy";
 
+const institution = {
+  id: "22222222-2222-4222-8222-222222222222",
+  name: "Conservatorio",
+  shortName: null,
+  publicSubdomain: "app",
+  logoUrl: null,
+};
+
 describe("proxy", () => {
   const fetchMock = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>();
   const originalApiUrl = process.env.BEMOL_API_URL;
@@ -39,9 +47,10 @@ describe("proxy", () => {
   beforeEach(() => {
     process.env.PLATFORM_PUBLIC_URL = "https://admin.example.test";
     process.env.BEMOL_API_URL = "https://api.example.test";
-    process.env.FRONTEND_PUBLIC_URL = "https://app.example.test";
-    process.env.INSTITUTIONAL_BASE_DOMAIN = "";
-    global.fetch = fetchMock;
+    process.env.FRONTEND_PUBLIC_URL = "https://example.test";
+    process.env.INSTITUTIONAL_BASE_DOMAIN = "example.test";
+    // The institution of the host is always resolved first; these tests look at the calls that follow.
+    global.fetch = async (url, init) => (String(url).endsWith("/by-subdomain/app") ? Response.json(institution) : fetchMock(url, init));
   });
 
   afterEach(() => {

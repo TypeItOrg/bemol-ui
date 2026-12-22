@@ -7,6 +7,7 @@ import { getResponseErrorActionState, getValidationActionState } from "@common/u
 
 import { INSTITUTION_ERROR_MESSAGES } from "@features/institutions/constants/error-messages.constants";
 import { INSTITUTION_LOGO_API_INTENT, INSTITUTION_LOGO_INTENT } from "@features/institutions/constants/institution-logo.constants";
+import { PUBLIC_SUBDOMAIN_PATTERN } from "@features/institutions/constants/public-subdomain.constants";
 import { institutionFormSchema } from "@features/institutions/schemas/institution-form.schema";
 import type { InstitutionActionState } from "@features/institutions/types/institution-action-state.types";
 import { INSTITUTION_FORM_FIELD_NAMES } from "@features/institutions/types/institution-form-field-name.types";
@@ -44,7 +45,7 @@ export async function updateInstitutionAction(id: string, formData: FormData): P
 
   const publicSubdomain = formData.get("publicSubdomain");
 
-  if (typeof publicSubdomain !== "string" || (publicSubdomain !== "" && !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(publicSubdomain))) {
+  if (typeof publicSubdomain !== "string" || !PUBLIC_SUBDOMAIN_PATTERN.test(publicSubdomain)) {
     return { publicSubdomainError: INSTITUTION_ERROR_MESSAGES.PUBLIC_ACCESS_INVALID };
   }
 
@@ -56,7 +57,7 @@ export async function updateInstitutionAction(id: string, formData: FormData): P
 
   const data = {
     institution: { ...parsed.data, active: rawActive === "true" },
-    publicSubdomain: publicSubdomain || null,
+    publicSubdomain,
     logoIntent: INSTITUTION_LOGO_API_INTENT[logoChange.intent],
     logo: logoChange.intent === INSTITUTION_LOGO_INTENT.REPLACE ? logoChange.logo : null,
   };

@@ -41,11 +41,7 @@ export default async function ActivateAccount({ searchParams }: { searchParams: 
         <div className="space-y-1">
           <h1 className="text-2xl font-bold">Enlace inválido</h1>
           <p className="text-muted-foreground text-sm">
-            <InstitutionalAuthDescription
-              generic="Solicitá una nueva invitación para activar tu cuenta."
-              before="Solicitá una nueva invitación para activar tu cuenta en el portal institucional del "
-              after="."
-            />
+            <InstitutionalAuthDescription before="Solicitá una nueva invitación para activar tu cuenta en el portal institucional del " after="." />
           </p>
         </div>
         <Link className="text-primary font-medium underline underline-offset-4" href="/auth/login">

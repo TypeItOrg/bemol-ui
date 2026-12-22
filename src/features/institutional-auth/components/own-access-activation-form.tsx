@@ -29,7 +29,6 @@ export function OwnAccessActivationForm({ token }: { token: string }): ReactElem
           title="Cuenta activada"
           description={
             <InstitutionalAuthDescription
-              generic="Tu cuenta está activa. Ya podés ingresar con tu documento y tu contraseña."
               before="Tu cuenta del portal institucional del "
               after=" está activa. Ya podés ingresar con tu documento y tu contraseña."
             />
@@ -49,7 +48,6 @@ export function OwnAccessActivationForm({ token }: { token: string }): ReactElem
         title="Activá tu cuenta"
         description={
           <InstitutionalAuthDescription
-            generic="Configurá tu contraseña para acceder a tu perfil. El enlace vence en 24 horas."
             before="Configurá tu contraseña para acceder a tu perfil del portal institucional del "
             after=". El enlace vence en 24 horas."
           />

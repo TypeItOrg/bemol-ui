@@ -31,7 +31,7 @@ export default async function NewInstitutionPage({ searchParams }: { searchParam
       actionsClassName="self-stretch"
       actions={<PlatformPageIcon icon={Building2} />}
     >
-      <InstitutionForm mode="create" returnTo={destination} />
+      <InstitutionForm mode="create" returnTo={destination} baseDomain={process.env.INSTITUTIONAL_BASE_DOMAIN ?? ""} />
     </PlatformPageShell>
   );
 }

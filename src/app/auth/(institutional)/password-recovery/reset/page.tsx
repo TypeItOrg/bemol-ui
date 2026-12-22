@@ -41,11 +41,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
         <div className="space-y-1">
           <h1 className="text-2xl font-bold">Enlace inválido</h1>
           <p className="text-muted-foreground text-sm">
-            <InstitutionalAuthDescription
-              generic="Solicitá un nuevo enlace de recuperación para continuar."
-              before="Solicitá un nuevo enlace para restablecer tu contraseña del portal institucional del "
-              after="."
-            />
+            <InstitutionalAuthDescription before="Solicitá un nuevo enlace para restablecer tu contraseña del portal institucional del " after="." />
           </p>
         </div>
         <Link className="text-primary font-medium underline underline-offset-4" href="/auth/password-recovery">

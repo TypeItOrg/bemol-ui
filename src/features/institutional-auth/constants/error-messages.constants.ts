@@ -22,7 +22,6 @@ export const INSTITUTIONAL_AUTH_ERROR_MESSAGES = {
   EMAIL_VERIFIED: "Confirmamos tu correo electrónico. Ya podés iniciar sesión.",
   PASSWORD_CHANGED_TITLE: "¡Listo! Contraseña actualizada",
   PASSWORD_CHANGED_DESCRIPTION: "Ahora podés ingresar con tu nueva contraseña.",
-  FETCH_INSTITUTIONS: "No se pudieron cargar las instituciones.",
   PASSWORD_RECOVERY_SENT: "Si los datos coinciden, recibirás un enlace por correo.",
   PASSWORD_RECOVERY_INVALID_TOKEN: "El enlace de recuperación es inválido o ha expirado.",
   ACCOUNT_ACTIVATION_INVALID_TOKEN: "La invitación no es válida. Solicitá una nueva.",

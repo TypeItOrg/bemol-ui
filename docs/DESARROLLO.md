@@ -71,7 +71,7 @@ Utiliza `compose.yaml` con la funcionalidad de **Docker Compose Watch**, que sin
    make
    # o directamente: docker compose up --watch
    ```
-3. La aplicación estará disponible en: **http://localhost:3000**
+3. La institución de prueba estará disponible en **http://cboero.localhost:3000** y la administración en **http://admin.localhost:3000**. Cada institución ingresa por su subdominio: `http://localhost:3000` no tiene portal.
 
 > [!NOTE]
 > `compose watch` detecta cambios en `./src`, `./public` y archivos de configuración y los sincroniza al instante. Si modificás dependencias (`package.json` o `pnpm-lock.yaml`), reconstruye el contenedor de forma automática.
@@ -97,7 +97,7 @@ Si preferís correr Next.js directamente sobre tu sistema operativo:
    ```bash
    pnpm dev
    ```
-4. Abrí **http://localhost:3000** en tu navegador.
+4. Abrí **http://cboero.localhost:3000** en tu navegador.
 
 ---
 

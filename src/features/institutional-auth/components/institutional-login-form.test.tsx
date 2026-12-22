@@ -14,9 +14,6 @@ jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
 }));
 
-jest.mock("@features/institutional-auth/components/institution-picker", () => ({
-  InstitutionPicker: () => <input name="institutionId" defaultValue="inst-1" aria-label="Institución" />,
-}));
 jest.mock("@features/institutional-auth/actions/institutional-credentials-login.action", () => ({
   institutionalCredentialsLogin: jest.fn(),
 }));
@@ -40,6 +37,14 @@ const institution = {
   logoUrl: `/api/v1/institutions/22222222-2222-4222-8222-222222222222/logo?v=opaque`,
 };
 
+function renderLogin(): void {
+  render(
+    <InstitutionalBrandProvider institution={institution}>
+      <InstitutionalLoginForm />
+    </InstitutionalBrandProvider>,
+  );
+}
+
 describe("InstitutionalLoginForm", () => {
   afterEach(() => jest.useRealTimers());
 
@@ -52,7 +57,7 @@ describe("InstitutionalLoginForm", () => {
       beginMock.mockRejectedValue(new Error(RATE_LIMIT_ERROR_MESSAGE));
     }
 
-    render(<InstitutionalLoginForm />);
+    renderLogin();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: method === "password" ? "Iniciar sesión" : "Usar una llave de acceso" }));
     });
@@ -77,9 +82,9 @@ describe("InstitutionalLoginForm", () => {
   });
 
   it("shows credentials and an explicit passkey option on the initial step", () => {
-    render(<InstitutionalLoginForm />);
+    renderLogin();
 
-    expect(screen.getByLabelText("Institución")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Institución")).not.toBeInTheDocument();
     expect(screen.getByLabelText(/Documento/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Contraseña/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeInTheDocument();
@@ -91,7 +96,7 @@ describe("InstitutionalLoginForm", () => {
   it("shows the authentication error returned by the credentials action", async () => {
     const user = userEvent.setup();
     credentialsMock.mockResolvedValue({ error: "Documento o contraseña incorrectos." });
-    render(<InstitutionalLoginForm />);
+    renderLogin();
 
     await user.type(screen.getByLabelText(/Documento/), "99999999");
     await user.type(screen.getByLabelText(/Contraseña/), "wrong-password");
@@ -102,7 +107,7 @@ describe("InstitutionalLoginForm", () => {
 
   it("submits the institution, document and password directly without an identification step", async () => {
     const user = userEvent.setup();
-    render(<InstitutionalLoginForm />);
+    renderLogin();
 
     await user.type(screen.getByLabelText(/Documento/), "12345678");
     await user.type(screen.getByLabelText(/Contraseña/), "secret-password");
@@ -111,7 +116,7 @@ describe("InstitutionalLoginForm", () => {
 
     expect(credentialsMock).toHaveBeenCalledTimes(1);
     const form = credentialsMock.mock.calls[0][1];
-    expect(form.get("institutionId")).toBe("inst-1");
+    expect(form.get("institutionId")).toBe(institution.id);
     expect(form.get("documentNumber")).toBe("12345678");
     expect(form.get("password")).toBe("secret-password");
     expect(beginMock).not.toHaveBeenCalled();
@@ -119,11 +124,7 @@ describe("InstitutionalLoginForm", () => {
 
   it("starts passkey login from the first click without replacing the form", async () => {
     const user = userEvent.setup();
-    render(
-      <InstitutionalBrandProvider institution={institution}>
-        <InstitutionalLoginForm />
-      </InstitutionalBrandProvider>,
-    );
+    renderLogin();
 
     await user.type(screen.getByLabelText(/Documento/), "12345678");
     await user.type(screen.getByLabelText(/Contraseña/), "kept-password");
@@ -140,7 +141,7 @@ describe("InstitutionalLoginForm", () => {
   it("navigates after password login and keeps the form locked until unmount", async () => {
     const user = userEvent.setup();
     credentialsMock.mockResolvedValue({ redirectTo: "/" });
-    render(<InstitutionalLoginForm />);
+    renderLogin();
 
     await user.type(screen.getByLabelText(/Documento/), "12345678");
     await user.type(screen.getByLabelText(/Contraseña/), "secret-password");
@@ -156,7 +157,7 @@ describe("InstitutionalLoginForm", () => {
   it("drops the previous password error when changing the account document", async () => {
     const user = userEvent.setup();
     credentialsMock.mockResolvedValue({ error: "wrong password" });
-    render(<InstitutionalLoginForm />);
+    renderLogin();
 
     await user.type(screen.getByLabelText(/Documento/), "11111111");
     await user.type(screen.getByLabelText(/Contraseña/), "wrong");
@@ -172,7 +173,7 @@ describe("InstitutionalLoginForm", () => {
 
   it("allows password login after a failed passkey without re-entering credentials", async () => {
     const user = userEvent.setup();
-    render(<InstitutionalLoginForm />);
+    renderLogin();
 
     await user.type(screen.getByLabelText(/Documento/), "12345678");
     await user.type(screen.getByLabelText(/Contraseña/), "kept-password");

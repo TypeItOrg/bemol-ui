@@ -5,12 +5,16 @@ const canonical = "https://testing.typeit.com.ar";
 const domain = "testing.typeit.com.ar";
 
 describe("institutional host classification", () => {
-  it.each(["testing.typeit.com.ar", "TESTING.TYPEIT.COM.AR"])("keeps selector on canonical generic %s", (host) => {
+  it.each(["testing.typeit.com.ar", "TESTING.TYPEIT.COM.AR"])("recognizes the main domain %s", (host) => {
     expect(classifyInstitutionalHost(host, canonical, domain).kind).toBe(InstitutionalHostKind.GENERIC);
   });
-  it("keeps local development generic with branded access disabled", () => {
+  it("takes the base domain from the public URL when it is not configured", () => {
     expect(classifyInstitutionalHost("localhost:3000", "http://localhost:3000", "").kind).toBe(InstitutionalHostKind.GENERIC);
-    expect(classifyInstitutionalHost("cboero.localhost:3000", "http://localhost:3000", "").kind).toBe(InstitutionalHostKind.GENERIC);
+    expect(classifyInstitutionalHost("cboero.localhost:3000", "http://localhost:3000", "")).toMatchObject({
+      kind: InstitutionalHostKind.INSTITUTIONAL,
+      publicSubdomain: "cboero",
+    });
+    expect(classifyInstitutionalHost("staging.typeit.com.ar", "http://localhost:3000", "").kind).toBe(InstitutionalHostKind.INVALID);
   });
   it.each(["test", "staging"])("resolves one institution label in the %s namespace", (environment) => {
     expect(
@@ -39,35 +43,6 @@ describe("institutional host classification", () => {
   });
 });
 
-it.each(["staging.typeit.com.ar", "staging.typeit.com.ar:8443", "127.0.0.1:3000", "localhost:4000", "[::1]:3000"])(
-  "[A01.generic-flows] optional mode accepts a syntactically valid legacy Host %s with blank new config",
-  (host) => {
-    expect(classifyInstitutionalHost(host, "", "").kind).toBe(InstitutionalHostKind.GENERIC);
-  },
-);
-it("[A01.generic-flows] absent new environment keeps existing staging/local generic access", () => {
-  const oldUrl = process.env.FRONTEND_PUBLIC_URL;
-  const oldDomain = process.env.INSTITUTIONAL_BASE_DOMAIN;
-  delete process.env.FRONTEND_PUBLIC_URL;
-  delete process.env.INSTITUTIONAL_BASE_DOMAIN;
-
-  try {
-    expect(classifyInstitutionalHost("staging.typeit.com.ar").kind).toBe(InstitutionalHostKind.GENERIC);
-    expect(classifyInstitutionalHost("127.0.0.1:3000").kind).toBe(InstitutionalHostKind.GENERIC);
-  } finally {
-    if (oldUrl === undefined) {
-      delete process.env.FRONTEND_PUBLIC_URL;
-    } else {
-      process.env.FRONTEND_PUBLIC_URL = oldUrl;
-    }
-
-    if (oldDomain === undefined) {
-      delete process.env.INSTITUTIONAL_BASE_DOMAIN;
-    } else {
-      process.env.INSTITUTIONAL_BASE_DOMAIN = oldDomain;
-    }
-  }
-});
 it.each([
   "https://staging.typeit.com.ar",
   "staging.typeit.com.ar/evil",
@@ -76,6 +51,6 @@ it.each([
   "bad_host",
   "user@staging.typeit.com.ar",
   "host%2edomain",
-])("[A03.untrusted-header] legacy mode still rejects malformed Host %s", (host) => {
-  expect(classifyInstitutionalHost(host, "", "").kind).toBe(InstitutionalHostKind.INVALID);
+])("[A03.untrusted-header] rejects malformed Host %s without a configured base domain", (host) => {
+  expect(classifyInstitutionalHost(host, "https://staging.typeit.com.ar", "").kind).toBe(InstitutionalHostKind.INVALID);
 });
