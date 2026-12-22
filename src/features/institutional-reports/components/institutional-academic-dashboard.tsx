@@ -8,6 +8,7 @@ import {
   ClipboardListIcon,
   GraduationCapIcon,
   Music2Icon,
+  RouteIcon,
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -82,6 +83,14 @@ export function InstitutionalAcademicDashboard({
       entries: approvedSpaces.slice(0, previewSize),
       empty: "Sin aprobaciones",
     },
+    {
+      view: "trajectory",
+      title: "Trayectoria por estudiante",
+      description: "Espacios regularizados, aprobados y promocionados de un estudiante.",
+      icon: RouteIcon,
+      entries: [],
+      empty: "Seleccioná un estudiante para consultar su progreso.",
+    },
   ];
 
   return (
@@ -113,10 +122,7 @@ export function InstitutionalAcademicDashboard({
         <CardContent className="bg-muted/50 @container/academic-reports rounded-lg p-4 sm:p-5">
           <ul className="grid min-w-0 gap-4 @3xl/academic-reports:grid-cols-2">
             {reports.map(({ view, title, description, icon, entries, empty }) => (
-              <li
-                key={view}
-                className="min-w-0 @3xl/academic-reports:row-span-2 @3xl/academic-reports:grid @3xl/academic-reports:grid-rows-subgrid @3xl/academic-reports:last:col-span-2"
-              >
+              <li key={view} className="min-w-0 @3xl/academic-reports:row-span-2 @3xl/academic-reports:grid @3xl/academic-reports:grid-rows-subgrid">
                 <NavigationCard
                   className="hover:bg-background hover:border-border h-full border-transparent @3xl/academic-reports:row-span-2 @3xl/academic-reports:grid @3xl/academic-reports:grid-rows-subgrid"
                   description={description}
