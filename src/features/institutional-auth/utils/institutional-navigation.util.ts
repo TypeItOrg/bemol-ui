@@ -68,9 +68,7 @@ export function getInstitutionalNavigationSections(
   const canReadCourseEnrollments = hasInstitutionalPermission(user, INSTITUTIONAL_PERMISSION.COURSE_ENROLLMENT_READ);
 
   const platformItems: NavigationItem[] = [
-    ...(canReadCourseEnrollments
-      ? [{ title: "Indicadores y reportes", url: "/reports", icon: ChartNoAxesCombinedIcon, hideFromMobileShortcuts: true }]
-      : []),
+    ...(canReadCourseEnrollments ? [{ title: "Reportes", url: "/reports", icon: ChartNoAxesCombinedIcon, hideFromMobileShortcuts: true }] : []),
     ...(canReadInstitution ? [{ title: "Institución", url: "/institution", icon: Building2Icon }] : []),
     ...(canManagePeople ? [{ title: "Usuarios", url: "/people", icon: UsersIcon }] : []),
     ...(canReadRoles ? [{ title: "Roles y permisos", url: "/roles", icon: UserLockIcon }] : []),

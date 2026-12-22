@@ -11,22 +11,22 @@ import { AcademicScope } from "@features/academic/utils/academic-scope.util";
 
 type AcademicYearOption = Pick<AcademicYear, "id" | "year">;
 
-export function ReportAcademicYearFilter({
-  institutionId,
-  academicYear,
-  search,
-}: {
-  institutionId: string;
-  academicYear: AcademicYearOption;
-  search?: string;
-}): ReactElement {
+export function ReportAcademicYearFilter({ institutionId, academicYear }: { institutionId: string; academicYear: AcademicYearOption }): ReactElement {
   const id = useId();
 
   const { isPending, navigate } = useDataTableNavigation();
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-foreground text-sm font-medium">
+      <label
+        htmlFor={id}
+        className="text-foreground text-sm font-medium"
+        // A label click would press the trigger and open the list; only focus it.
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById(id)?.focus();
+        }}
+      >
         Ciclo lectivo
       </label>
       <AsyncDropdown<AcademicYearOption>
@@ -42,9 +42,7 @@ export function ReportAcademicYearFilter({
         queryKey={["report-academic-years", institutionId]}
         getItemValue={(item) => item.id}
         getItemLabel={(item) => String(item.year)}
-        onValueChange={(academicYearId) =>
-          navigate({ academicYearId, instrumentId: undefined, metric: undefined, search: search || undefined, status: undefined, page: undefined })
-        }
+        onValueChange={(academicYearId) => navigate({ academicYearId, page: undefined })}
         searchPlaceholder="Buscar ciclo lectivo…"
         disabled={isPending}
       />
