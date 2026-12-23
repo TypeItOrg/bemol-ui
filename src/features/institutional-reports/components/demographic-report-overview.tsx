@@ -7,8 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 import type { DemographicCountItem } from "@features/institutional-reports/types/demographic-count-item.types";
 import type { StudentDemographicReport } from "@features/institutional-reports/types/student-demographic-report.types";
+import { reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
 import { formatDemographicShare } from "@features/institutional-reports/utils/demographic-report.util";
-import { reportNumberFormatter } from "@features/institutional-reports/utils/instrument-report.util";
 import { DashboardEmptyState } from "@features/platform-dashboard/components/dashboard-empty-state";
 
 export function DemographicReportOverview({ report }: { report: StudentDemographicReport }): ReactElement {

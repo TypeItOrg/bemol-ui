@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { DataTableFilters, type DataTableSelectFilter } from "@common/components/ui/data-table-filters";
 
@@ -15,9 +15,10 @@ type CourseEnrollmentFiltersProps = {
   size: number;
   status?: CourseEnrollmentStatus;
   academicStatus?: AcademicEnrollmentStatus;
+  children?: ReactNode;
 };
 
-export function CourseEnrollmentFilters({ size, status, academicStatus }: CourseEnrollmentFiltersProps): ReactElement {
+export function CourseEnrollmentFilters({ size, status, academicStatus, children }: CourseEnrollmentFiltersProps): ReactElement {
   const selectFilters: DataTableSelectFilter[] = [
     {
       defaultValue: "all",
@@ -35,5 +36,9 @@ export function CourseEnrollmentFilters({ size, status, academicStatus }: Course
     },
   ];
 
-  return <DataTableFilters selectFilters={selectFilters} size={size} />;
+  return (
+    <DataTableFilters selectFilters={selectFilters} size={size}>
+      {children}
+    </DataTableFilters>
+  );
 }
