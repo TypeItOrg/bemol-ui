@@ -19,6 +19,7 @@ import { InstrumentReportDetail } from "@features/institutional-reports/componen
 import { ReportListContent } from "@features/institutional-reports/components/report-list-content";
 import { ReportListShell } from "@features/institutional-reports/components/report-list-shell";
 import { ReportWithoutYears } from "@features/institutional-reports/components/report-without-years";
+import { SpaceAcademicResultsSection } from "@features/institutional-reports/components/space-academic-results-section";
 import {
   fetchInstitutionalAcademicReport,
   fetchInstrumentEnrollmentCounts,
@@ -28,6 +29,7 @@ import type { ReportContentProps } from "@features/institutional-reports/types/r
 import type { ReportSearchParams } from "@features/institutional-reports/types/report-search-params.types";
 import { REPORT_SECTIONS } from "@features/institutional-reports/types/report-section.types";
 import { getReportAcademicYearId } from "@features/institutional-reports/utils/academic-report.util";
+import { parseSpaceAcademicResultCategory } from "@features/institutional-reports/utils/space-academic-results.util";
 import { PlatformPageIcon } from "@features/platform-auth/components/platform-page-icon";
 import { PlatformPageShell } from "@features/platform-auth/components/platform-page-shell";
 import { PlatformDashboardSkeleton } from "@features/platform-dashboard/components/platform-dashboard-skeleton";
@@ -60,6 +62,33 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <Suspense fallback={<PlatformDashboardSkeleton label="Cargando reportes" />}>
           <DataTableNavigationProvider>
             <DashboardContent institutionId={user.institutionId} searchParams={params} />
+          </DataTableNavigationProvider>
+        </Suspense>
+      </PlatformPageShell>
+    );
+  }
+
+  if (section === "approvals") {
+    return (
+      <PlatformPageShell
+        title={title}
+        breadcrumb={<InstitutionalBreadcrumb />}
+        contentVariant="surface"
+        actions={<PlatformPageIcon icon={ChartNoAxesCombinedIcon} />}
+      >
+        <Suspense fallback={<ReportSkeleton />}>
+          <DataTableNavigationProvider>
+            <SpaceAcademicResultsSection
+              institutionId={user.institutionId}
+              filters={{
+                academicYearId: getReportAcademicYearId(params),
+                trainingPathId: isValidUuid(params.trainingPathId) ? params.trainingPathId : undefined,
+                studyPlanId: isValidUuid(params.studyPlanId) ? params.studyPlanId : undefined,
+                academicLevelId: isValidUuid(params.academicLevelId) ? params.academicLevelId : undefined,
+              }}
+              studyPlanSpaceId={isValidUuid(params.studyPlanSpaceId) ? params.studyPlanSpaceId : undefined}
+              category={parseSpaceAcademicResultCategory(params.category)}
+            />
           </DataTableNavigationProvider>
         </Suspense>
       </PlatformPageShell>
