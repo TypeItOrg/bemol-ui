@@ -2,58 +2,37 @@ import { Suspense, type ReactElement } from "react";
 
 import type { Metadata } from "next";
 
-import { ChartNoAxesCombinedIcon, CircleCheckIcon, GraduationCapIcon, Music2Icon } from "lucide-react";
+import { ChartNoAxesCombinedIcon } from "lucide-react";
 
-import { SectionHeader } from "@common/components/section-header";
 import { DataTableNavigationProvider } from "@common/components/ui/data-table-navigation";
 import { Skeleton } from "@common/components/ui/skeleton";
-import type { QueryParamValue } from "@common/types/query-param.types";
 import { isValidUuid } from "@common/utils/uuid.util";
 
-import type { CourseEnrollmentSearchParams } from "@features/course-enrollments/utils/course-enrollment-pagination.util";
 import { InstitutionalAccessDenied } from "@features/institutional-auth/components/institutional-access-denied";
 import { InstitutionalBreadcrumb } from "@features/institutional-auth/components/institutional-breadcrumb";
 import { requireInstitutionalUser } from "@features/institutional-auth/services/get-institutional-user.service";
 import { INSTITUTIONAL_PERMISSION } from "@features/institutional-auth/types/institutional-permission.types";
 import { getInstitutionalMetadata } from "@features/institutional-auth/utils/institutional-metadata.util";
 import { hasInstitutionalPermission } from "@features/institutional-auth/utils/institutional-permission.util";
-import { AcademicReportRanking } from "@features/institutional-reports/components/academic-report-ranking";
 import { InstitutionalAcademicDashboard } from "@features/institutional-reports/components/institutional-academic-dashboard";
 import { InstrumentAvailabilitySection } from "@features/institutional-reports/components/instrument-availability-section";
-import { ReportAcademicYearFilter } from "@features/institutional-reports/components/report-academic-year-filter";
-import { ReportBackToDashboard } from "@features/institutional-reports/components/report-back-to-dashboard";
+import { ReportListContent } from "@features/institutional-reports/components/report-list-content";
+import { ReportListShell } from "@features/institutional-reports/components/report-list-shell";
+import { ReportWithoutYears } from "@features/institutional-reports/components/report-without-years";
 import {
   fetchInstitutionalAcademicReport,
   fetchInstrumentEnrollmentCounts,
   fetchReportAcademicYear,
 } from "@features/institutional-reports/services/instrument-report.service";
+import type { ReportContentProps } from "@features/institutional-reports/types/report-content-props.types";
+import type { ReportSearchParams } from "@features/institutional-reports/types/report-search-params.types";
+import { REPORT_SECTIONS } from "@features/institutional-reports/types/report-section.types";
+import { getReportAcademicYearId } from "@features/institutional-reports/utils/academic-report.util";
 import { PlatformPageIcon } from "@features/platform-auth/components/platform-page-icon";
 import { PlatformPageShell } from "@features/platform-auth/components/platform-page-shell";
-import { DashboardEmptyState } from "@features/platform-dashboard/components/dashboard-empty-state";
 import { PlatformDashboardSkeleton } from "@features/platform-dashboard/components/platform-dashboard-skeleton";
 
-const title = "Indicadores y reportes";
-
-type ReportSearchParams = CourseEnrollmentSearchParams & {
-  academicYearId?: QueryParamValue;
-  trainingPathId?: QueryParamValue;
-  instrumentFilterId?: QueryParamValue;
-  instrumentId?: QueryParamValue;
-  metric?: QueryParamValue;
-  report?: QueryParamValue;
-};
-
-type ReportSection = "dashboard" | "instruments" | "teachers" | "approvals";
-
-function getReportSection(params: ReportSearchParams): ReportSection {
-  if (params.report === "teachers" || params.report === "approvals" || params.report === "instruments") {
-    return params.report;
-  }
-
-  return isValidUuid(params.instrumentId) || isValidUuid(params.instrumentFilterId) || params.metric === "active" || params.metric === "total"
-    ? "instruments"
-    : "dashboard";
-}
+const title = "Reportes";
 
 export async function generateMetadata(): Promise<Metadata> {
   return getInstitutionalMetadata(title);
@@ -68,105 +47,86 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   const params = await searchParams;
 
-  const section = getReportSection(params);
+  const section = REPORT_SECTIONS.find((candidate) => candidate === params.report) ?? (isValidUuid(params.instrumentId) ? "instruments" : undefined);
+
+  if (!section) {
+    return (
+      <PlatformPageShell
+        title={title}
+        breadcrumb={<InstitutionalBreadcrumb />}
+        contentVariant="plain"
+        actions={<PlatformPageIcon icon={ChartNoAxesCombinedIcon} />}
+      >
+        <Suspense fallback={<PlatformDashboardSkeleton label="Cargando reportes" />}>
+          <DataTableNavigationProvider>
+            <DashboardContent institutionId={user.institutionId} searchParams={params} />
+          </DataTableNavigationProvider>
+        </Suspense>
+      </PlatformPageShell>
+    );
+  }
+
+  if (section === "instruments") {
+    return (
+      <PlatformPageShell
+        title={title}
+        breadcrumb={<InstitutionalBreadcrumb />}
+        contentVariant="surface"
+        actions={<PlatformPageIcon icon={ChartNoAxesCombinedIcon} />}
+      >
+        <Suspense fallback={<ReportSkeleton />}>
+          <DataTableNavigationProvider>
+            <InstrumentAvailabilityContent institutionId={user.institutionId} searchParams={params} />
+          </DataTableNavigationProvider>
+        </Suspense>
+      </PlatformPageShell>
+    );
+  }
 
   return (
-    <PlatformPageShell
-      title={title}
-      breadcrumb={<InstitutionalBreadcrumb />}
-      contentVariant={section === "dashboard" ? "plain" : "surface"}
-      actions={<PlatformPageIcon icon={ChartNoAxesCombinedIcon} />}
-    >
-      <Suspense
-        fallback={
-          section === "dashboard" ? (
-            <PlatformDashboardSkeleton label="Cargando indicadores académicos" />
-          ) : (
-            <Skeleton className="h-56 w-full" role="status" aria-label="Cargando reporte" />
-          )
-        }
-      >
+    <ReportListShell academicYearId={getReportAcademicYearId(params)} section={section}>
+      <Suspense fallback={<ReportSkeleton />}>
         <DataTableNavigationProvider>
-          <ReportContent institutionId={user.institutionId} searchParams={params} section={section} />
+          <ReportListContent institutionId={user.institutionId} searchParams={params} section={section} />
         </DataTableNavigationProvider>
       </Suspense>
-    </PlatformPageShell>
+    </ReportListShell>
   );
 }
 
-async function ReportContent({
-  institutionId,
-  searchParams,
-  section,
-}: {
-  institutionId: string;
-  searchParams: ReportSearchParams;
-  section: ReportSection;
-}): Promise<ReactElement> {
-  const { academicYearId, trainingPathId, instrumentFilterId, instrumentId } = searchParams;
+function ReportSkeleton(): ReactElement {
+  return <Skeleton className="h-56 w-full" role="status" aria-label="Cargando reporte" />;
+}
 
-  const selectedYearId = isValidUuid(academicYearId) ? academicYearId : undefined;
-
-  const academicYear = await fetchReportAcademicYear(institutionId, selectedYearId);
+async function DashboardContent({ institutionId, searchParams }: ReportContentProps): Promise<ReactElement> {
+  const academicYear = await fetchReportAcademicYear(institutionId, getReportAcademicYearId(searchParams));
 
   if (!academicYear) {
-    return (
-      <DashboardEmptyState icon={Music2Icon} title="No hay ciclos lectivos" description="El reporte estará disponible cuando se registre un ciclo." />
-    );
+    return <ReportWithoutYears />;
   }
 
-  if (section === "dashboard") {
-    const [dashboard, instruments] = await Promise.all([
-      fetchInstitutionalAcademicReport(institutionId, academicYear.id),
-      fetchInstrumentEnrollmentCounts(institutionId, academicYear.id),
-    ]);
+  const [dashboard, instruments] = await Promise.all([
+    fetchInstitutionalAcademicReport(institutionId, academicYear.id),
+    fetchInstrumentEnrollmentCounts(institutionId, academicYear.id),
+  ]);
 
-    return (
-      <InstitutionalAcademicDashboard institutionId={institutionId} academicYear={academicYear} dashboard={dashboard} instruments={instruments} />
-    );
-  }
+  return <InstitutionalAcademicDashboard institutionId={institutionId} academicYear={academicYear} dashboard={dashboard} instruments={instruments} />;
+}
 
-  if (section === "teachers" || section === "approvals") {
-    const dashboard = await fetchInstitutionalAcademicReport(institutionId, academicYear.id);
+async function InstrumentAvailabilityContent({ institutionId, searchParams }: ReportContentProps): Promise<ReactElement> {
+  const academicYear = await fetchReportAcademicYear(institutionId, getReportAcademicYearId(searchParams));
 
-    const teachers = section === "teachers";
-
-    const icon = teachers ? GraduationCapIcon : CircleCheckIcon;
-
-    const entries = teachers ? dashboard.teachers : dashboard.approvedSpaces;
-
-    return (
-      <>
-        <ReportBackToDashboard academicYearId={academicYear.id} />
-        <SectionHeader
-          icon={icon}
-          title={teachers ? "Estudiantes por docente" : "Espacios curriculares aprobados"}
-          description={teachers ? "Estudiantes únicos de las clases asignadas a cada docente." : "Cursadas con resultado Aprobado por espacio."}
-          descriptionBreakpoint="sm"
-        />
-        <ReportAcademicYearFilter institutionId={institutionId} academicYear={academicYear} />
-        {entries.length > 0 ? (
-          <div className="bg-muted/50 rounded-lg p-4 sm:p-5">
-            <AcademicReportRanking key={academicYear.id} entries={entries} searchLabel={teachers ? "Buscar docente" : "Buscar espacio curricular"} />
-          </div>
-        ) : (
-          <DashboardEmptyState
-            icon={icon}
-            title={teachers ? "Sin estudiantes por docente" : "Sin aprobaciones"}
-            description="No hay resultados para este ciclo."
-          />
-        )}
-      </>
-    );
+  if (!academicYear) {
+    return <ReportWithoutYears />;
   }
 
   return (
     <InstrumentAvailabilitySection
       institutionId={institutionId}
       academicYear={academicYear}
-      trainingPathId={isValidUuid(trainingPathId) ? trainingPathId : undefined}
-      instrumentFilterId={isValidUuid(instrumentFilterId) ? instrumentFilterId : undefined}
-      detailInstrumentId={isValidUuid(instrumentId) ? instrumentId : undefined}
+      trainingPathId={isValidUuid(searchParams.trainingPathId) ? searchParams.trainingPathId : undefined}
+      instrumentFilterId={isValidUuid(searchParams.instrumentFilterId) ? searchParams.instrumentFilterId : undefined}
+      detailInstrumentId={isValidUuid(searchParams.instrumentId) ? searchParams.instrumentId : undefined}
     />
   );
 }

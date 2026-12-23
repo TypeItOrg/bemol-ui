@@ -1,7 +1,7 @@
 import { COURSE_DAY_LABELS } from "@features/course-enrollments/constants/course-enrollment.constants";
 import type { InstrumentAvailabilityFiltersValue } from "@features/institutional-reports/types/instrument-availability-filters.types";
 import type { InstrumentAvailabilitySlot } from "@features/institutional-reports/types/instrument-availability-slot.types";
-import { reportNumberFormatter } from "@features/institutional-reports/utils/instrument-report.util";
+import { reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
 
 export function getInstrumentAvailabilityHref(filters: InstrumentAvailabilityFiltersValue, detailInstrumentId?: string): string {
   const params = new URLSearchParams({

@@ -16,12 +16,12 @@ import { getCourseEnrollmentSituationLabel } from "@features/course-enrollments/
 import { InstrumentAvailabilityFilters } from "@features/institutional-reports/components/instrument-availability-filters";
 import type { InstrumentAvailabilityDetail } from "@features/institutional-reports/types/instrument-availability-detail.types";
 import type { InstrumentAvailabilityFiltersValue } from "@features/institutional-reports/types/instrument-availability-filters.types";
+import { reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
 import {
   formatCapacitySummary,
   formatInstrumentSlotTime,
   getInstrumentAvailabilityHref,
 } from "@features/institutional-reports/utils/instrument-availability.util";
-import { reportNumberFormatter } from "@features/institutional-reports/utils/instrument-report.util";
 import { DashboardEmptyState } from "@features/platform-dashboard/components/dashboard-empty-state";
 
 export function InstrumentAvailabilityDetailView({

@@ -8,14 +8,18 @@ import { ChevronRightIcon, Music2Icon } from "lucide-react";
 
 import { Badge } from "@common/components/ui/badge";
 import { Button } from "@common/components/ui/button";
+import { Input } from "@common/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@common/components/ui/table";
 
-import { ReportSearchInput } from "@features/institutional-reports/components/report-search-input";
 import type { InstrumentAvailabilityFiltersValue } from "@features/institutional-reports/types/instrument-availability-filters.types";
 import type { InstrumentAvailabilityReport } from "@features/institutional-reports/types/instrument-availability-report.types";
+import { reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
 import { formatCapacitySummary, getInstrumentAvailabilityHref } from "@features/institutional-reports/utils/instrument-availability.util";
-import { normalizeReportSearch, reportNumberFormatter } from "@features/institutional-reports/utils/instrument-report.util";
 import { DashboardEmptyState } from "@features/platform-dashboard/components/dashboard-empty-state";
+
+function normalizeSearch(value: string): string {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
 
 export function InstrumentAvailabilityOverview({
   report,
@@ -26,7 +30,7 @@ export function InstrumentAvailabilityOverview({
 }): ReactElement {
   const [search, setSearch] = useState("");
 
-  const normalizedSearch = normalizeReportSearch(search.trim());
+  const normalizedSearch = normalizeSearch(search.trim());
 
   const visibleInstruments = useMemo(() => {
     if (!normalizedSearch) {
@@ -34,7 +38,7 @@ export function InstrumentAvailabilityOverview({
     }
 
     return report.instruments.filter((instrument) => {
-      const searchable = normalizeReportSearch(`${instrument.instrumentName} ${instrument.trainingPathNames.join(" ")}`);
+      const searchable = normalizeSearch(`${instrument.instrumentName} ${instrument.trainingPathNames.join(" ")}`);
 
       return searchable.includes(normalizedSearch);
     });
@@ -69,7 +73,13 @@ export function InstrumentAvailabilityOverview({
         </div>
       </div>
 
-      <ReportSearchInput label="Buscar instrumento o trayecto" onChange={setSearch} value={search} />
+      <Input
+        type="search"
+        aria-label="Buscar instrumento o trayecto"
+        placeholder="Buscar instrumento o trayecto"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
 
       {visibleInstruments.length === 0 ? (
         <p className="text-muted-foreground border-t px-2 py-4 text-sm sm:px-3">No se encontraron instrumentos para la búsqueda.</p>

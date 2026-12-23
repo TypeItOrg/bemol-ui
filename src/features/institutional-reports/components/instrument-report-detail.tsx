@@ -1,87 +1,76 @@
 import type { ReactElement } from "react";
 
-import Link from "next/link";
+import { DataTableNavigationProvider } from "@common/components/ui/data-table-navigation";
 
-import { Music2Icon } from "lucide-react";
+import { INSTRUMENT_ICONS } from "@features/academic/constants/instrument-icon.constants";
+import { CourseEnrollmentFilters } from "@features/course-enrollments/components/course-enrollment-filters";
+import { CourseEnrollmentTable } from "@features/course-enrollments/components/course-enrollment-table";
+import { fetchInstitutionalCourseEnrollments } from "@features/course-enrollments/services/course-enrollment.service";
+import { parseCourseEnrollmentPaginationParams } from "@features/course-enrollments/utils/course-enrollment-pagination.util";
+import { InstitutionalBreadcrumb } from "@features/institutional-auth/components/institutional-breadcrumb";
+import { ReportAcademicYearFilter } from "@features/institutional-reports/components/report-academic-year-filter";
+import { REPORT_PAGES } from "@features/institutional-reports/constants/report-pages.constants";
+import { fetchInstrumentEnrollmentCounts, fetchReportAcademicYear } from "@features/institutional-reports/services/instrument-report.service";
+import type { ReportContentProps } from "@features/institutional-reports/types/report-content-props.types";
+import { getReportAcademicYearId, getReportHref } from "@features/institutional-reports/utils/academic-report.util";
+import { PlatformPageIcon } from "@features/platform-auth/components/platform-page-icon";
+import { PlatformPageShell } from "@features/platform-auth/components/platform-page-shell";
 
-import { SectionHeader } from "@common/components/section-header";
-import { Badge } from "@common/components/ui/badge";
-import { Button } from "@common/components/ui/button";
-import type { PaginatedResponse } from "@common/types/paginated-response.types";
+export async function InstrumentReportDetail({
+  institutionId,
+  instrumentId,
+  searchParams,
+  fallback,
+}: ReportContentProps & { instrumentId: string; fallback: ReactElement }): Promise<ReactElement> {
+  const academicYear = await fetchReportAcademicYear(institutionId, getReportAcademicYearId(searchParams));
 
-import { CourseEnrollmentPagination } from "@features/course-enrollments/components/course-enrollment-pagination";
-import { COURSE_ENROLLMENT_STATUS } from "@features/course-enrollments/types/course-enrollment-status.types";
-import type { CourseEnrollment } from "@features/course-enrollments/types/course-enrollment.types";
-import { getCourseEnrollmentSituationLabel } from "@features/course-enrollments/utils/course-enrollment-situation.util";
-import type { InstrumentEnrollmentCount } from "@features/institutional-reports/types/instrument-enrollment-count.types";
-import type { InstrumentReportMetric } from "@features/institutional-reports/types/instrument-report-metric.types";
-import {
-  getInstrumentStudentCount,
-  getInstrumentStudentLabel,
-  reportNumberFormatter,
-} from "@features/institutional-reports/utils/instrument-report.util";
-import { DashboardEmptyState } from "@features/platform-dashboard/components/dashboard-empty-state";
+  if (!academicYear) {
+    return fallback;
+  }
 
-export function InstrumentReportDetail({
-  academicYear,
-  instrument,
-  metric,
-  data,
-  backHref,
-}: {
-  academicYear: number;
-  instrument: InstrumentEnrollmentCount;
-  metric: InstrumentReportMetric;
-  data: PaginatedResponse<CourseEnrollment>;
-  backHref: string;
-}): ReactElement {
-  const count = getInstrumentStudentCount(instrument, metric);
+  const { page, size, status, academicStatus } = parseCourseEnrollmentPaginationParams(searchParams);
+
+  const [instruments, data] = await Promise.all([
+    fetchInstrumentEnrollmentCounts(institutionId, academicYear.id),
+    fetchInstitutionalCourseEnrollments(institutionId, { page, size, status, academicStatus, instrumentId, academicYearId: academicYear.id }),
+  ]);
+
+  const instrument = instruments.find((item) => item.instrumentId === instrumentId);
+
+  // The instrument has no courses in the chosen year.
+  if (!instrument) {
+    return fallback;
+  }
+
+  const listHref = getReportHref({ academicYearId: academicYear.id, report: "instruments" });
 
   return (
-    <>
-      <div>
-        <Button asChild variant="outline" size="lg">
-          <Link href={backHref}>Volver</Link>
-        </Button>
-      </div>
-      <SectionHeader icon={Music2Icon} title={instrument.instrumentName} description={`Ciclo lectivo ${academicYear}`} descriptionBreakpoint="sm" />
-      <p className="text-muted-foreground flex flex-wrap items-baseline gap-x-2 px-1">
-        <strong className="text-primary text-4xl leading-none font-semibold tabular-nums">{reportNumberFormatter.format(count)}</strong>
-        <span>{getInstrumentStudentLabel(count, metric)}</span>
-      </p>
-      {data.items.length === 0 ? (
-        <DashboardEmptyState
-          icon={Music2Icon}
-          title={data.totalItems > 0 ? "No hay cursadas en esta página" : "No hay cursadas para mostrar"}
-          description={data.totalItems > 0 ? "Usá la paginación para volver a una página con resultados." : "No hay cursadas para esta selección."}
+    <PlatformPageShell
+      title={instrument.instrumentName}
+      breadcrumb={
+        <InstitutionalBreadcrumb
+          segmentHrefs={{ reports: getReportHref({ academicYearId: academicYear.id }) }}
+          trailingParents={[{ label: REPORT_PAGES.instruments.title, href: listHref }]}
+          trailingLabel={instrument.instrumentName}
         />
-      ) : (
-        <section aria-labelledby="instrument-report-enrollments" className="flex flex-col gap-2">
-          <h3 id="instrument-report-enrollments" className="px-1 text-sm font-semibold">
-            Cursadas
-          </h3>
-          <ul className="divide-y border-y">
-            {data.items.map(({ id, studentName, academicSpaceName, courseClassLabel, status, academicStatus }) => (
-              <li key={id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-2 py-3 sm:px-3">
-                <div className="min-w-0 flex-[1_1_12rem] wrap-anywhere">
-                  <p className="text-sm font-medium">{studentName}</p>
-                  <p className="text-muted-foreground mt-0.5 text-sm">
-                    {academicSpaceName} · {courseClassLabel}
-                  </p>
-                </div>
-                {metric === "total" ? (
-                  <Badge variant={status === COURSE_ENROLLMENT_STATUS.ENROLLED ? "success" : "secondary"}>
-                    {getCourseEnrollmentSituationLabel(status, academicStatus)}
-                  </Badge>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {data.totalPages > 1 || (data.page > 0 && data.totalItems > 0) ? (
-        <CourseEnrollmentPagination page={data.page} size={data.size} totalItems={data.totalItems} totalPages={data.totalPages} />
-      ) : null}
-    </>
+      }
+      backHref={listHref}
+      actions={<PlatformPageIcon icon={INSTRUMENT_ICONS[instrument.instrumentIcon].icon} />}
+    >
+      <DataTableNavigationProvider>
+        <CourseEnrollmentFilters size={size} status={status} academicStatus={academicStatus}>
+          <ReportAcademicYearFilter institutionId={institutionId} academicYear={academicYear} />
+        </CourseEnrollmentFilters>
+        <CourseEnrollmentTable
+          data={data}
+          page={page}
+          size={size}
+          status={status}
+          academicStatus={academicStatus}
+          emptyMessage="No hay cursadas para mostrar."
+          detailBasePath="/course-enrollments"
+        />
+      </DataTableNavigationProvider>
+    </PlatformPageShell>
   );
 }
