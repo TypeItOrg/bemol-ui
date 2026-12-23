@@ -15,7 +15,7 @@ import { INSTITUTIONAL_PERMISSION } from "@features/institutional-auth/types/ins
 import { getInstitutionalMetadata } from "@features/institutional-auth/utils/institutional-metadata.util";
 import { hasInstitutionalPermission } from "@features/institutional-auth/utils/institutional-permission.util";
 import { InstitutionalAcademicDashboard } from "@features/institutional-reports/components/institutional-academic-dashboard";
-import { InstrumentReportDetail } from "@features/institutional-reports/components/instrument-report-detail";
+import { InstrumentAvailabilitySection } from "@features/institutional-reports/components/instrument-availability-section";
 import { ReportListContent } from "@features/institutional-reports/components/report-list-content";
 import { ReportListShell } from "@features/institutional-reports/components/report-list-shell";
 import { ReportWithoutYears } from "@features/institutional-reports/components/report-without-years";
@@ -47,7 +47,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   const params = await searchParams;
 
-  const section = REPORT_SECTIONS.find((candidate) => candidate === params.report);
+  const section = REPORT_SECTIONS.find((candidate) => candidate === params.report) ?? (isValidUuid(params.instrumentId) ? "instruments" : undefined);
 
   if (!section) {
     return (
@@ -66,7 +66,24 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     );
   }
 
-  const list = (
+  if (section === "instruments") {
+    return (
+      <PlatformPageShell
+        title={title}
+        breadcrumb={<InstitutionalBreadcrumb />}
+        contentVariant="surface"
+        actions={<PlatformPageIcon icon={ChartNoAxesCombinedIcon} />}
+      >
+        <Suspense fallback={<ReportSkeleton />}>
+          <DataTableNavigationProvider>
+            <InstrumentAvailabilityContent institutionId={user.institutionId} searchParams={params} />
+          </DataTableNavigationProvider>
+        </Suspense>
+      </PlatformPageShell>
+    );
+  }
+
+  return (
     <ReportListShell academicYearId={getReportAcademicYearId(params)} section={section}>
       <Suspense fallback={<ReportSkeleton />}>
         <DataTableNavigationProvider>
@@ -74,22 +91,6 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </DataTableNavigationProvider>
       </Suspense>
     </ReportListShell>
-  );
-
-  if (section !== "instruments" || !isValidUuid(params.instrumentId)) {
-    return list;
-  }
-
-  return (
-    <Suspense
-      fallback={
-        <ReportListShell academicYearId={getReportAcademicYearId(params)} section={section}>
-          <ReportSkeleton />
-        </ReportListShell>
-      }
-    >
-      <InstrumentReportDetail institutionId={user.institutionId} instrumentId={params.instrumentId} searchParams={params} fallback={list} />
-    </Suspense>
   );
 }
 
@@ -110,4 +111,22 @@ async function DashboardContent({ institutionId, searchParams }: ReportContentPr
   ]);
 
   return <InstitutionalAcademicDashboard institutionId={institutionId} academicYear={academicYear} dashboard={dashboard} instruments={instruments} />;
+}
+
+async function InstrumentAvailabilityContent({ institutionId, searchParams }: ReportContentProps): Promise<ReactElement> {
+  const academicYear = await fetchReportAcademicYear(institutionId, getReportAcademicYearId(searchParams));
+
+  if (!academicYear) {
+    return <ReportWithoutYears />;
+  }
+
+  return (
+    <InstrumentAvailabilitySection
+      institutionId={institutionId}
+      academicYear={academicYear}
+      trainingPathId={isValidUuid(searchParams.trainingPathId) ? searchParams.trainingPathId : undefined}
+      instrumentFilterId={isValidUuid(searchParams.instrumentFilterId) ? searchParams.instrumentFilterId : undefined}
+      detailInstrumentId={isValidUuid(searchParams.instrumentId) ? searchParams.instrumentId : undefined}
+    />
+  );
 }
