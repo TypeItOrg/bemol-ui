@@ -24,11 +24,13 @@ export function InstitutionalAcademicDashboard({
   academicYear,
   dashboard,
   instruments,
+  canReadEnrollmentReport = false,
 }: {
   institutionId: string;
   academicYear: Pick<AcademicYear, "id" | "year">;
   dashboard: InstitutionalAcademicReport;
   instruments: InstrumentEnrollmentCount[];
+  canReadEnrollmentReport?: boolean;
 }): ReactElement {
   const { cycle, teachers, approvedSpaces } = dashboard;
 
@@ -98,7 +100,7 @@ export function InstitutionalAcademicDashboard({
             />
           </AcademicReportCard>
           <AcademicReportCard
-            className="@xl/academic-reports:col-span-2"
+            className={canReadEnrollmentReport ? undefined : "@xl/academic-reports:col-span-2"}
             title="Espacios aprobados"
             description="Estudiantes aprobados o promocionados"
             href={getReportHref({ academicYearId: academicYear.id, report: "approvals" })}
@@ -115,6 +117,15 @@ export function InstitutionalAcademicDashboard({
               empty="No hay estudiantes aprobados en este ciclo."
             />
           </AcademicReportCard>
+          {canReadEnrollmentReport ? (
+            <AcademicReportCard
+              title="Inscripciones detalladas"
+              description="Postulantes, datos demográficos, secundaria, turno y espacios"
+              href={`/reports?${new URLSearchParams({ academicYearId: academicYear.id, report: "enrollments" })}`}
+            >
+              <p className="text-muted-foreground pt-4 text-sm">Consultá el detalle filtrado por ciclo, trayecto, nivel y estado.</p>
+            </AcademicReportCard>
+          ) : null}
         </div>
       </div>
 
