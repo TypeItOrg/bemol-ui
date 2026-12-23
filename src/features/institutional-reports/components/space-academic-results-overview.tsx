@@ -9,15 +9,19 @@ import { ChevronRightIcon, CircleCheckIcon, InfoIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@common/components/ui/alert";
 import { Badge } from "@common/components/ui/badge";
 import { Button } from "@common/components/ui/button";
+import { Input } from "@common/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@common/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@common/components/ui/toggle-group";
 
-import { ReportSearchInput } from "@features/institutional-reports/components/report-search-input";
 import type { SpaceAcademicResultCategory } from "@features/institutional-reports/types/space-academic-result-category.types";
 import type { SpaceAcademicResultsFiltersValue } from "@features/institutional-reports/types/space-academic-results-filters.types";
 import type { SpaceAcademicResultsReport } from "@features/institutional-reports/types/space-academic-results-report.types";
-import { normalizeReportSearch, reportNumberFormatter } from "@features/institutional-reports/utils/instrument-report.util";
-import { formatStudyPlanLabel, getSpaceAcademicResultsHref } from "@features/institutional-reports/utils/space-academic-results.util";
+import { reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
+import {
+  formatStudyPlanLabel,
+  getSpaceAcademicResultsHref,
+  normalizeSpaceSearch,
+} from "@features/institutional-reports/utils/space-academic-results.util";
 import { DashboardEmptyState } from "@features/platform-dashboard/components/dashboard-empty-state";
 
 export function SpaceAcademicResultsOverview({
@@ -33,7 +37,7 @@ export function SpaceAcademicResultsOverview({
 
   const [search, setSearch] = useState("");
 
-  const normalizedSearch = normalizeReportSearch(search.trim());
+  const normalizedSearch = normalizeSpaceSearch(search.trim());
 
   const categoryMatches = useMemo(
     () =>
@@ -57,7 +61,7 @@ export function SpaceAcademicResultsOverview({
     }
 
     return categoryMatches.filter((space) => {
-      const searchable = normalizeReportSearch(
+      const searchable = normalizeSpaceSearch(
         `${space.academicSpaceName} ${space.trainingPathName} ${space.studyPlanName} ${space.academicLevelName ?? ""}`,
       );
 
@@ -170,7 +174,14 @@ export function SpaceAcademicResultsOverview({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
-        <ReportSearchInput className="min-w-0 flex-[1_1_16rem]" label="Buscar espacio, trayecto, plan o nivel" onChange={setSearch} value={search} />
+        <Input
+          type="search"
+          className="min-w-0 flex-[1_1_16rem]"
+          aria-label="Buscar espacio, trayecto, plan o nivel"
+          placeholder="Buscar espacio, trayecto, plan o nivel"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
         <ToggleGroup
           aria-label="Filtrar resultados por categoría"
           className="bg-muted rounded-lg p-0.5"

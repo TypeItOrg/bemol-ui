@@ -58,6 +58,10 @@ export function getSpaceAcademicResultStatusLabel(status: AcademicEnrollmentStat
   return ACADEMIC_ENROLLMENT_STATUS_LABELS[status];
 }
 
+export function normalizeSpaceSearch(value: string): string {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
 export function getSpaceAcademicResultBadgeVariant(status: AcademicEnrollmentStatus): "success" | "secondary" {
   return status === "PASSED" || status === "PROMOTED" ? "success" : "secondary";
 }

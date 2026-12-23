@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { SpaceAcademicResultCategory } from "@features/institutional-reports/types/space-academic-result-category.types";
 import type { SpaceAcademicResultDetail } from "@features/institutional-reports/types/space-academic-result-detail.types";
 import type { SpaceAcademicResultsFiltersValue } from "@features/institutional-reports/types/space-academic-results-filters.types";
-import { reportNumberFormatter } from "@features/institutional-reports/utils/instrument-report.util";
+import { reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
 import {
   formatStudyPlanLabel,
   getSpaceAcademicResultBadgeVariant,
