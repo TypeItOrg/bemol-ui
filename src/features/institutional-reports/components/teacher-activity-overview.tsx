@@ -8,19 +8,23 @@ import { ChevronRightIcon, GraduationCapIcon } from "lucide-react";
 
 import { Badge } from "@common/components/ui/badge";
 import { Button } from "@common/components/ui/button";
+import { Input } from "@common/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@common/components/ui/table";
 
-import { ReportSearchInput } from "@features/institutional-reports/components/report-search-input";
 import type { TeacherActivityFiltersValue } from "@features/institutional-reports/types/teacher-activity-filters.types";
 import type { TeacherActivityReport } from "@features/institutional-reports/types/teacher-activity-report.types";
-import { normalizeReportSearch, reportNumberFormatter } from "@features/institutional-reports/utils/instrument-report.util";
+import { reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
 import { getTeacherActivityHref } from "@features/institutional-reports/utils/teacher-activity.util";
 import { DashboardEmptyState } from "@features/platform-dashboard/components/dashboard-empty-state";
+
+function normalizeSearch(value: string): string {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
 
 export function TeacherActivityOverview({ report, filters }: { report: TeacherActivityReport; filters: TeacherActivityFiltersValue }): ReactElement {
   const [search, setSearch] = useState("");
 
-  const normalizedSearch = normalizeReportSearch(search.trim());
+  const normalizedSearch = normalizeSearch(search.trim());
 
   const visibleTeachers = useMemo(() => {
     if (!normalizedSearch) {
@@ -28,7 +32,7 @@ export function TeacherActivityOverview({ report, filters }: { report: TeacherAc
     }
 
     return report.teachers.filter((teacher) => {
-      const searchable = normalizeReportSearch(`${teacher.teacherName} ${teacher.documentNumber} ${teacher.trainingPathNames.join(" ")}`);
+      const searchable = normalizeSearch(`${teacher.teacherName} ${teacher.documentNumber} ${teacher.trainingPathNames.join(" ")}`);
 
       return searchable.includes(normalizedSearch);
     });
@@ -63,7 +67,13 @@ export function TeacherActivityOverview({ report, filters }: { report: TeacherAc
         </div>
       </div>
 
-      <ReportSearchInput label="Buscar docente, DNI o trayecto" onChange={setSearch} value={search} />
+      <Input
+        type="search"
+        aria-label="Buscar docente, DNI o trayecto"
+        placeholder="Buscar docente, DNI o trayecto"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
 
       {visibleTeachers.length === 0 ? (
         <p className="text-muted-foreground border-t px-2 py-4 text-sm sm:px-3">No se encontraron docentes para la búsqueda.</p>

@@ -16,7 +16,7 @@ import { getCourseEnrollmentSituationLabel } from "@features/course-enrollments/
 import { TeacherActivityFilters } from "@features/institutional-reports/components/teacher-activity-filters";
 import type { TeacherActivityDetail } from "@features/institutional-reports/types/teacher-activity-detail.types";
 import type { TeacherActivityFiltersValue } from "@features/institutional-reports/types/teacher-activity-filters.types";
-import { reportNumberFormatter } from "@features/institutional-reports/utils/instrument-report.util";
+import { reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
 import { formatTeacherSchedule, getTeacherActivityHref } from "@features/institutional-reports/utils/teacher-activity.util";
 import { DashboardEmptyState } from "@features/platform-dashboard/components/dashboard-empty-state";
 

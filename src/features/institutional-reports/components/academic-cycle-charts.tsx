@@ -7,7 +7,7 @@ import { Bar, BarChart, CartesianGrid, Label, Pie, PieChart, XAxis, YAxis } from
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@common/components/ui/chart";
 
 import type { AcademicCycleActivity } from "@features/institutional-reports/types/academic-cycle-activity.types";
-import { reportNumberFormatter } from "@features/institutional-reports/utils/instrument-report.util";
+import { reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
 
 const historyConfig = {
   students: { label: "Estudiantes", color: "var(--primary)" },
