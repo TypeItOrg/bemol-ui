@@ -4,6 +4,8 @@ import type { CourseEnrollmentSearchParams } from "@features/course-enrollments/
 
 export type ReportSearchParams = CourseEnrollmentSearchParams & {
   academicYearId?: QueryParamValue;
+  trainingPathId?: QueryParamValue;
+  teacherId?: QueryParamValue;
   instrumentId?: QueryParamValue;
   report?: QueryParamValue;
 };

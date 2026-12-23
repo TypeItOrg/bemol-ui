@@ -19,6 +19,7 @@ import { InstrumentReportDetail } from "@features/institutional-reports/componen
 import { ReportListContent } from "@features/institutional-reports/components/report-list-content";
 import { ReportListShell } from "@features/institutional-reports/components/report-list-shell";
 import { ReportWithoutYears } from "@features/institutional-reports/components/report-without-years";
+import { TeacherActivitySection } from "@features/institutional-reports/components/teacher-activity-section";
 import {
   fetchInstitutionalAcademicReport,
   fetchInstrumentEnrollmentCounts,
@@ -60,6 +61,23 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <Suspense fallback={<PlatformDashboardSkeleton label="Cargando reportes" />}>
           <DataTableNavigationProvider>
             <DashboardContent institutionId={user.institutionId} searchParams={params} />
+          </DataTableNavigationProvider>
+        </Suspense>
+      </PlatformPageShell>
+    );
+  }
+
+  if (section === "teachers") {
+    return (
+      <PlatformPageShell
+        title={title}
+        breadcrumb={<InstitutionalBreadcrumb />}
+        contentVariant="surface"
+        actions={<PlatformPageIcon icon={ChartNoAxesCombinedIcon} />}
+      >
+        <Suspense fallback={<ReportSkeleton />}>
+          <DataTableNavigationProvider>
+            <TeacherActivityContent institutionId={user.institutionId} searchParams={params} />
           </DataTableNavigationProvider>
         </Suspense>
       </PlatformPageShell>
@@ -110,4 +128,21 @@ async function DashboardContent({ institutionId, searchParams }: ReportContentPr
   ]);
 
   return <InstitutionalAcademicDashboard institutionId={institutionId} academicYear={academicYear} dashboard={dashboard} instruments={instruments} />;
+}
+
+async function TeacherActivityContent({ institutionId, searchParams }: ReportContentProps): Promise<ReactElement> {
+  const academicYear = await fetchReportAcademicYear(institutionId, getReportAcademicYearId(searchParams));
+
+  if (!academicYear) {
+    return <ReportWithoutYears />;
+  }
+
+  return (
+    <TeacherActivitySection
+      institutionId={institutionId}
+      academicYear={academicYear}
+      trainingPathId={isValidUuid(searchParams.trainingPathId) ? searchParams.trainingPathId : undefined}
+      teacherId={isValidUuid(searchParams.teacherId) ? searchParams.teacherId : undefined}
+    />
+  );
 }
