@@ -7,9 +7,9 @@ import { AwardIcon, BookCheckIcon, CircleCheckIcon, GraduationCapIcon } from "lu
 import { DashboardSummaryCard } from "@common/components/dashboard-summary-card";
 import { Badge } from "@common/components/ui/badge";
 import { Button } from "@common/components/ui/button";
+import { Input } from "@common/components/ui/input";
 
 import { formatStudyPlanLabel } from "@features/academic/utils/study-plan-label.util";
-import { ReportSearchInput } from "@features/institutional-reports/components/report-search-input";
 import type { StudentAcademicTrajectoryItem } from "@features/institutional-reports/types/student-academic-trajectory-item.types";
 import type { StudentAcademicTrajectory } from "@features/institutional-reports/types/student-academic-trajectory.types";
 import { DashboardEmptyState } from "@features/platform-dashboard/components/dashboard-empty-state";
@@ -124,7 +124,13 @@ export function StudentTrajectoryReportView({ trajectory }: { trajectory: Studen
             ) : null}
 
             <div className="w-full sm:w-72">
-              <ReportSearchInput label="Buscar espacio, plan, nivel o año" value={search} onChange={setSearch} />
+              <Input
+                type="search"
+                aria-label="Buscar espacio, plan, nivel o año"
+                placeholder="Buscar espacio, plan, nivel o año"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
             </div>
           </div>
 
