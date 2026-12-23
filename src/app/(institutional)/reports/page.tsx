@@ -19,6 +19,7 @@ import { InstrumentReportDetail } from "@features/institutional-reports/componen
 import { ReportListContent } from "@features/institutional-reports/components/report-list-content";
 import { ReportListShell } from "@features/institutional-reports/components/report-list-shell";
 import { ReportWithoutYears } from "@features/institutional-reports/components/report-without-years";
+import { StudentTrajectoryReportSection } from "@features/institutional-reports/components/student-trajectory-report-section";
 import {
   fetchInstitutionalAcademicReport,
   fetchInstrumentEnrollmentCounts,
@@ -46,6 +47,27 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   }
 
   const params = await searchParams;
+
+  if (params.report === "trajectory") {
+    return (
+      <PlatformPageShell
+        title={title}
+        breadcrumb={<InstitutionalBreadcrumb />}
+        contentVariant="surface"
+        actions={<PlatformPageIcon icon={ChartNoAxesCombinedIcon} />}
+      >
+        <Suspense fallback={<ReportSkeleton />}>
+          <DataTableNavigationProvider>
+            <StudentTrajectoryReportSection
+              institutionId={user.institutionId}
+              academicYearId={getReportAcademicYearId(params)}
+              studentId={isValidUuid(params.studentId) ? params.studentId : undefined}
+            />
+          </DataTableNavigationProvider>
+        </Suspense>
+      </PlatformPageShell>
+    );
+  }
 
   const section = REPORT_SECTIONS.find((candidate) => candidate === params.report);
 

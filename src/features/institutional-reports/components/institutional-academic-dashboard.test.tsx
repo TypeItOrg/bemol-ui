@@ -47,6 +47,10 @@ describe("InstitutionalAcademicDashboard", () => {
       "href",
       `/reports?academicYearId=${academicYear.id}&report=teachers`,
     );
+    expect(screen.getByRole("link", { name: "Ver todos: Trayectoria por estudiante" })).toHaveAttribute(
+      "href",
+      `/reports?academicYearId=${academicYear.id}&report=trajectory`,
+    );
     expect(screen.getByText("1.234")).toBeInTheDocument();
     expect(screen.getByText("Años: 2025, 2026")).toBeInTheDocument();
     expect(screen.getByText("Situación")).toBeInTheDocument();

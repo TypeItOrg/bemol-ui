@@ -98,7 +98,6 @@ export function InstitutionalAcademicDashboard({
             />
           </AcademicReportCard>
           <AcademicReportCard
-            className="@xl/academic-reports:col-span-2"
             title="Espacios aprobados"
             description="Estudiantes aprobados o promocionados"
             href={getReportHref({ academicYearId: academicYear.id, report: "approvals" })}
@@ -114,6 +113,13 @@ export function InstitutionalAcademicDashboard({
               }))}
               empty="No hay estudiantes aprobados en este ciclo."
             />
+          </AcademicReportCard>
+          <AcademicReportCard
+            title="Trayectoria por estudiante"
+            description="Espacios regularizados, aprobados y promocionados sin duplicar recursadas"
+            href={`/reports?${new URLSearchParams({ academicYearId: academicYear.id, report: "trajectory" })}`}
+          >
+            <p className="text-muted-foreground pt-4 text-sm">Consultá el historial académico de un estudiante.</p>
           </AcademicReportCard>
         </div>
       </div>
