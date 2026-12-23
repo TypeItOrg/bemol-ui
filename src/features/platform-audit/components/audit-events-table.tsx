@@ -19,8 +19,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { PaginatedResponse } from "@common/types/paginated-response.types";
 import { PAGE_SIZE_OPTIONS } from "@common/utils/pagination-query.util";
 
+import { AuditVisitorCell } from "@features/platform-audit/components/audit-visitor-cell";
 import { AUDIT_ACTOR_LABELS } from "@features/platform-audit/constants/audit-labels.constants";
-import { MAIL_RESULT_LABELS } from "@features/platform-audit/constants/mail-labels.constants";
+import { PLATFORM_MAIL_RESULT_LABELS } from "@features/platform-audit/constants/mail-labels.constants";
 import type { AuditEvent } from "@features/platform-audit/types/audit-event.types";
 import { auditActionLabel, auditActorName, auditInstitutionName, formatAuditDateTime } from "@features/platform-audit/utils/audit-display.util";
 
@@ -43,6 +44,8 @@ export function AuditEventsTable({
 
   const noun = mailView ? "correo" : "evento";
 
+  const showVisitor = mailView && showInstitution;
+
   const EmptyIcon = mailView ? MailIcon : ScrollTextIcon;
 
   const emptyTitle = hasFilters ? `No se encontraron ${noun}s` : `Todavía no hay ${noun}s registrados`;
@@ -64,6 +67,7 @@ export function AuditEventsTable({
                 <TableHead>Fecha y hora</TableHead>
                 <TableHead>{mailView ? "Tipo de correo" : "Acción"}</TableHead>
                 <TableHead>{mailView ? "Destinatario" : "Módulo"}</TableHead>
+                {showVisitor ? <TableHead>Solicitado por</TableHead> : null}
                 <TableHead>{mailView ? "Resultado" : "Realizado por"}</TableHead>
                 {showInstitution ? <TableHead>Institución</TableHead> : null}
               </TableRow>
@@ -112,9 +116,10 @@ export function AuditEventsTable({
                               <span>{typeof event.details.recipient === "string" ? event.details.recipient : "No registrado"}</span>
                             </DataTableIconLabel>
                           </TableCell>
+                          {showVisitor ? <AuditVisitorCell event={event} /> : null}
                           <TableCell>
-                            <Badge variant={event.action === "EMAIL_FAILED" ? "destructive" : "success"}>
-                              {MAIL_RESULT_LABELS[event.action] ?? "No registrado"}
+                            <Badge variant={event.action === "EMAIL_SENT" ? "success" : "destructive"}>
+                              {PLATFORM_MAIL_RESULT_LABELS[event.action] ?? "No registrado"}
                             </Badge>
                           </TableCell>
                         </>

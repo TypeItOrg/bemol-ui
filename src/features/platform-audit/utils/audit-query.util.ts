@@ -3,7 +3,7 @@ import { parsePaginationQuery } from "@common/utils/pagination-query.util";
 import { getQueryParamValue, parseUuidQueryParam } from "@common/utils/query-param.util";
 
 import { AUDIT_ACTOR_LABELS } from "@features/platform-audit/constants/audit-labels.constants";
-import { MAIL_RESULT_LABELS, MAIL_TYPE_LABELS } from "@features/platform-audit/constants/mail-labels.constants";
+import { PLATFORM_MAIL_RESULT_LABELS, PLATFORM_MAIL_TYPE_LABELS } from "@features/platform-audit/constants/mail-labels.constants";
 import type { AuditActorKind } from "@features/platform-audit/types/audit-actor-kind.types";
 import type { AuditFilters } from "@features/platform-audit/types/audit-filters.types";
 import type { AuditSearchParams } from "@features/platform-audit/types/audit-search-params.types";
@@ -44,7 +44,7 @@ export function parseAuditFilters(params: AuditSearchParams): AuditFilters {
     actorId: actorKind && actorKind !== "ANONYMOUS" ? parseUuidQueryParam(params.actorId) : undefined,
     search: getQueryParamValue(params.search)?.trim().slice(0, 100) || undefined,
     module: auditModule !== "EMAILS" ? auditModule : undefined,
-    action: action && action !== "EMAIL_SENT" && action !== "EMAIL_FAILED" ? action : undefined,
+    action: action && !Object.hasOwn(PLATFORM_MAIL_RESULT_LABELS, action) ? action : undefined,
     personId: parseUuidQueryParam(params.personId) ?? parseUuidQueryParam(params.subjectPersonId),
     requestId: getQueryParamValue(params.requestId)?.trim().slice(0, 100) || undefined,
     from,
@@ -66,8 +66,8 @@ export function parseMailFilters(params: AuditSearchParams): AuditFilters {
     to: base.to,
     dateError: base.dateError,
     module: "EMAILS",
-    action: catalogValue(getQueryParamValue(params.action), MAIL_RESULT_LABELS),
-    mailType: catalogValue(getQueryParamValue(params.mailType), MAIL_TYPE_LABELS),
+    action: catalogValue(getQueryParamValue(params.action), PLATFORM_MAIL_RESULT_LABELS),
+    mailType: catalogValue(getQueryParamValue(params.mailType), PLATFORM_MAIL_TYPE_LABELS),
   };
 }
 

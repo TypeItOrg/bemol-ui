@@ -4,13 +4,27 @@ import { DETAIL_LABEL_CLASS_NAME } from "@common/constants/detail-label.constant
 
 import type { AuditEvent } from "@features/platform-audit/types/audit-event.types";
 
+const MAIL_RESULTS: Readonly<Record<string, string>> = {
+  EMAIL_SENT: "Aceptado por el servidor de correo",
+  EMAIL_FAILED: "Envío fallido",
+  EMAIL_BLOCKED: "Bloqueado antes de enviarse",
+};
+
 export function AuditMailChanges({ event }: { event: AuditEvent }): ReactElement {
-  const sent = event.action === "EMAIL_SENT";
+  const { visitorEmail, ip, userAgent, blockReason } = event.details;
 
   const fields = [
     { label: "Tipo de correo", value: event.details.mailType },
     { label: "Destinatario", value: event.details.recipient },
-    { label: "Resultado", value: sent ? "Aceptado por el servidor de correo" : "Envío fallido" },
+    { label: "Resultado", value: MAIL_RESULTS[event.action] },
+    ...(visitorEmail
+      ? [
+          { label: "Correo que dejó", value: visitorEmail },
+          { label: "Dirección IP", value: ip },
+          { label: "Navegador", value: userAgent },
+        ]
+      : []),
+    ...(blockReason ? [{ label: "Motivo del bloqueo", value: blockReason }] : []),
   ];
 
   return (
@@ -23,7 +37,9 @@ export function AuditMailChanges({ event }: { event: AuditEvent }): ReactElement
           </div>
         ))}
       </dl>
-      {!sent ? <p className="text-muted-foreground text-sm">No se pudo confirmar el envío. No se realizan reintentos automáticos.</p> : null}
+      {event.action === "EMAIL_FAILED" ? (
+        <p className="text-muted-foreground text-sm">No se pudo confirmar el envío. No se realizan reintentos automáticos.</p>
+      ) : null}
     </div>
   );
 }

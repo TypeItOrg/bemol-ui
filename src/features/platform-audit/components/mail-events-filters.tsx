@@ -11,7 +11,7 @@ import { countActiveAdvancedFilters } from "@common/utils/count-active-advanced-
 
 import { AuditIdentifierFilter } from "@features/platform-audit/components/audit-identifier-filter";
 import { AuditInstitutionFilter } from "@features/platform-audit/components/audit-institution-filter";
-import { MAIL_RESULT_LABELS, MAIL_TYPE_LABELS } from "@features/platform-audit/constants/mail-labels.constants";
+import { PLATFORM_MAIL_RESULT_LABELS, PLATFORM_MAIL_TYPE_LABELS } from "@features/platform-audit/constants/mail-labels.constants";
 import type { AuditFilters } from "@features/platform-audit/types/audit-filters.types";
 import { PlatformCollectionActions } from "@features/platform-auth/components/platform-collection-actions";
 
@@ -40,7 +40,7 @@ export function MailEventsFilters({ filters, institutionName }: { filters: Audit
         triggerPosition="external"
         size={filters.size}
         search={filters.search ?? ""}
-        searchPlaceholder="Buscar por destinatario…"
+        searchPlaceholder="Buscar por correo o dirección IP…"
         advancedDateFilters={advancedDateFilters}
         activeAdvancedCount={activeAdvancedCount}
         advancedResetKeys={["institutionId", "requestId"]}
@@ -67,7 +67,10 @@ export function MailEventsFilters({ filters, institutionName }: { filters: Audit
             label: "Tipo de correo",
             defaultValue: "all",
             value: filters.mailType ?? "all",
-            options: [{ value: "all", label: "Todos los tipos" }, ...Object.entries(MAIL_TYPE_LABELS).map(([value, label]) => ({ value, label }))],
+            options: [
+              { value: "all", label: "Todos los tipos" },
+              ...Object.entries(PLATFORM_MAIL_TYPE_LABELS).map(([value, label]) => ({ value, label })),
+            ],
           }}
           onValueChange={(value) => update({ mailType: value === "all" ? undefined : value })}
         />
@@ -79,7 +82,7 @@ export function MailEventsFilters({ filters, institutionName }: { filters: Audit
             value: filters.action ?? "all",
             options: [
               { value: "all", label: "Todos los resultados" },
-              ...Object.entries(MAIL_RESULT_LABELS).map(([value, label]) => ({ value, label })),
+              ...Object.entries(PLATFORM_MAIL_RESULT_LABELS).map(([value, label]) => ({ value, label })),
             ],
           }}
           onValueChange={(value) => update({ action: value === "all" ? undefined : value })}

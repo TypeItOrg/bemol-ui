@@ -1,6 +1,7 @@
 import "server-only";
 
 import { publicApiFetch } from "@common/services/public-api-fetch.service";
+import { createAuthRequestHeaders } from "@common/utils/auth-request-headers.util";
 
 import { CONTACT_ERROR_MESSAGES } from "@features/contact/constants/error-messages.constants";
 import { contactRequestSchema } from "@features/contact/schemas/contact-request.schema";
@@ -19,7 +20,7 @@ export async function sendContactRequest(request: Request): Promise<Response> {
   try {
     const response = await publicApiFetch("/api/v1/contact", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: createAuthRequestHeaders(request.headers),
       body: JSON.stringify(parsed.data),
     });
 
@@ -29,6 +30,10 @@ export async function sendContactRequest(request: Request): Promise<Response> {
 
     if (response.status === 400) {
       return Response.json({ message: CONTACT_ERROR_MESSAGES.INVALID_EMAIL }, { status: 400, headers: NO_STORE });
+    }
+
+    if (response.status === 429) {
+      return Response.json({ message: CONTACT_ERROR_MESSAGES.LIMIT_REACHED }, { status: 429, headers: NO_STORE });
     }
   } catch {
     // Network failures share the answer of a rejected delivery.
