@@ -5,10 +5,11 @@ import { useMemo, useState, type ReactElement } from "react";
 import { ClipboardListIcon } from "lucide-react";
 
 import { Badge } from "@common/components/ui/badge";
+import { Input } from "@common/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@common/components/ui/table";
 
-import { ReportSearchInput } from "@features/institutional-reports/components/report-search-input";
 import type { DetailedEnrollmentReport } from "@features/institutional-reports/types/detailed-enrollment-report.types";
+import { reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
 import {
   DETAILED_ENROLLMENT_NOT_INFORMED,
   DETAILED_ENROLLMENT_STATUS_LABELS,
@@ -16,13 +17,16 @@ import {
   formatDetailedEnrollmentLevels,
   getDetailedEnrollmentStatusVariant,
 } from "@features/institutional-reports/utils/detailed-enrollment-report.util";
-import { normalizeReportSearch, reportNumberFormatter } from "@features/institutional-reports/utils/instrument-report.util";
 import { DashboardEmptyState } from "@features/platform-dashboard/components/dashboard-empty-state";
+
+function normalizeSearch(value: string): string {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
 
 export function DetailedEnrollmentOverview({ report }: { report: DetailedEnrollmentReport }): ReactElement {
   const [search, setSearch] = useState("");
 
-  const normalizedSearch = normalizeReportSearch(search.trim());
+  const normalizedSearch = normalizeSearch(search.trim());
 
   const visibleApplications = useMemo(() => {
     if (!normalizedSearch) {
@@ -32,7 +36,7 @@ export function DetailedEnrollmentOverview({ report }: { report: DetailedEnrollm
     return report.applications.filter((item) => {
       const spaceNames = item.spaces.map((space) => space.academicSpaceName).join(" ");
 
-      const searchable = normalizeReportSearch(
+      const searchable = normalizeSearch(
         `${item.applicantFullName} ${item.documentNumber} ${item.nationality} ${item.trainingPathName} ${item.levelNames.join(" ")} ${spaceNames}`,
       );
 
@@ -69,7 +73,13 @@ export function DetailedEnrollmentOverview({ report }: { report: DetailedEnrollm
         </div>
       </div>
 
-      <ReportSearchInput label="Buscar por postulante, DNI, nacionalidad, trayecto o espacio" onChange={setSearch} value={search} />
+      <Input
+        type="search"
+        aria-label="Buscar por postulante, DNI, nacionalidad, trayecto o espacio"
+        placeholder="Buscar por postulante, DNI, nacionalidad, trayecto o espacio"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
 
       {visibleApplications.length === 0 ? (
         <p className="text-muted-foreground border-t px-2 py-4 text-sm sm:px-3">No se encontraron inscripciones para la búsqueda.</p>

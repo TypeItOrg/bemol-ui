@@ -43,7 +43,7 @@ const SEGMENT_LABELS: Readonly<Record<string, string>> = {
   "my-dependents": "Personas a cargo",
   "my-enrollment-applications": "Mis inscripciones",
   "course-enrollments": "Cursadas",
-  reports: "Indicadores y reportes",
+  reports: "Reportes",
   "my-course-enrollments": "Mis materias",
   "my-schedules": "Mis horarios",
   "my-teaching": "Mis clases",
@@ -61,17 +61,21 @@ type InstitutionalBreadcrumbProps = {
   segmentHrefs?: Readonly<Record<string, string>>;
   segmentLabels?: Readonly<Record<string, string>>;
   trailingLabel?: string;
+  trailingParents?: readonly BreadcrumbSegment[];
 };
 
 const EMPTY_SEGMENT_LABELS: Readonly<Record<string, string>> = {};
 
 const EMPTY_SEGMENTS: readonly string[] = [];
 
+const EMPTY_PARENTS: readonly BreadcrumbSegment[] = [];
+
 export function InstitutionalBreadcrumb({
   hiddenSegments = EMPTY_SEGMENTS,
   segmentHrefs = EMPTY_SEGMENT_LABELS,
   segmentLabels = EMPTY_SEGMENT_LABELS,
   trailingLabel,
+  trailingParents = EMPTY_PARENTS,
 }: InstitutionalBreadcrumbProps): ReactElement {
   const pathname = usePathname();
 
@@ -81,7 +85,7 @@ export function InstitutionalBreadcrumb({
 
   const profileHiddenSegments = profileRoot ? [...hiddenSegments, ...pathname.split("/").slice(1, 3)] : hiddenSegments;
 
-  const segments = getSegments(pathname, profileLabels, segmentHrefs, profileHiddenSegments, trailingLabel);
+  const segments = getSegments(pathname, profileLabels, segmentHrefs, profileHiddenSegments, trailingLabel, trailingParents);
 
   if (profileRoot && segments[0]) {
     segments[0].href = profileRoot;
@@ -119,6 +123,7 @@ function getSegments(
   segmentHrefs: Readonly<Record<string, string>>,
   hiddenSegments: readonly string[],
   trailingLabel?: string,
+  trailingParents: readonly BreadcrumbSegment[] = EMPTY_PARENTS,
 ): BreadcrumbSegment[] {
   const parts = pathname.split("/").filter(Boolean);
 
@@ -157,7 +162,7 @@ function getSegments(
   }
 
   if (trailingLabel) {
-    segments.push({ label: trailingLabel });
+    segments.push(...trailingParents, { label: trailingLabel });
   }
 
   return segments;
