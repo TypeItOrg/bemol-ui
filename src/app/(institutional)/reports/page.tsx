@@ -14,6 +14,7 @@ import { requireInstitutionalUser } from "@features/institutional-auth/services/
 import { INSTITUTIONAL_PERMISSION } from "@features/institutional-auth/types/institutional-permission.types";
 import { getInstitutionalMetadata } from "@features/institutional-auth/utils/institutional-metadata.util";
 import { hasInstitutionalPermission } from "@features/institutional-auth/utils/institutional-permission.util";
+import { DemographicReportSection } from "@features/institutional-reports/components/demographic-report-section";
 import { InstitutionalAcademicDashboard } from "@features/institutional-reports/components/institutional-academic-dashboard";
 import { InstrumentReportDetail } from "@features/institutional-reports/components/instrument-report-detail";
 import { ReportListContent } from "@features/institutional-reports/components/report-list-content";
@@ -28,6 +29,7 @@ import type { ReportContentProps } from "@features/institutional-reports/types/r
 import type { ReportSearchParams } from "@features/institutional-reports/types/report-search-params.types";
 import { REPORT_SECTIONS } from "@features/institutional-reports/types/report-section.types";
 import { getReportAcademicYearId } from "@features/institutional-reports/utils/academic-report.util";
+import { parseDemographicReferenceDate } from "@features/institutional-reports/utils/demographic-report.util";
 import { PlatformPageIcon } from "@features/platform-auth/components/platform-page-icon";
 import { PlatformPageShell } from "@features/platform-auth/components/platform-page-shell";
 import { PlatformDashboardSkeleton } from "@features/platform-dashboard/components/platform-dashboard-skeleton";
@@ -46,6 +48,23 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   }
 
   const params = await searchParams;
+
+  if (params.report === "demographics") {
+    return (
+      <PlatformPageShell
+        title={title}
+        breadcrumb={<InstitutionalBreadcrumb />}
+        contentVariant="surface"
+        actions={<PlatformPageIcon icon={ChartNoAxesCombinedIcon} />}
+      >
+        <Suspense fallback={<ReportSkeleton />}>
+          <DataTableNavigationProvider>
+            <DemographicContent institutionId={user.institutionId} searchParams={params} />
+          </DataTableNavigationProvider>
+        </Suspense>
+      </PlatformPageShell>
+    );
+  }
 
   const section = REPORT_SECTIONS.find((candidate) => candidate === params.report);
 
@@ -110,4 +129,22 @@ async function DashboardContent({ institutionId, searchParams }: ReportContentPr
   ]);
 
   return <InstitutionalAcademicDashboard institutionId={institutionId} academicYear={academicYear} dashboard={dashboard} instruments={instruments} />;
+}
+
+async function DemographicContent({ institutionId, searchParams }: ReportContentProps): Promise<ReactElement> {
+  const academicYear = await fetchReportAcademicYear(institutionId, getReportAcademicYearId(searchParams));
+
+  if (!academicYear) {
+    return <ReportWithoutYears />;
+  }
+
+  return (
+    <DemographicReportSection
+      institutionId={institutionId}
+      academicYear={academicYear}
+      trainingPathId={isValidUuid(searchParams.trainingPathId) ? searchParams.trainingPathId : undefined}
+      academicLevelId={isValidUuid(searchParams.academicLevelId) ? searchParams.academicLevelId : undefined}
+      referenceDate={parseDemographicReferenceDate(searchParams.referenceDate)}
+    />
+  );
 }
