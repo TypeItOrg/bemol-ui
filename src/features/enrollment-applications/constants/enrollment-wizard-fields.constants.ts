@@ -19,5 +19,6 @@ export const FIELD_ID_BY_ERROR_PATH: Record<string, string> = {
   "responsible.occupation": "responsibleOccupation",
   "responsible.educationLevel": "responsibleEducationLevel",
   "preference.preferredShift": "preferredShift",
+  "preference.mediaConsent": "mediaConsent",
   "preference.previousTeacher": "previousTeacher",
 };

@@ -17,6 +17,7 @@ import { AcademicScope } from "@features/academic/utils/academic-scope.util";
 import { CourseWaitlistRow } from "@features/course-enrollments/components/course-waitlist-row";
 import type { CourseWaitlistEntry } from "@features/course-enrollments/types/course-waitlist-entry.types";
 import type { CourseWaitlistFilters } from "@features/course-enrollments/types/course-waitlist-filters.types";
+import { ApplicationPrerequisiteReview } from "@features/enrollment-applications/components/application-prerequisite-review";
 import { EnrollmentApplicationCourseDialog } from "@features/enrollment-applications/components/enrollment-application-courses-management";
 
 type CourseWaitlistTableProps = {
@@ -24,6 +25,7 @@ type CourseWaitlistTableProps = {
   filters?: CourseWaitlistFilters;
   preferredShifts?: readonly string[];
   canEnroll?: boolean;
+  canReviewPrerequisites?: boolean;
   institutionId?: string;
   scope?: AcademicScope;
 };
@@ -33,6 +35,7 @@ export function CourseWaitlistTable({
   filters = {},
   preferredShifts = [],
   canEnroll = false,
+  canReviewPrerequisites = false,
   institutionId,
   scope = AcademicScope.INSTITUTIONAL,
 }: CourseWaitlistTableProps): ReactElement {
@@ -43,6 +46,8 @@ export function CourseWaitlistTable({
   const [isRefreshing, startRefresh] = useTransition();
 
   const [selected, setSelected] = useState<CourseWaitlistEntry>();
+
+  const [reviewingPrerequisites, setReviewingPrerequisites] = useState(false);
 
   const { search = "", capacity = "all", shift = "all" } = filters;
 
@@ -165,12 +170,23 @@ export function CourseWaitlistTable({
           </div>
         ) : null}
       </div>
-      {selected ? (
+      {selected && reviewingPrerequisites ? (
+        <ApplicationPrerequisiteReview
+          institutionId={institutionId}
+          applicationId={selected.applicationId}
+          courseId={selected.courseId}
+          courseName={selected.applicationCourse.academicSpaceName}
+          allowAuthorization
+          onClose={() => setReviewingPrerequisites(false)}
+        />
+      ) : null}
+      {selected && !reviewingPrerequisites ? (
         <EnrollmentApplicationCourseDialog
           applicationId={selected.applicationId}
           course={selected.applicationCourse}
           institutionId={institutionId}
           scope={scope}
+          onReviewPrerequisites={canReviewPrerequisites ? () => setReviewingPrerequisites(true) : undefined}
           open
           onOpenChange={(open) => {
             if (!open) {

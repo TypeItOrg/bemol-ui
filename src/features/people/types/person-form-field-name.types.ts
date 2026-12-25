@@ -7,6 +7,7 @@ export const PERSON_FORM_FIELD_NAMES = [
   "birthDate",
   "initialRole",
   "nationalityCountryId",
+  "recordedSex",
 ] as const;
 
 export type PersonFormFieldName = (typeof PERSON_FORM_FIELD_NAMES)[number];

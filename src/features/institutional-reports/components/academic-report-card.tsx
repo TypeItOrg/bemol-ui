@@ -17,7 +17,7 @@ export function AcademicReportCard({
   description: string;
   href?: string;
   className?: string;
-  children: ReactNode;
+  children?: ReactNode;
 }): ReactElement {
   return (
     <Card className={cn("bg-background min-w-0 p-5 shadow-xs ring-0 sm:p-6", className)}>
@@ -36,7 +36,7 @@ export function AcademicReportCard({
           </CardAction>
         ) : null}
       </CardHeader>
-      <CardContent className="min-w-0 flex-1 border-t p-0">{children}</CardContent>
+      {children ? <CardContent className="min-w-0 flex-1 border-t p-0">{children}</CardContent> : null}
     </Card>
   );
 }

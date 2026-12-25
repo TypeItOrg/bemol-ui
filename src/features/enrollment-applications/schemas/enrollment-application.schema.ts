@@ -66,6 +66,7 @@ export const updateEnrollmentDraftSchema = z.object({
       .object({
         preferredShift: z.string().max(150).optional(),
         allowsImageUse: z.boolean().optional(),
+        mediaConsent: z.boolean().optional(),
         isReenrolling: z.boolean().optional(),
         previousTeacher: z.string().max(255).optional(),
       })
@@ -78,9 +79,18 @@ export const updateEnrollmentDraftSchema = z.object({
 
 // Schema completo y estricto para Enviar Inscripción (valida los pasos y reglas condicionales)
 export function createEnrollmentSubmissionSchema(actingForOtherPerson = false, definition?: EnrollmentFormDefinition | null) {
-  const optionalPreference = hasEnrollmentBlock(definition, "PREFERRED_SHIFT")
-    ? preferenceSchema.pick({ preferredShift: true }).strict()
-    : z.undefined().optional();
+  const hasMediaConsent = hasEnrollmentBlock(definition, "MEDIA_CONSENT_V1");
+
+  const hasPreferences = hasEnrollmentBlock(definition, "PREFERENCES");
+
+  const hasShift = hasEnrollmentBlock(definition, "PREFERRED_SHIFT");
+
+  const preferences = z.strictObject({
+    ...(hasShift || hasPreferences ? preferenceSchema.pick({ preferredShift: true }).shape : {}),
+    ...(hasPreferences ? preferenceSchema.pick({ isReenrolling: true, previousTeacher: true }).shape : {}),
+    ...(hasPreferences && !hasMediaConsent ? preferenceSchema.pick({ allowsImageUse: true }).shape : {}),
+    ...(hasMediaConsent ? { mediaConsent: z.boolean({ error: ENROLLMENT_MESSAGES.MEDIA_CONSENT_REQUIRED }) } : {}),
+  });
 
   return z
     .object({
@@ -91,7 +101,7 @@ export function createEnrollmentSubmissionSchema(actingForOtherPerson = false, d
       responsible: responsibleSchema,
       careerSelection: careerSelectionSchema,
       courses: enrollmentCoursesSchema.min(1, ENROLLMENT_MESSAGES.SPACE_REQUIRED),
-      preference: hasEnrollmentBlock(definition, "PREFERENCES") ? preferenceSchema : optionalPreference,
+      preference: hasPreferences || hasMediaConsent || hasShift ? preferences.strict() : z.undefined().optional(),
       customAnswers: enrollmentCustomAnswersSchema.nullable().optional(),
       attachments: z.array(enrollmentAttachmentSchema).default([]),
     })

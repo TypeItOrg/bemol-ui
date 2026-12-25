@@ -18,10 +18,11 @@ export function ReportListShell({
 }): ReactElement {
   const page = REPORT_PAGES[section];
 
-  const backHref = getReportHref({ academicYearId });
+  const backHref = getReportHref({ academicYearId: section === "student-history" ? undefined : academicYearId });
 
   return (
     <PlatformPageShell
+      minViewportHeight
       title={page.title}
       breadcrumb={<InstitutionalBreadcrumb segmentHrefs={{ reports: backHref }} trailingLabel={page.title} />}
       backHref={backHref}

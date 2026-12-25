@@ -459,6 +459,27 @@ describe("configured EnrollmentWizard", () => {
     expect(screen.queryByText(/reingresante/)).not.toBeInTheDocument();
   });
 
+  it("shows one unanswered authorization for photographs, videos and voice in the versioned form", async () => {
+    const user = userEvent.setup();
+    renderWizard({
+      initialApplication: {
+        ...CONFIGURED_APPLICATION,
+        formDefinition: configuredForm(FORM_QUESTIONS, ["PREFERENCES", "MEDIA_CONSENT_V1"]),
+      },
+    });
+
+    await user.click(screen.getByRole("tab", { name: /PREFERENCES/ }));
+    expect(screen.queryByRole("switch", { name: /autorización para uso de imagen/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: /MEDIA_CONSENT_V1/ }));
+    const consent = screen.getByRole("combobox", { name: "Autorización de imagen y voz" });
+    expect(consent).toHaveTextContent("Elegí Sí o No");
+    expect(screen.getByText(/fotografías, videos y grabaciones de voz/)).toBeVisible();
+    await user.click(consent);
+    await user.click(await screen.findByRole("option", { name: "No autorizo" }));
+    expect(consent).toHaveTextContent("No autorizo");
+  });
+
   it("keeps local answers visible and stops autosave after a 409 conflict", async () => {
     jest.useFakeTimers({ doNotFake: ["queueMicrotask", "nextTick"] });
     updateAction.mockResolvedValue({ error: "Revisión desactualizada", status: 409 });

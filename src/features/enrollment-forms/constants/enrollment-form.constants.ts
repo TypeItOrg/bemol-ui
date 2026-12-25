@@ -10,6 +10,7 @@ export const ENROLLMENT_NATIVE_LABELS: Record<EnrollmentFormNativeBlock, string>
   HEALTH_INCLUSION: "Salud e inclusión",
   PREFERENCES: "Preferencias",
   PREFERRED_SHIFT: "Turno preferido",
+  MEDIA_CONSENT_V1: "Autorización de imagen y voz",
 };
 export const ENROLLMENT_QUESTION_LABELS: Record<EnrollmentFormQuestionType, string> = {
   SHORT_TEXT: "Texto corto",

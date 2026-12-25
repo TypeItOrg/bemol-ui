@@ -75,6 +75,26 @@ export function PersonCreateFields({ control, errors, register, isEdit, person }
           />
           <FieldError errors={[errors.nationalityCountryId]} />
         </Field>
+        <Field className="flex-[1_0_min(200px,100%)]" data-invalid={!!errors.recordedSex}>
+          <FieldLabel htmlFor="person-recorded-sex">Sexo registrado</FieldLabel>
+          <Controller
+            control={control}
+            name="recordedSex"
+            render={({ field }) => (
+              <Select value={field.value ?? "UNREPORTED"} onValueChange={field.onChange}>
+                <SelectTrigger id="person-recorded-sex" ref={field.ref} onBlur={field.onBlur} className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="UNREPORTED">No informado</SelectItem>
+                  <SelectItem value="MALE">Hombre</SelectItem>
+                  <SelectItem value="FEMALE">Mujer</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          />
+          <FieldError errors={[errors.recordedSex]} />
+        </Field>
         {!isEdit && (
           <Field data-invalid={!!errors.initialRole} className="flex-[1_0_min(200px,100%)]">
             <FieldLabel htmlFor="person-initial-role" required>

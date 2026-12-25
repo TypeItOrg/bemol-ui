@@ -9,4 +9,5 @@ export type EnrollmentApplicationCourseDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onResolved: () => void;
+  onReviewPrerequisites?: () => void;
 };

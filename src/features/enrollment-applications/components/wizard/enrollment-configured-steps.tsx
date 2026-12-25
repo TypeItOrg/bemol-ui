@@ -12,12 +12,13 @@ import { EnrollmentStepCardHeader } from "@features/enrollment-applications/comp
 import { EnrollmentCourseStep } from "@features/enrollment-applications/components/wizard/enrollment-course-step";
 import { EnrollmentDocumentsStep } from "@features/enrollment-applications/components/wizard/enrollment-documents-step";
 import { EnrollmentHealthStep } from "@features/enrollment-applications/components/wizard/enrollment-health-step";
+import { EnrollmentMediaConsentStep } from "@features/enrollment-applications/components/wizard/enrollment-media-consent-step";
 import { EnrollmentPersonalStep } from "@features/enrollment-applications/components/wizard/enrollment-personal-step";
 import { EnrollmentPreferencesStep } from "@features/enrollment-applications/components/wizard/enrollment-preferences-step";
 import { EnrollmentResponsibleStep } from "@features/enrollment-applications/components/wizard/enrollment-responsible-step";
 import { EnrollmentSchoolingStep } from "@features/enrollment-applications/components/wizard/enrollment-schooling-step";
 import type { EnrollmentWizardModel } from "@features/enrollment-applications/types/enrollment-wizard-model.types";
-import { ENROLLMENT_NATIVE_TABS } from "@features/enrollment-applications/utils/enrollment-form.util";
+import { ENROLLMENT_NATIVE_TABS, hasEnrollmentBlock } from "@features/enrollment-applications/utils/enrollment-form.util";
 import { EnrollmentQuestionFields } from "@features/enrollment-forms/components/enrollment-question-fields";
 
 export function EnrollmentConfiguredSteps({ model }: { model: EnrollmentWizardModel }): ReactElement {
@@ -74,7 +75,10 @@ export function EnrollmentConfiguredSteps({ model }: { model: EnrollmentWizardMo
             content = <EnrollmentCourseStep {...props} />;
             break;
           case "PREFERENCES":
-            content = <EnrollmentPreferencesStep {...props} />;
+            content = <EnrollmentPreferencesStep {...props} hideLegacyConsent={hasEnrollmentBlock(model.definition, "MEDIA_CONSENT_V1")} />;
+            break;
+          case "MEDIA_CONSENT_V1":
+            content = <EnrollmentMediaConsentStep {...props} />;
             break;
           case "PREFERRED_SHIFT":
             content = <EnrollmentPreferencesStep {...props} shiftOnly />;

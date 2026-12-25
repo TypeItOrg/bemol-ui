@@ -10,11 +10,14 @@ export const ENROLLMENT_NATIVE_TABS: Record<EnrollmentFormNativeBlock, string> =
   ACADEMIC_SELECTION: "spaces",
   PREFERENCES: "preferences",
   PREFERRED_SHIFT: "preferences",
+  MEDIA_CONSENT_V1: "media-consent",
   DOCUMENTATION: "documents",
 };
 
 export function hasEnrollmentBlock(definition: EnrollmentFormDefinition | null | undefined, block: EnrollmentFormNativeBlock): boolean {
-  return definition ? definition.sections.some((section) => section.nativeBlock === block) : block !== "PREFERRED_SHIFT";
+  return definition
+    ? definition.sections.some((section) => section.nativeBlock === block)
+    : block !== "PREFERRED_SHIFT" && block !== "MEDIA_CONSENT_V1";
 }
 
 export function customAnswerFieldId(questionId: string, prefix = "enrollment-answer"): string {

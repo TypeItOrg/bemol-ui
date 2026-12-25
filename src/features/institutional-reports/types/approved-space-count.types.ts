@@ -6,4 +6,5 @@ export type ApprovedSpaceCount = {
   trainingPathName: string;
   academicLevelName: string | null;
   count: number;
+  regularizedCount: number;
 };

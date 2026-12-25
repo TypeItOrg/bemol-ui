@@ -16,6 +16,8 @@ const academicOptionsRequestSchema = z.object({
   search: z.string().trim().max(100).default(""),
   published: z.enum(["true", "false"]).optional(),
   trainingPathId: z.uuid().optional(),
+  academicYearId: z.uuid().optional(),
+  id: z.uuid().optional(),
   status: z.enum(["DRAFT", "ACTIVE", "INACTIVE"]).optional(),
 });
 
@@ -31,8 +33,8 @@ export async function proxyAcademicOptionsGet(request: Request, resourceSegment:
   const { searchParams } = new URL(request.url);
 
   const parsed = academicOptionsRequestSchema.safeParse({
-    resource: resourceSegment,
     ...Object.fromEntries(searchParams),
+    resource: resourceSegment,
   });
 
   if (!parsed.success) {
@@ -70,7 +72,29 @@ export async function proxyAcademicOptionsGet(request: Request, resourceSegment:
     backendParams.set("status", parsed.data.status);
   }
 
-  const backendPath = `${getAcademicApiBase(scope, parsed.data.institutionId)}/academic-options/${parsed.data.resource}?${backendParams}`;
+  const reportInstruments = parsed.data.resource === "instruments" && parsed.data.operation === "REPORT_INSTRUMENTS_READ";
+
+  const base = getAcademicApiBase(scope, parsed.data.institutionId);
+
+  let backendPath = `${base}/academic-options/${parsed.data.resource}?${backendParams}`;
+
+  if (reportInstruments) {
+    if (scope !== "institutional" || !parsed.data.academicYearId) {
+      return Response.json({ message: "El reporte de instrumentos requiere un ciclo lectivo." }, { status: 400 });
+    }
+
+    backendParams.delete("operation");
+    backendParams.delete("active");
+    backendParams.delete("sort");
+    backendParams.delete("deleted");
+    backendParams.set("academicYearId", parsed.data.academicYearId);
+
+    if (parsed.data.id) {
+      backendParams.set("id", parsed.data.id);
+    }
+
+    backendPath = `${base}/academic-reports/instruments/options?${backendParams}`;
+  }
 
   try {
     const response = await academicApiFetch(scope, backendPath, { signal: request.signal });

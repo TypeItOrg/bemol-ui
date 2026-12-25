@@ -29,12 +29,13 @@ type Props = Pick<
   | "saving"
   | "isCancelDialogOpen"
   | "documentsBlocked"
-> & { stepTitle?: string; hideNavigation?: boolean; shiftOnly?: boolean };
+> & { stepTitle?: string; hideNavigation?: boolean; shiftOnly?: boolean; hideLegacyConsent?: boolean };
 
 export function EnrollmentPreferencesStep({
   stepTitle,
   hideNavigation = false,
   shiftOnly = false,
+  hideLegacyConsent = false,
   preference,
   updatePreference,
   requiresRepresentative,
@@ -110,22 +111,24 @@ export function EnrollmentPreferencesStep({
 
           {!shiftOnly ? (
             <>
-              <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <FieldLabel htmlFor="allowsImageUse" className="text-sm font-medium">
-                    Autorización para uso de imagen
-                  </FieldLabel>
-                  <FieldDescription>
-                    Autorizo a la institución a registrar y publicar fotografías y videos con fines pedagógicos y difusión cultural.
-                  </FieldDescription>
+              {!hideLegacyConsent ? (
+                <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <FieldLabel htmlFor="allowsImageUse" className="text-sm font-medium">
+                      Autorización para uso de imagen
+                    </FieldLabel>
+                    <FieldDescription>
+                      Autorizo a la institución a registrar y publicar fotografías y videos con fines pedagógicos y difusión cultural.
+                    </FieldDescription>
+                  </div>
+                  <Switch
+                    id="allowsImageUse"
+                    size="lg"
+                    checked={preference.allowsImageUse}
+                    onCheckedChange={(value) => updatePreference("allowsImageUse", value)}
+                  />
                 </div>
-                <Switch
-                  id="allowsImageUse"
-                  size="lg"
-                  checked={preference.allowsImageUse}
-                  onCheckedChange={(value) => updatePreference("allowsImageUse", value)}
-                />
-              </div>
+              ) : null}
 
               <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
                 <div className="min-w-0 flex-1 space-y-0.5">

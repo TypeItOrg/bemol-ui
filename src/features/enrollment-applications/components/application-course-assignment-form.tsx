@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { CircleAlertIcon, UserPlusIcon } from "lucide-react";
 
@@ -24,6 +24,9 @@ export function ApplicationCourseAssignmentForm({
   isPending,
   onRefreshOptions,
   onOpenChange,
+  prerequisiteNotice,
+  disableConfirmation,
+  onReviewPrerequisites,
 }: {
   formAction: (payload: FormData) => void;
   course: EnrollmentApplicationCourse;
@@ -34,6 +37,9 @@ export function ApplicationCourseAssignmentForm({
   isPending: boolean;
   onRefreshOptions: () => void;
   onOpenChange: (open: boolean) => void;
+  prerequisiteNotice?: ReactNode;
+  disableConfirmation?: boolean;
+  onReviewPrerequisites?: () => void;
 }): ReactElement {
   return (
     <ActionForm action={formAction} className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
@@ -54,6 +60,12 @@ export function ApplicationCourseAssignmentForm({
             <CircleAlertIcon />
             <AlertDescription>{state.error}</AlertDescription>
           </Alert>
+        ) : null}
+        {prerequisiteNotice}
+        {onReviewPrerequisites ? (
+          <Button type="button" variant="outline" onClick={onReviewPrerequisites} disabled={isPending}>
+            Revisar correlatividades
+          </Button>
         ) : null}
         <div className="h-56 shrink-0">
           {options ? (
@@ -76,7 +88,7 @@ export function ApplicationCourseAssignmentForm({
         <Button type="button" variant="outline" size="lg" disabled={isPending} onClick={() => onOpenChange(false)}>
           Cancelar
         </Button>
-        <Button type="submit" size="lg" disabled={isPending || !options}>
+        <Button type="submit" size="lg" disabled={isPending || !options || disableConfirmation}>
           {isPending ? "Inscribiendo…" : "Confirmar inscripción"}
         </Button>
       </AlertDialogFooter>

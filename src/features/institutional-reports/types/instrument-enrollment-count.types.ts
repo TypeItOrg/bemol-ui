@@ -6,4 +6,5 @@ export type InstrumentEnrollmentCount = {
   instrumentIcon: InstrumentIcon;
   enrolledStudents: number;
   totalStudents: number;
+  hasOffer: boolean;
 };

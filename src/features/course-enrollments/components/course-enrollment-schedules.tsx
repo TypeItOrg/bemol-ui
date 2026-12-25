@@ -6,10 +6,10 @@ import { OptionalValue } from "@common/components/optional-value";
 import { Badge } from "@common/components/ui/badge";
 
 import { COURSE_DAY_LABELS } from "@features/course-enrollments/constants/course-enrollment.constants";
-import type { CourseEnrollment } from "@features/course-enrollments/types/course-enrollment.types";
+import type { CourseEnrollmentSchedule } from "@features/course-enrollments/types/course-enrollment-schedule.types";
 
 type CourseEnrollmentSchedulesProps = {
-  schedules: CourseEnrollment["schedules"];
+  schedules: Pick<CourseEnrollmentSchedule, "dayOfWeek" | "startTime" | "endTime" | "releasedAt">[];
 };
 
 export function CourseEnrollmentSchedules({ schedules }: CourseEnrollmentSchedulesProps): ReactElement {

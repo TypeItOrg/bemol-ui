@@ -15,6 +15,7 @@ import { EnrollmentApplicationResolvePanel } from "@features/enrollment-applicat
 import { EnrollmentStatusCard } from "@features/enrollment-applications/components/EnrollmentStatusCard";
 import { fetchInstitutionalEnrollmentApplicationById } from "@features/enrollment-applications/services/enrollment-application.service";
 import { ENROLLMENT_APPLICATION_STATUS } from "@features/enrollment-applications/types/enrollment-application-status.types";
+import { canUsePrerequisiteOverride } from "@features/enrollment-applications/utils/prerequisite-override.util";
 import { EnrollmentPdfExport } from "@features/enrollment-pdf/components/enrollment-pdf-export";
 import { InstitutionalAccessDenied } from "@features/institutional-auth/components/institutional-access-denied";
 import { InstitutionalBreadcrumb } from "@features/institutional-auth/components/institutional-breadcrumb";
@@ -129,6 +130,9 @@ export default async function EnrollmentApplicationDetailPage({ params, searchPa
         showRequirementChanges
         administrativeView
         scope={AcademicScope.INSTITUTIONAL}
+        canReviewPrerequisites={
+          Boolean(application.trainingPathId) && canUsePrerequisiteOverride(user, application.trainingPathId ?? "", application.personId)
+        }
         canManageCourses={
           hasTrainingPathPermission(user, INSTITUTIONAL_PERMISSION.ENROLLMENT_APPLICATION_COURSE_READ, application.trainingPathId ?? "") ||
           hasTrainingPathPermission(user, INSTITUTIONAL_PERMISSION.ENROLLMENT_APPLICATION_COURSE_ENROLL, application.trainingPathId ?? "") ||

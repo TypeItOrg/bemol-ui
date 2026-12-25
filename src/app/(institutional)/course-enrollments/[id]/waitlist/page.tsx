@@ -10,6 +10,7 @@ import { DataTableNavigationProvider } from "@common/components/ui/data-table-na
 import { CourseWaitlistTable } from "@features/course-enrollments/components/course-waitlist-table";
 import { fetchCourseWaitlist, fetchCourseWaitlistOptions } from "@features/course-enrollments/services/course-enrollment.service";
 import { parseCourseWaitlistFilters } from "@features/course-enrollments/utils/course-waitlist-filters.util";
+import { canUsePrerequisiteOverride } from "@features/enrollment-applications/utils/prerequisite-override.util";
 import { InstitutionalBreadcrumb } from "@features/institutional-auth/components/institutional-breadcrumb";
 import { requireInstitutionalUser } from "@features/institutional-auth/services/get-institutional-user.service";
 import { INSTITUTIONAL_PERMISSION } from "@features/institutional-auth/types/institutional-permission.types";
@@ -65,6 +66,11 @@ export default async function CourseWaitlistPage({
           filters={parsed.data}
           preferredShifts={options.preferredShifts}
           canEnroll={hasTrainingPathPermission(user, INSTITUTIONAL_PERMISSION.ENROLLMENT_APPLICATION_COURSE_ENROLL, options.trainingPathId)}
+          institutionId={user.institutionId}
+          canReviewPrerequisites={
+            canUsePrerequisiteOverride(user, options.trainingPathId) &&
+            hasTrainingPathPermission(user, INSTITUTIONAL_PERMISSION.ENROLLMENT_APPLICATION_READ, options.trainingPathId)
+          }
         />
       </DataTableNavigationProvider>
     </PlatformPageShell>

@@ -18,7 +18,11 @@ describe("ReportAcademicYearFilter", () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
         <DataTableNavigationProvider>
-          <ReportAcademicYearFilter institutionId="33333333-3333-4333-8333-333333333333" academicYear={{ id: "1", year: 2026 }} />
+          <ReportAcademicYearFilter
+            institutionId="33333333-3333-4333-8333-333333333333"
+            academicYear={{ id: "1", year: 2026 }}
+            operation="REPORT_TEACHERS_READ"
+          />
         </DataTableNavigationProvider>
       </QueryClientProvider>,
     );

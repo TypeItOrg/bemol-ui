@@ -43,6 +43,7 @@ export function useEnrollmentWizardForm(
   const [preference, setPreference] = useState<EnrollmentPreference>(() => ({
     preferredShift: initialData?.preference?.preferredShift ?? "",
     allowsImageUse: Boolean(initialData?.preference?.allowsImageUse),
+    mediaConsent: initialData?.preference?.mediaConsent ?? null,
     isReenrolling: Boolean(initialData?.preference?.isReenrolling),
     previousTeacher: initialData?.preference?.previousTeacher ?? "",
   }));

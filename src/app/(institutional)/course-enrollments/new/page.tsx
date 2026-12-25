@@ -8,6 +8,7 @@ import type { QueryParamValue } from "@common/types/query-param.types";
 import { getSafeReturnTo } from "@common/utils/return-to.util";
 
 import { CourseManualEnrollmentForm } from "@features/course-enrollments/components/course-manual-enrollment-form";
+import { canUsePrerequisiteOverride } from "@features/enrollment-applications/utils/prerequisite-override.util";
 import { InstitutionalAccessDenied } from "@features/institutional-auth/components/institutional-access-denied";
 import { InstitutionalBreadcrumb } from "@features/institutional-auth/components/institutional-breadcrumb";
 import { requireInstitutionalUser } from "@features/institutional-auth/services/get-institutional-user.service";
@@ -41,7 +42,13 @@ export default async function NewCourseEnrollmentPage({
       breadcrumb={<InstitutionalBreadcrumb segmentLabels={{ new: "Alta manual de cursada" }} />}
       actions={<PlatformPageIcon icon={ClipboardPlusIcon} />}
     >
-      <CourseManualEnrollmentForm institutionId={user.institutionId} userId={user.userId} personId={user.personId ?? null} returnTo={returnTo} />
+      <CourseManualEnrollmentForm
+        institutionId={user.institutionId}
+        userId={user.userId}
+        personId={user.personId ?? null}
+        returnTo={returnTo}
+        canOverridePrerequisites={canUsePrerequisiteOverride(user)}
+      />
     </PlatformPageShell>
   );
 }

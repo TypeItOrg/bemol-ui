@@ -34,6 +34,7 @@ interface EnrollmentStatusCardProps {
   canEnrollCourses?: boolean;
   canRejectCourses?: boolean;
   canReadCourseWaitlist?: boolean;
+  canReviewPrerequisites?: boolean;
 }
 
 export function EnrollmentStatusCard({
@@ -47,6 +48,7 @@ export function EnrollmentStatusCard({
   canEnrollCourses = false,
   canRejectCourses = false,
   canReadCourseWaitlist = false,
+  canReviewPrerequisites = false,
 }: EnrollmentStatusCardProps): ReactElement {
   const statusTitleId = useId();
 
@@ -67,6 +69,15 @@ export function EnrollmentStatusCard({
   const canManageApplicationCourses =
     canManageCourses &&
     (application.status === ENROLLMENT_APPLICATION_STATUS.APPROVED || application.status === ENROLLMENT_APPLICATION_STATUS.PROVISIONALLY_APPROVED);
+
+  const canChoosePrerequisiteCourse = canReviewPrerequisites && application.isEditable && application.periodOpen === true;
+
+  const mayAuthorizeExisting =
+    canReviewPrerequisites &&
+    (canChoosePrerequisiteCourse ||
+      application.status === ENROLLMENT_APPLICATION_STATUS.SUBMITTED ||
+      application.status === ENROLLMENT_APPLICATION_STATUS.APPROVED ||
+      application.status === ENROLLMENT_APPLICATION_STATUS.PROVISIONALLY_APPROVED);
 
   return (
     <div className="flex flex-col gap-4">
@@ -112,13 +123,16 @@ export function EnrollmentStatusCard({
         ) : null}
       </Card>
 
-      {application.courses?.length ? (
+      {application.courses?.length || canChoosePrerequisiteCourse ? (
         <EnrollmentApplicationCoursesManagement
           key={canManageApplicationCourses ? "management" : "read-only"}
           applicationId={application.applicationId}
           institutionId={institutionId ?? application.institutionId}
           scope={scope}
-          courses={application.courses}
+          courses={application.courses ?? []}
+          canReviewPrerequisites={canReviewPrerequisites}
+          canChoosePrerequisiteCourse={canChoosePrerequisiteCourse}
+          mayAuthorizeExisting={mayAuthorizeExisting}
           canEnroll={canManageApplicationCourses && canEnrollCourses}
           showAvailability={canEnrollCourses}
           canReject={canManageApplicationCourses && canRejectCourses}

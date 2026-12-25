@@ -37,7 +37,8 @@ import {
   canViewOwnEnrollmentApplications,
   canViewOwnFormation,
 } from "@features/institutional-auth/utils/institutional-applicant-role.util";
-import { hasInstitutionalPermission } from "@features/institutional-auth/utils/institutional-permission.util";
+import { hasAnyInstitutionalPermission, hasInstitutionalPermission } from "@features/institutional-auth/utils/institutional-permission.util";
+import { REPORT_PERMISSIONS } from "@features/institutional-reports/constants/report-access.constants";
 
 export type InstitutionalNavigationSection = {
   label?: string;
@@ -67,8 +68,10 @@ export function getInstitutionalNavigationSections(
 
   const canReadCourseEnrollments = hasInstitutionalPermission(user, INSTITUTIONAL_PERMISSION.COURSE_ENROLLMENT_READ);
 
+  const canReadReports = hasAnyInstitutionalPermission(user, REPORT_PERMISSIONS);
+
   const platformItems: NavigationItem[] = [
-    ...(canReadCourseEnrollments ? [{ title: "Reportes", url: "/reports", icon: ChartNoAxesCombinedIcon, hideFromMobileShortcuts: true }] : []),
+    ...(canReadReports ? [{ title: "Reportes", url: "/reports", icon: ChartNoAxesCombinedIcon, hideFromMobileShortcuts: true }] : []),
     ...(canReadInstitution ? [{ title: "Institución", url: "/institution", icon: Building2Icon }] : []),
     ...(canManagePeople ? [{ title: "Usuarios", url: "/people", icon: UsersIcon }] : []),
     ...(canReadRoles ? [{ title: "Roles y permisos", url: "/roles", icon: UserLockIcon }] : []),

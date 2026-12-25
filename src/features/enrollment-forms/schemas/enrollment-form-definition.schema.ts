@@ -17,6 +17,7 @@ export const enrollmentFormNativeBlockSchema = z.enum([
   "HEALTH_INCLUSION",
   "PREFERENCES",
   "PREFERRED_SHIFT",
+  "MEDIA_CONSENT_V1",
 ]);
 export const enrollmentFormQuestionTypeSchema = z.enum(["SHORT_TEXT", "LONG_TEXT", "NUMBER", "DATE", "BOOLEAN", "SINGLE_CHOICE", "MULTIPLE_CHOICE"]);
 export const enrollmentFormSectionTitleSchema = text(150);

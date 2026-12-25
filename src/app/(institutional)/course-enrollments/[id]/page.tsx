@@ -10,6 +10,7 @@ import { getSafeReturnTo } from "@common/utils/return-to.util";
 import { CourseEnrollmentDetail } from "@features/course-enrollments/components/course-enrollment-detail";
 import { CourseEnrollmentDetailActions } from "@features/course-enrollments/components/course-enrollment-detail-actions";
 import { CourseEnrollmentDetailGradeSection } from "@features/course-enrollments/components/course-enrollment-detail-grade-section";
+import { CourseEnrollmentPrerequisiteHistory } from "@features/course-enrollments/components/course-enrollment-prerequisite-history";
 import { fetchCourseEnrollment, fetchCourseEnrollmentHistory } from "@features/course-enrollments/services/course-enrollment.service";
 import { InstitutionalAccessDenied } from "@features/institutional-auth/components/institutional-access-denied";
 import { InstitutionalBreadcrumb } from "@features/institutional-auth/components/institutional-breadcrumb";
@@ -68,6 +69,7 @@ export default async function CourseEnrollmentDetailPage({
         canReadWaitlist={hasTrainingPathPermission(user, INSTITUTIONAL_PERMISSION.COURSE_WAITLIST_READ, enrollment.trainingPathId)}
       />
       <CourseEnrollmentDetail enrollment={enrollment} history={history} />
+      <CourseEnrollmentPrerequisiteHistory institutionId={user.institutionId} enrollmentId={enrollment.id} />
       <CourseEnrollmentDetailGradeSection
         enrollment={enrollment}
         canRead={hasTrainingPathPermission(user, INSTITUTIONAL_PERMISSION.COURSE_ENROLLMENT_GRADE_READ, enrollment.trainingPathId)}

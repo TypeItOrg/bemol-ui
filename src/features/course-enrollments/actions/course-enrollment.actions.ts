@@ -11,6 +11,8 @@ import { ACADEMIC_ENROLLMENT_STATUS } from "@features/course-enrollments/types/a
 import { type CourseEnrollmentActionResult } from "@features/course-enrollments/types/course-enrollment-action-result.types";
 import { buildAssignmentBody } from "@features/course-enrollments/utils/course-enrollment-assignment-body.util";
 import { revalidateCourseEnrollmentViews } from "@features/course-enrollments/utils/revalidate-course-enrollment-views.util";
+import { ENROLLMENT_MESSAGES } from "@features/enrollment-applications/constants/enrollment-messages.constants";
+import { canUsePrerequisiteOverride, parsePrerequisiteDecision } from "@features/enrollment-applications/utils/prerequisite-override.util";
 import { requireInstitutionalUser } from "@features/institutional-auth/services/get-institutional-user.service";
 import { institutionalApiFetch } from "@features/institutional-auth/services/institutional-api-fetch.service";
 
@@ -22,6 +24,28 @@ const allowedAcademicStatuses = new Set<string>([
 ]);
 
 export async function createManualCourseEnrollmentAction(formData: FormData): Promise<CourseEnrollmentActionResult> {
+  return createManualEnrollment(formData);
+}
+
+export async function createManualEnrollmentWithOverrideAction(
+  formData: FormData,
+  requestId: string,
+  prerequisiteIds: string[],
+  reason: string,
+): Promise<CourseEnrollmentActionResult> {
+  const decision = parsePrerequisiteDecision(requestId, prerequisiteIds, reason);
+
+  if (!decision) {
+    return { error: INVALID_ACTION_ARGUMENTS };
+  }
+
+  return createManualEnrollment(formData, decision);
+}
+
+async function createManualEnrollment(
+  formData: FormData,
+  decision?: NonNullable<ReturnType<typeof parsePrerequisiteDecision>>,
+): Promise<CourseEnrollmentActionResult> {
   const rawReturnTo = formData.get("returnTo");
 
   if (rawReturnTo !== null && typeof rawReturnTo !== "string") {
@@ -42,10 +66,18 @@ export async function createManualCourseEnrollmentAction(formData: FormData): Pr
 
   const user = await requireInstitutionalUser();
 
-  const response = institutionalApiFetch(`/api/v1/institutions/${user.institutionId}/course-enrollments`, {
+  if (decision && !canUsePrerequisiteOverride(user)) {
+    return { error: ENROLLMENT_MESSAGES.PREREQUISITE_OVERRIDE_DENIED };
+  }
+
+  const enrollment = { studentId, courseId, ...assignmentBody };
+
+  const path = `/api/v1/institutions/${user.institutionId}/course-enrollments`;
+
+  const response = institutionalApiFetch(decision ? `${path}/prerequisite-overrides` : path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ studentId, courseId, ...assignmentBody }),
+    body: JSON.stringify(decision ? { enrollment, decision } : enrollment),
   });
 
   const failure = await getResponseErrorActionState(response, [], "No se pudo registrar la inscripción manual.");
@@ -55,6 +87,11 @@ export async function createManualCourseEnrollmentAction(formData: FormData): Pr
   }
 
   revalidateCourseEnrollmentViews();
+
+  if (decision) {
+    return {};
+  }
+
   redirect(returnTo);
 }
 

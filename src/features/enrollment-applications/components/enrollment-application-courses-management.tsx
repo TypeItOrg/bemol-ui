@@ -7,14 +7,15 @@ import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { BookOpenIcon, EllipsisIcon } from "lucide-react";
 
-import { Badge } from "@common/components/ui/badge";
 import { Button } from "@common/components/ui/button";
 import { Card, CardContent } from "@common/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@common/components/ui/dropdown-menu";
 
 import { AcademicScope } from "@features/academic/utils/academic-scope.util";
-import { formatStudyPlanNameWithPrefix } from "@features/academic/utils/study-plan-label.util";
+import { ApplicationPrerequisiteReview } from "@features/enrollment-applications/components/application-prerequisite-review";
+import { DraftPrerequisiteCoursePicker } from "@features/enrollment-applications/components/draft-prerequisite-course-picker";
 import { EnrollmentApplicationCourseDialog } from "@features/enrollment-applications/components/enrollment-application-course-dialog";
+import { EnrollmentApplicationCourseSummary } from "@features/enrollment-applications/components/enrollment-application-course-summary";
 import { EnrollmentCourseAvailability } from "@features/enrollment-applications/components/enrollment-course-availability";
 import { EnrollmentStepCardHeader } from "@features/enrollment-applications/components/enrollment-step-card-header";
 import { RejectEnrollmentApplicationCourseDialog } from "@features/enrollment-applications/components/reject-enrollment-application-course-dialog";
@@ -30,14 +31,9 @@ type EnrollmentApplicationCoursesManagementProps = {
   canReadWaitlist: boolean;
   readOnly?: boolean;
   showAvailability?: boolean;
-};
-
-const STATUS_LABELS: Record<EnrollmentApplicationCourse["status"], string> = {
-  PENDING: "Pendiente",
-  WAITLISTED: "En lista de espera",
-  ENROLLED: "Inscripta",
-  REJECTED: "Rechazada",
-  CANCELLED: "Cancelada",
+  canReviewPrerequisites?: boolean;
+  canChoosePrerequisiteCourse?: boolean;
+  mayAuthorizeExisting?: boolean;
 };
 
 export function EnrollmentApplicationCoursesManagement({
@@ -50,6 +46,9 @@ export function EnrollmentApplicationCoursesManagement({
   canReadWaitlist,
   readOnly = false,
   showAvailability = false,
+  canReviewPrerequisites = false,
+  canChoosePrerequisiteCourse = false,
+  mayAuthorizeExisting = false,
 }: EnrollmentApplicationCoursesManagementProps): ReactElement | null {
   const queryClient = useQueryClient();
 
@@ -57,11 +56,13 @@ export function EnrollmentApplicationCoursesManagement({
 
   const [courseToReject, setCourseToReject] = useState<EnrollmentApplicationCourse>();
 
+  const [review, setReview] = useState<{ courseId: string; courseName: string; allowAuthorization: boolean }>();
+
   function handleResolved(): void {
     void queryClient.invalidateQueries({ queryKey: ["course-enrollment-options", scope, institutionId] });
   }
 
-  if (courses.length === 0) {
+  if (courses.length === 0 && !canChoosePrerequisiteCourse) {
     return null;
   }
 
@@ -84,6 +85,13 @@ export function EnrollmentApplicationCoursesManagement({
       />
 
       <CardContent className="grid gap-3">
+        {canChoosePrerequisiteCourse ? (
+          <DraftPrerequisiteCoursePicker
+            institutionId={institutionId}
+            applicationId={applicationId}
+            onSelect={(course) => setReview({ courseId: course.courseId, courseName: course.academicSpaceName, allowAuthorization: true })}
+          />
+        ) : null}
         {courses.map((course) => {
           const isPending = course.status === "PENDING" || course.status === "WAITLISTED";
 
@@ -94,26 +102,23 @@ export function EnrollmentApplicationCoursesManagement({
           return (
             <article key={course.applicationCourseId} className="bg-background @container/application-course rounded-xl border p-4">
               <div className="grid grid-cols-1 gap-3 @md/application-course:grid-cols-[minmax(0,1fr)_auto] @md/application-course:items-start">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="min-w-0 font-semibold break-words">{course.academicSpaceName}</h3>
-                    <Badge variant={getCourseStatusVariant(course.status)}>{STATUS_LABELS[course.status]}</Badge>
-                  </div>
-                  <p className="text-muted-foreground mt-1 text-sm">
-                    {course.academicYear ? `Ciclo ${course.academicYear} · ` : ""}
-                    {formatStudyPlanNameWithPrefix(course)} · {course.academicLevelName ?? "Sin nivel"}
-                    {course.instrumentName ? ` · ${course.instrumentName}` : ""}
-                  </p>
-                  {course.status === "WAITLISTED" && course.waitlistNumber !== null ? (
-                    <p className="text-muted-foreground mt-1 text-sm">
-                      Número de ingreso a la lista de espera: <span className="font-medium">{course.waitlistNumber}</span>
-                      <span className="block">No indica tu posición actual.</span>
-                    </p>
-                  ) : null}
-                  {course.resolutionReasonText ? <p className="text-destructive mt-1 text-sm">{course.resolutionReasonText}</p> : null}
-                </div>
+                <EnrollmentApplicationCourseSummary course={course} />
 
                 <div className="flex shrink-0 items-center justify-end gap-2 empty:hidden">
+                  {canReviewPrerequisites ? (
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        setReview({
+                          courseId: course.courseId,
+                          courseName: course.academicSpaceName,
+                          allowAuthorization: mayAuthorizeExisting && isPending,
+                        })
+                      }
+                    >
+                      Correlatividades
+                    </Button>
+                  ) : null}
                   {canEnrollCourse ? (
                     <Button size="lg" className="flex-1 @md/application-course:flex-none" onClick={() => setCourseToEnroll(course)}>
                       Inscribir
@@ -157,6 +162,18 @@ export function EnrollmentApplicationCoursesManagement({
           institutionId={institutionId}
           scope={scope}
           course={courseToEnroll}
+          onReviewPrerequisites={
+            canReviewPrerequisites
+              ? () => {
+                  setReview({
+                    courseId: courseToEnroll.courseId,
+                    courseName: courseToEnroll.academicSpaceName,
+                    allowAuthorization: mayAuthorizeExisting,
+                  });
+                  setCourseToEnroll(undefined);
+                }
+              : undefined
+          }
           open
           onOpenChange={(open) => {
             if (!open) {
@@ -165,6 +182,9 @@ export function EnrollmentApplicationCoursesManagement({
           }}
           onResolved={handleResolved}
         />
+      ) : null}
+      {review ? (
+        <ApplicationPrerequisiteReview institutionId={institutionId} applicationId={applicationId} {...review} onClose={() => setReview(undefined)} />
       ) : null}
       {!readOnly && courseToReject ? (
         <RejectEnrollmentApplicationCourseDialog
@@ -183,17 +203,6 @@ export function EnrollmentApplicationCoursesManagement({
       ) : null}
     </Card>
   );
-}
-
-function getCourseStatusVariant(status: EnrollmentApplicationCourse["status"]): "success" | "destructive" | "outline" {
-  switch (status) {
-    case "ENROLLED":
-      return "success";
-    case "REJECTED":
-      return "destructive";
-    default:
-      return "outline";
-  }
 }
 
 export { EnrollmentApplicationCourseDialog } from "@features/enrollment-applications/components/enrollment-application-course-dialog";

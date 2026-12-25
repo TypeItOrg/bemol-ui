@@ -5,12 +5,16 @@ import { INVALID_ACTION_ARGUMENTS } from "@common/utils/action-argument.util";
 
 import {
   createManualCourseEnrollmentAction,
+  createManualEnrollmentWithOverrideAction,
   rejectApplicationCourseAction,
   withdrawCourseEnrollmentAction,
   updateCourseAcademicStatusAction,
 } from "@features/course-enrollments/actions/course-enrollment.actions";
 import { rejectPlatformApplicationCourseAction } from "@features/course-enrollments/actions/platform-course-enrollment.actions";
+import { requireInstitutionalUser } from "@features/institutional-auth/services/get-institutional-user.service";
 import { institutionalApiFetch } from "@features/institutional-auth/services/institutional-api-fetch.service";
+import { INSTITUTIONAL_PERMISSION } from "@features/institutional-auth/types/institutional-permission.types";
+import type { InstitutionalUser } from "@features/institutional-auth/types/institutional-user.types";
 import { platformApiFetch } from "@features/platform-auth/services/platform-api-fetch.service";
 
 jest.mock("next/cache", () => ({ revalidatePath: jest.fn() }));
@@ -33,6 +37,23 @@ jest.mock("@features/platform-auth/services/get-platform-account.service", () =>
 }));
 
 const ID = "00000000-0000-4000-8000-000000000001";
+const user: InstitutionalUser = {
+  institutionId: ID,
+  userId: null,
+  name: "Ana",
+  lastName: "Pérez",
+  documentNumber: "00000001",
+  roles: [],
+  systemRoleCodes: [],
+  permissions: [INSTITUTIONAL_PERMISSION.COURSE_ENROLLMENT_PREREQUISITE_OVERRIDE],
+  capabilities: {
+    canViewOwnEnrollmentApplications: false,
+    canManageOwnEnrollmentApplications: false,
+    canViewOwnFormation: false,
+    canViewTeaching: false,
+    canUpdateTeachingAcademicStatus: false,
+  },
+};
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -113,4 +134,30 @@ it("keeps the form open after a backend failure", async () => {
   jest.mocked(institutionalApiFetch).mockResolvedValue(new Response(JSON.stringify({ message: "Sin cupos" }), { status: 400 }));
   await expect(createManualCourseEnrollmentAction(manualForm("/course-enrollments?page=2"))).resolves.toEqual({ error: "Sin cupos" });
   expect(redirect).not.toHaveBeenCalled();
+});
+
+it("posts the manual enrollment and the specific authorized prerequisites atomically", async () => {
+  jest.mocked(requireInstitutionalUser).mockResolvedValueOnce(user);
+  await expect(createManualEnrollmentWithOverrideAction(manualForm("/course-enrollments"), ID, [ID], " Se autoriza ")).resolves.toEqual({});
+  expect(institutionalApiFetch).toHaveBeenCalledWith(
+    `/api/v1/institutions/${ID}/course-enrollments/prerequisite-overrides`,
+    expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({
+        enrollment: { studentId: ID, courseId: ID, courseClassId: ID, assignments: [{ classScheduleId: ID, individualSlotId: null }] },
+        decision: { requestId: ID, prerequisiteIds: [ID], reason: "Se autoriza" },
+      }),
+    }),
+  );
+  expect(redirect).not.toHaveBeenCalled();
+});
+
+it("rejects invalid prerequisite decisions and delegated actors", async () => {
+  const form = manualForm("/course-enrollments");
+  await expect(createManualEnrollmentWithOverrideAction(form, ID, [ID], " ")).resolves.toEqual({ error: INVALID_ACTION_ARGUMENTS });
+  jest.mocked(requireInstitutionalUser).mockResolvedValueOnce({ ...user, delegated: true });
+  await expect(createManualEnrollmentWithOverrideAction(form, ID, [ID], "Motivo")).resolves.toEqual({
+    error: "No tenés permisos para autorizar la excepción.",
+  });
+  expect(institutionalApiFetch).not.toHaveBeenCalled();
 });
