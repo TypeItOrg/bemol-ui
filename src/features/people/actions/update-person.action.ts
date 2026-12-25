@@ -52,6 +52,7 @@ async function updatePersonActionInternal(
       birthDate: formData.get("birthDate"),
       phoneNumber: formData.get("phoneNumber") || "",
       nationalityCountryId: formData.get("nationalityCountryId") || "",
+      recordedSex: formData.get("recordedSex") ?? undefined,
     };
 
     const parsed = updatePersonFormSchema.safeParse(payload);
@@ -67,6 +68,7 @@ async function updatePersonActionInternal(
       birthDate: parsed.data.birthDate,
       phoneNumber: parsed.data.phoneNumber,
       nationalityCountryId: parsed.data.nationalityCountryId,
+      recordedSex: parsed.data.recordedSex,
     };
 
     const errorState = await getResponseErrorActionState(

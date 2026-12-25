@@ -34,10 +34,18 @@ export function buildEnrollmentWizardData({
 
   let enabledPreference: Partial<EnrollmentPreference> | undefined;
 
+  const hasMediaConsent = hasEnrollmentBlock(definition, "MEDIA_CONSENT_V1");
+
+  const { mediaConsent, allowsImageUse, ...preferences } = preference;
+
   if (hasEnrollmentBlock(definition, "PREFERENCES")) {
-    enabledPreference = preference;
+    enabledPreference = hasMediaConsent ? preferences : { ...preferences, allowsImageUse };
   } else if (hasEnrollmentBlock(definition, "PREFERRED_SHIFT")) {
     enabledPreference = { preferredShift: preference.preferredShift };
+  }
+
+  if (hasMediaConsent) {
+    enabledPreference = { ...enabledPreference, mediaConsent: mediaConsent ?? undefined };
   }
 
   return {

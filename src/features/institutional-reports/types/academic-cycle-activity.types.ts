@@ -5,5 +5,4 @@ export type AcademicCycleActivity = {
   active: number;
   completed: number;
   withdrawn: number;
-  approvals: number;
 };

@@ -200,7 +200,7 @@ function focusEnrollmentIssue(
 
     return;
   } else if (typeof section === "string" && tabs[section]) {
-    const tab = tabs[section];
+    const tab = section === "preference" && issue.path[1] === "mediaConsent" ? "media-consent" : tabs[section];
 
     if (definition && !definition.sections.some((item) => item.nativeBlock && ENROLLMENT_NATIVE_TABS[item.nativeBlock] === tab)) {
       focus("enrollment-validation-alert");

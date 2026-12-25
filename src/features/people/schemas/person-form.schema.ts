@@ -35,6 +35,7 @@ const identitySchema = z.object({
     .refine(hasMinimumPersonAge, PEOPLE_ERROR_MESSAGES.MINIMUM_AGE),
   phoneNumber: requiredPhoneSchema,
   nationalityCountryId: requiredNationalitySchema,
+  recordedSex: z.enum(["MALE", "FEMALE", "UNREPORTED"]).optional(),
 });
 
 export const createPersonFormSchema = identitySchema.extend({

@@ -6,5 +6,6 @@ export type PersonFormInput = {
   phoneNumber: string;
   nationalityCountryId: string;
   birthDate: string;
+  recordedSex?: "MALE" | "FEMALE" | "UNREPORTED";
   initialRole: "" | "APPLICANT" | "REPRESENTATIVE";
 };

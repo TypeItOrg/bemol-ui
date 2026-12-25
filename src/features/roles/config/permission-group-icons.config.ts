@@ -1,4 +1,13 @@
-import { Building2Icon, ClipboardCheckIcon, GraduationCapIcon, HistoryIcon, ShieldCheckIcon, UsersRoundIcon, type LucideIcon } from "lucide-react";
+import {
+  Building2Icon,
+  ChartNoAxesCombinedIcon,
+  ClipboardCheckIcon,
+  GraduationCapIcon,
+  HistoryIcon,
+  ShieldCheckIcon,
+  UsersRoundIcon,
+  type LucideIcon,
+} from "lucide-react";
 
 const PERMISSION_GROUP_ICONS: Readonly<Record<string, LucideIcon>> = {
   ACADEMIC: GraduationCapIcon,
@@ -8,6 +17,7 @@ const PERMISSION_GROUP_ICONS: Readonly<Record<string, LucideIcon>> = {
   GRADES: ClipboardCheckIcon,
   INSTITUTION: Building2Icon,
   PEOPLE: UsersRoundIcon,
+  REPORTS: ChartNoAxesCombinedIcon,
   ROLES: ShieldCheckIcon,
 };
 

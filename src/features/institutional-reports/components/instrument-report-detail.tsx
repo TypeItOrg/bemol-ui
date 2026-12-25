@@ -1,16 +1,35 @@
 import type { ReactElement } from "react";
 
+import { CalendarRangeIcon } from "lucide-react";
+
+import { DataTableFilters } from "@common/components/ui/data-table-filters";
 import { DataTableNavigationProvider } from "@common/components/ui/data-table-navigation";
+import { isHttpResponseError } from "@common/utils/http-response-error.util";
+import { parsePaginationQuery } from "@common/utils/pagination-query.util";
+import { getSafeReturnTo } from "@common/utils/return-to.util";
+import { isValidUuid } from "@common/utils/uuid.util";
 
 import { INSTRUMENT_ICONS } from "@features/academic/constants/instrument-icon.constants";
+import { fetchPage } from "@features/academic/services/academic-resource-read.service";
+import { AcademicScope } from "@features/academic/utils/academic-scope.util";
 import { CourseEnrollmentFilters } from "@features/course-enrollments/components/course-enrollment-filters";
-import { CourseEnrollmentTable } from "@features/course-enrollments/components/course-enrollment-table";
-import { fetchInstitutionalCourseEnrollments } from "@features/course-enrollments/services/course-enrollment.service";
 import { parseCourseEnrollmentPaginationParams } from "@features/course-enrollments/utils/course-enrollment-pagination.util";
 import { InstitutionalBreadcrumb } from "@features/institutional-auth/components/institutional-breadcrumb";
+import { AcademicReportRosterTable } from "@features/institutional-reports/components/academic-report-roster-table";
+import { InstrumentReportClasses, InstrumentReportRosterHeading } from "@features/institutional-reports/components/instrument-report-classes";
+import { InstrumentReportExportMenu } from "@features/institutional-reports/components/instrument-report-export-menu";
+import { InstrumentReportInstrumentFilter } from "@features/institutional-reports/components/instrument-report-filter-fields";
 import { ReportAcademicYearFilter } from "@features/institutional-reports/components/report-academic-year-filter";
+import { ReportEmptyState } from "@features/institutional-reports/components/report-empty-state";
+import { ReportTrainingPathFilter } from "@features/institutional-reports/components/report-training-path-filter";
+import { ReportUnavailable } from "@features/institutional-reports/components/report-unavailable";
+import { REPORT_OPERATIONS } from "@features/institutional-reports/constants/report-access.constants";
 import { REPORT_PAGES } from "@features/institutional-reports/constants/report-pages.constants";
-import { fetchInstrumentEnrollmentCounts, fetchReportAcademicYear } from "@features/institutional-reports/services/instrument-report.service";
+import {
+  fetchInstrumentReportClasses,
+  fetchInstrumentReportDetail,
+  fetchReportAcademicYear,
+} from "@features/institutional-reports/services/instrument-report.service";
 import type { ReportContentProps } from "@features/institutional-reports/types/report-content-props.types";
 import { getReportAcademicYearId, getReportHref } from "@features/institutional-reports/utils/academic-report.util";
 import { PlatformPageIcon } from "@features/platform-auth/components/platform-page-icon";
@@ -20,56 +39,128 @@ export async function InstrumentReportDetail({
   institutionId,
   instrumentId,
   searchParams,
-  fallback,
-}: ReportContentProps & { instrumentId: string; fallback: ReactElement }): Promise<ReactElement> {
-  const academicYear = await fetchReportAcademicYear(institutionId, getReportAcademicYearId(searchParams));
+}: ReportContentProps & { instrumentId: string }): Promise<ReactElement> {
+  const operation = REPORT_OPERATIONS.instruments;
+
+  const academicYear = await fetchReportAcademicYear(institutionId, operation, getReportAcademicYearId(searchParams));
 
   if (!academicYear) {
-    return fallback;
+    return <ReportUnavailable description="El ciclo seleccionado no está disponible para este instrumento." />;
   }
 
-  const { page, size, status, academicStatus } = parseCourseEnrollmentPaginationParams(searchParams);
+  const pagination = parseCourseEnrollmentPaginationParams(searchParams);
 
-  const [instruments, data] = await Promise.all([
-    fetchInstrumentEnrollmentCounts(institutionId, academicYear.id),
-    fetchInstitutionalCourseEnrollments(institutionId, { page, size, status, academicStatus, instrumentId, academicYearId: academicYear.id }),
+  const { size, status, academicStatus } = pagination;
+
+  const trainingPathId = isValidUuid(searchParams.trainingPathId) ? searchParams.trainingPathId : undefined;
+
+  const classId = isValidUuid(searchParams.classId) ? searchParams.classId : undefined;
+
+  const classPagination = parsePaginationQuery({ page: searchParams.classPage, size: searchParams.classSize });
+
+  const [result, pathOptions] = await Promise.all([
+    Promise.all([
+      fetchInstrumentReportDetail(institutionId, academicYear.id, instrumentId, pagination, trainingPathId, classId),
+      fetchInstrumentReportClasses(institutionId, academicYear.id, instrumentId, classPagination, trainingPathId),
+    ]).catch((error) => {
+      if (isHttpResponseError(error, 404)) {
+        return null;
+      }
+
+      throw error;
+    }),
+    trainingPathId
+      ? fetchPage<{ id: string; name: string }>(AcademicScope.INSTITUTIONAL, institutionId, "academic-options/training-paths", {
+          id: trainingPathId,
+          operation,
+          size: 1,
+        })
+      : undefined,
   ]);
 
-  const instrument = instruments.find((item) => item.instrumentId === instrumentId);
+  const exportFilters = { academicYearId: academicYear.id, trainingPathId, instrumentId };
 
-  // The instrument has no courses in the chosen year.
-  if (!instrument) {
-    return fallback;
-  }
+  const classExport = <InstrumentReportExportMenu institutionId={institutionId} filters={{ ...exportFilters, view: "CLASSES" }} />;
 
-  const listHref = getReportHref({ academicYearId: academicYear.id, report: "instruments" });
+  const [detail, classes] = result ?? [];
+
+  const icon = detail ? INSTRUMENT_ICONS[detail.instrument.instrumentIcon].icon : REPORT_PAGES.instruments.icon;
+
+  const title = detail?.instrument.instrumentName ?? "Detalle del instrumento";
+
+  const fallback = getReportHref({ academicYearId: academicYear.id, report: "instruments", trainingPathId });
+
+  const returnTo = new URL(getSafeReturnTo(searchParams.returnTo, fallback), "https://bemol.invalid");
+
+  const listHref =
+    returnTo.pathname === "/reports" &&
+    returnTo.searchParams.get("report") === "instruments" &&
+    returnTo.searchParams.get("academicYearId") === academicYear.id &&
+    (returnTo.searchParams.get("trainingPathId") ?? undefined) === trainingPathId &&
+    !returnTo.searchParams.has("instrumentId")
+      ? returnTo.pathname + returnTo.search
+      : fallback;
 
   return (
     <PlatformPageShell
-      title={instrument.instrumentName}
+      minViewportHeight
+      title={title}
       breadcrumb={
         <InstitutionalBreadcrumb
           segmentHrefs={{ reports: getReportHref({ academicYearId: academicYear.id }) }}
           trailingParents={[{ label: REPORT_PAGES.instruments.title, href: listHref }]}
-          trailingLabel={instrument.instrumentName}
+          trailingLabel={title}
         />
       }
       backHref={listHref}
-      actions={<PlatformPageIcon icon={INSTRUMENT_ICONS[instrument.instrumentIcon].icon} />}
+      actions={<PlatformPageIcon icon={icon} />}
     >
       <DataTableNavigationProvider>
-        <CourseEnrollmentFilters size={size} status={status} academicStatus={academicStatus}>
-          <ReportAcademicYearFilter institutionId={institutionId} academicYear={academicYear} />
-        </CourseEnrollmentFilters>
-        <CourseEnrollmentTable
-          data={data}
-          page={page}
-          size={size}
-          status={status}
-          academicStatus={academicStatus}
-          emptyMessage="No hay cursadas para mostrar."
-          detailBasePath="/course-enrollments"
-        />
+        <DataTableFilters>
+          <ReportAcademicYearFilter institutionId={institutionId} academicYear={academicYear} operation={operation} />
+          <ReportTrainingPathFilter
+            institutionId={institutionId}
+            trainingPathId={trainingPathId}
+            trainingPathName={pathOptions?.items[0]?.name}
+            operation={operation}
+          />
+          <InstrumentReportInstrumentFilter
+            institutionId={institutionId}
+            academicYearId={academicYear.id}
+            instrumentId={detail?.instrument.instrumentId}
+            instrumentName={detail?.instrument.instrumentName}
+          />
+        </DataTableFilters>
+        {detail?.instrument.hasOffer && classes ? (
+          <>
+            <InstrumentReportClasses data={classes} selectedClassId={classId} exportAction={classExport} />
+            <InstrumentReportRosterHeading
+              selectedClassLabel={detail.selectedClassLabel}
+              exportAction={
+                <InstrumentReportExportMenu
+                  institutionId={institutionId}
+                  filters={{ ...exportFilters, view: "ROSTER", classId, status, academicStatus }}
+                />
+              }
+            />
+            <CourseEnrollmentFilters size={size} status={status} academicStatus={academicStatus} defaultStatusLabel="Matrícula efectiva" />
+            <AcademicReportRosterTable
+              icon={icon}
+              enrollments={detail.enrollments}
+              hasSearch={Boolean(status || academicStatus)}
+              emptyDescription="Las cursadas de este instrumento van a aparecer acá."
+            />
+          </>
+        ) : (
+          <>
+            {detail ? <div className="flex justify-end">{classExport}</div> : null}
+            <ReportEmptyState
+              icon={<CalendarRangeIcon className="size-5" aria-hidden="true" />}
+              title="Sin oferta"
+              description="Este instrumento no tiene cursos en el ciclo y trayecto seleccionados."
+            />
+          </>
+        )}
       </DataTableNavigationProvider>
     </PlatformPageShell>
   );

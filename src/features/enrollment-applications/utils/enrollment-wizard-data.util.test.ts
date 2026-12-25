@@ -33,6 +33,15 @@ describe("buildEnrollmentWizardData", () => {
     expect(payload.customAnswers).toEqual(CONFIGURED_ANSWERS);
   });
 
+  it("sends only the versioned consent, preserving the difference between absent and explicit No", () => {
+    const definition = configuredForm(FORM_QUESTIONS, ["MEDIA_CONSENT_V1", "PREFERENCES"]);
+    const missing = buildEnrollmentWizardData({ ...input, definition });
+    expect(JSON.parse(JSON.stringify(missing.preference))).not.toHaveProperty("mediaConsent");
+    const no = buildEnrollmentWizardData({ ...input, definition, preference: { ...input.preference, mediaConsent: false } });
+    expect(no.preference).toHaveProperty("mediaConsent", false);
+    expect(no.preference).not.toHaveProperty("allowsImageUse");
+  });
+
   it("keeps BASE native data and never sends new custom defaults", () => {
     const payload = buildEnrollmentWizardData(input);
     expect(payload.academicBackground).toBeDefined();

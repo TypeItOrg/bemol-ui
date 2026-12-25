@@ -84,6 +84,14 @@ describe("configured enrollment validation", () => {
     expect(schema.safeParse(CONFIGURED_APPLICATION.data).success).toBe(false);
   });
 
+  it("requires an explicit yes or no when the version enables media consent", () => {
+    const schema = createEnrollmentSubmissionSchema(false, configuredForm(FORM_QUESTIONS, ["MEDIA_CONSENT_V1"]));
+    expect(schema.safeParse({ ...CONFIGURED_APPLICATION.data, preference: { mediaConsent: false } }).success).toBe(true);
+    expect(schema.safeParse({ ...CONFIGURED_APPLICATION.data, preference: { mediaConsent: true } }).success).toBe(true);
+    expect(schema.safeParse({ ...CONFIGURED_APPLICATION.data, preference: {} }).success).toBe(false);
+    expect(schema.safeParse({ ...CONFIGURED_APPLICATION.data, preference: { mediaConsent: "false" } }).success).toBe(false);
+  });
+
   it("retains core personal and representative rules", () => {
     const schema = createEnrollmentSubmissionSchema(true, configuredForm());
     const missing = schema.safeParse(CONFIGURED_APPLICATION.data);

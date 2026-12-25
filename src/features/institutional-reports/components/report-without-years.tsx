@@ -2,12 +2,12 @@ import type { ReactElement } from "react";
 
 import { CalendarRangeIcon } from "lucide-react";
 
-import { DashboardEmptyState } from "@features/platform-dashboard/components/dashboard-empty-state";
+import { ReportEmptyState } from "@features/institutional-reports/components/report-empty-state";
 
 export function ReportWithoutYears(): ReactElement {
   return (
-    <DashboardEmptyState
-      icon={CalendarRangeIcon}
+    <ReportEmptyState
+      icon={<CalendarRangeIcon className="size-5" aria-hidden="true" />}
       title="No hay ciclos lectivos"
       description="Los reportes van a estar disponibles cuando se registre un ciclo."
     />

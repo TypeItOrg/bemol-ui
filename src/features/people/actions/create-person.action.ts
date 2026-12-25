@@ -44,6 +44,7 @@ async function createPersonActionInternal(
     nationalityCountryId: formData.get("nationalityCountryId") || "",
     birthDate: formData.get("birthDate") || "",
     initialRole: formData.get("initialRole"),
+    recordedSex: formData.get("recordedSex") ?? undefined,
   };
 
   const parsed = createPersonFormSchema.safeParse(payload);
@@ -66,6 +67,7 @@ async function createPersonActionInternal(
       nationalityCountryId: parsed.data.nationalityCountryId,
       birthDate: parsed.data.birthDate || null,
       initialRole: parsed.data.initialRole,
+      recordedSex: parsed.data.recordedSex,
     }),
   });
 

@@ -23,7 +23,11 @@ import { useCourseEnrollmentOptions } from "@features/course-enrollments/hooks/u
 import { validateEnrollmentAssignment } from "@features/course-enrollments/utils/course-enrollment-assignment-validation.util";
 import { hasEnrollmentCapacity } from "@features/course-enrollments/utils/course-enrollment-capacity.util";
 import { ApplicationCourseAssignmentForm } from "@features/enrollment-applications/components/application-course-assignment-form";
+import { PrerequisiteWarning } from "@features/enrollment-applications/components/enrollment-course-heading";
+import { ENROLLMENT_MESSAGES } from "@features/enrollment-applications/constants/enrollment-messages.constants";
+import { useApplicationPrerequisites } from "@features/enrollment-applications/hooks/use-application-prerequisites";
 import { type EnrollmentApplicationCourseDialogProps } from "@features/enrollment-applications/types/enrollment-application-course-dialog-props.types";
+import { remainingPrerequisites } from "@features/enrollment-applications/utils/prerequisite-override.util";
 
 export function EnrollmentApplicationCourseDialog({
   applicationId,
@@ -33,10 +37,28 @@ export function EnrollmentApplicationCourseDialog({
   open,
   onOpenChange,
   onResolved,
+  onReviewPrerequisites,
 }: EnrollmentApplicationCourseDialogProps): ReactElement {
   const [optionsRevision, setOptionsRevision] = useState(0);
 
   const query = useCourseEnrollmentOptions({ courseId: course.courseId, institutionId, scope, enabled: open, revision: optionsRevision });
+
+  const prerequisites = useApplicationPrerequisites(institutionId, applicationId, course.courseId, open && Boolean(onReviewPrerequisites));
+
+  const missing =
+    prerequisites.data && !prerequisites.isError ? remainingPrerequisites(prerequisites.data.eligibility, prerequisites.data.decisions) : [];
+
+  const checkingPrerequisites = Boolean(onReviewPrerequisites && prerequisites.isPending);
+
+  const warning = missing.length > 0 ? <PrerequisiteWarning requirements={missing} /> : undefined;
+
+  const prerequisiteNotice = checkingPrerequisites ? (
+    <p role="status" className="text-sm">
+      Consultando correlatividades…
+    </p>
+  ) : (
+    warning
+  );
 
   const hasCapacity = query.options && hasEnrollmentCapacity(query.options);
 
@@ -45,6 +67,10 @@ export function EnrollmentApplicationCourseDialog({
   const loadError = query.error ?? (query.options && !hasCapacity ? COURSE_ENROLLMENT_MESSAGES.COURSE_WITHOUT_CAPACITY : undefined);
 
   const [state, formAction, isPending] = useActionState<{ error?: string; invalidDayIds?: string[] }, FormData>(async (_previous, formData) => {
+    if (checkingPrerequisites || missing.length > 0) {
+      return { error: ENROLLMENT_MESSAGES.PREREQUISITE_REVIEW_REQUIRED };
+    }
+
     if (!options) {
       return { error: loadError ?? COURSE_ENROLLMENT_MESSAGES.LOADING_ASSIGNMENTS };
     }
@@ -65,6 +91,8 @@ export function EnrollmentApplicationCourseDialog({
     if (!result.error) {
       onOpenChange(false);
       onResolved();
+    } else if (onReviewPrerequisites) {
+      await prerequisites.refetch();
     }
 
     return result;
@@ -100,6 +128,9 @@ export function EnrollmentApplicationCourseDialog({
           options={options}
           optionsRevision={optionsRevision}
           isPending={isPending}
+          prerequisiteNotice={prerequisiteNotice}
+          disableConfirmation={checkingPrerequisites || missing.length > 0}
+          onReviewPrerequisites={onReviewPrerequisites && (missing.length > 0 || prerequisites.isError) ? onReviewPrerequisites : undefined}
           onRefreshOptions={() => setOptionsRevision((value) => value + 1)}
           onOpenChange={onOpenChange}
         />

@@ -7,6 +7,7 @@ export type Person = {
   lastName: string;
   documentNumber: string;
   birthDate: string | null;
+  recordedSex?: "MALE" | "FEMALE" | null;
   phoneNumber: string | null;
   email: string | null;
   institutionId: string;

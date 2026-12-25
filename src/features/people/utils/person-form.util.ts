@@ -39,6 +39,7 @@ export function getDefaultValues(person: Person | undefined): PersonFormInput {
     phoneNumber: person.phoneNumber ?? "",
     nationalityCountryId: person.nationalityCountry?.id ?? "",
     birthDate: person.birthDate ?? "",
+    ...(person.recordedSex ? { recordedSex: person.recordedSex } : {}),
     initialRole: "",
   };
 }
@@ -52,7 +53,11 @@ export function getFormData(values: PersonFormInput, isEdit: boolean, canEdit: b
       : ["firstName", "lastName", "documentNumber", "email", "phoneNumber", "birthDate", "initialRole", "nationalityCountryId"];
 
     for (const key of keys) {
-      formData.append(key, values[key]);
+      formData.append(key, values[key] ?? "");
+    }
+
+    if (values.recordedSex !== undefined) {
+      formData.append("recordedSex", values.recordedSex);
     }
   }
 

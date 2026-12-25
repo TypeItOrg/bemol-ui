@@ -12,10 +12,10 @@ jest.mock("@features/institutional-reports/components/academic-cycle-charts", ()
 }));
 
 const academicYear = { id: "44444444-4444-4444-8444-444444444444", year: 2026 };
-const empty: AcademicCycleActivity = { year: 2026, students: 0, courses: 0, active: 0, completed: 0, withdrawn: 0, approvals: 0 };
+const empty: AcademicCycleActivity = { year: 2026, students: 0, courses: 0, active: 0, completed: 0, withdrawn: 0 };
 
 function renderDashboard(
-  cycle: AcademicCycleActivity,
+  cycle: AcademicCycleActivity | null,
   history: AcademicCycleActivity[],
   names: string[],
   instruments: InstrumentEnrollmentCount[] = [],
@@ -26,13 +26,15 @@ function renderDashboard(
       institutionId="33333333-3333-4333-8333-333333333333"
       academicYear={academicYear}
       dashboard={{
+        sections: ["OVERVIEW", "INSTRUMENTS", "TEACHERS", "APPROVALS"],
+        instruments,
         cycle,
         history,
         teachers: names.map((name, index) => ({ id: name, firstName: name, lastName: "Gómez", count: 10 - index })),
         approvedSpaces: [],
         ...report,
       }}
-      instruments={instruments}
+      operation="REPORT_OVERVIEW_READ"
     />,
   );
 }
@@ -42,6 +44,7 @@ describe("InstitutionalAcademicDashboard", () => {
     renderDashboard({ ...empty, students: 1234, active: 1234 }, [{ ...empty, year: 2025, students: 3 }], ["A", "B", "C", "D", "E", "F"]);
 
     expect(within(screen.getByRole("list", { name: "Docentes" })).getAllByRole("listitem")).toHaveLength(5);
+    expect(within(screen.getByRole("region", { name: "Indicadores del ciclo" })).getByText("6")).toBeInTheDocument();
     expect(screen.getByText("AG")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver todos: Docentes" })).toHaveAttribute(
       "href",
@@ -52,15 +55,15 @@ describe("InstitutionalAcademicDashboard", () => {
     expect(screen.getByText("Situación")).toBeInTheDocument();
   });
 
-  it("orders the instruments by students and shows the icon of each one", () => {
-    const count = { enrolledStudents: 0, totalStudents: 1 };
+  it("preserves the report ranking and shows instrument icons", () => {
+    const count = { enrolledStudents: 0, totalStudents: 1, hasOffer: true };
     renderDashboard(
       empty,
       [],
       [],
       [
-        { instrumentId: "1", instrumentName: "Piano", instrumentIcon: "PIANO", ...count },
         { instrumentId: "2", instrumentName: "Guitarra criolla", instrumentIcon: "GUITAR", ...count, totalStudents: 4 },
+        { instrumentId: "1", instrumentName: "Piano", instrumentIcon: "PIANO", ...count },
       ],
     );
 
@@ -70,7 +73,7 @@ describe("InstitutionalAcademicDashboard", () => {
   });
 
   it("tells apart the same space in two plans and leaves teachers without students out of the indicator", () => {
-    const space = { name: "Conjunto", studyPlanName: "Plan 2025", studyPlanVersion: 1, academicLevelName: null };
+    const space = { name: "Conjunto", studyPlanName: "Plan 2025", studyPlanVersion: 1, academicLevelName: null, regularizedCount: 0 };
     renderDashboard(empty, [], [], [], {
       teachers: [
         { id: "1", firstName: "Ana", lastName: "Gómez", count: 3 },
@@ -82,10 +85,52 @@ describe("InstitutionalAcademicDashboard", () => {
       ],
     });
 
-    const spaces = within(screen.getByRole("list", { name: "Espacios aprobados" })).getAllByRole("listitem");
+    const spaces = within(screen.getByRole("list", { name: "Resultados por espacio curricular" })).getAllByRole("listitem");
     expect(spaces.map((item) => item.textContent)).toEqual(["ConjuntoProfesorado · Plan 20252", "ConjuntoTecnicatura · Plan 20251"]);
     expect(within(screen.getByRole("list", { name: "Docentes" })).getAllByRole("listitem")).toHaveLength(2);
     expect(within(screen.getByRole("region", { name: "Indicadores del ciclo" })).getByText("1")).toBeInTheDocument();
+  });
+
+  it("shows instruments and teachers without the overview or approvals", () => {
+    renderDashboard(
+      null,
+      [],
+      ["Ana"],
+      [{ instrumentId: "1", instrumentName: "Violín", instrumentIcon: "PIANO", enrolledStudents: 1, totalStudents: 1, hasOffer: true }],
+      {
+        sections: ["INSTRUMENTS", "TEACHERS"],
+        history: null,
+        approvedSpaces: null,
+      },
+    );
+
+    expect(screen.getByRole("link", { name: "Ver todos: Docentes" })).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Instrumentos" })).getByText("Violín")).toBeInTheDocument();
+    expect(screen.getByText("Docentes con estudiantes")).toBeInTheDocument();
+    expect(screen.queryByText("Estudiantes inscriptos")).not.toBeInTheDocument();
+    expect(screen.queryByText("Matrícula por ciclo lectivo")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Ver todos: Resultados por espacio curricular" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the report link when its authorized cycles differ from the selected cycle", () => {
+    renderDashboard(null, [], [], [], { sections: ["TEACHERS", "INSTRUMENTS"], teachers: null, instruments: [] });
+
+    expect(screen.getByText("Este ciclo no está disponible en el reporte de docentes.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ver todos: Docentes" })).toHaveAttribute("href", "/reports?report=teachers");
+  });
+
+  it("links to all years of student history independently of the selected cycle", () => {
+    render(
+      <InstitutionalAcademicDashboard
+        institutionId="institution"
+        academicYear={academicYear}
+        dashboard={{ sections: [], cycle: null, history: null, teachers: null, approvedSpaces: null, instruments: null }}
+        operation="REPORT_DEMOGRAPHICS_READ"
+        showStudentHistory
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "Ver todos: Trayectoria académica" })).toHaveAttribute("href", "/reports?report=student-history");
   });
 
   it("explains an empty cycle instead of drawing empty charts", () => {

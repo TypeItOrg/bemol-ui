@@ -73,6 +73,7 @@ const CONTENT: Record<EnrollmentFormNativeBlock, { fields: [name: string, detail
       ["Docente con quien cursaste previamente", "Texto corto · Condicional", "Obligatoria si la persona es reingresante."],
     ],
   },
+  MEDIA_CONSENT_V1: { fields: [["Registro y difusión de fotografías, videos y voz", "Sí o no · Obligatoria"]] },
   PREFERRED_SHIFT: {
     fields: [["Turno de preferencia", "Una opción · Obligatoria"]],
   },

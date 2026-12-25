@@ -20,6 +20,7 @@ export async function fetchAcademicOptionPage<TItem extends AcademicOption>(
     operation?: AcademicOptionOperation;
     published?: boolean;
     trainingPathId?: string;
+    academicYearId?: string;
     active?: AcademicOptionActiveFilter;
     status?: "DRAFT" | "ACTIVE" | "INACTIVE";
   } = {},
@@ -45,6 +46,10 @@ export async function fetchAcademicOptionPage<TItem extends AcademicOption>(
 
   if (options.trainingPathId) {
     searchParams.set("trainingPathId", options.trainingPathId);
+  }
+
+  if (options.academicYearId) {
+    searchParams.set("academicYearId", options.academicYearId);
   }
 
   if (options.status) {

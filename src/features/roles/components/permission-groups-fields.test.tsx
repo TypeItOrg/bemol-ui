@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { INSTITUTIONAL_PERMISSION } from "@features/institutional-auth/types/institutional-permission.types";
 import { PermissionGroupsFields } from "@features/roles/components/permission-groups-fields";
 import type { InstitutionPermissionGroup } from "@features/roles/types/institution-permission-group.types";
 
@@ -114,6 +115,47 @@ describe("PermissionGroupsFields", () => {
     expect(createCheckbox).not.toBeChecked();
     expect(readCheckbox).toBeChecked();
     expect(readCheckbox).not.toBeDisabled();
+  });
+
+  it("allows granting an instrument report independently of the overview and other reports", async () => {
+    const user = userEvent.setup();
+    const reportGroup: InstitutionPermissionGroup = {
+      code: "REPORTS",
+      displayName: "Reportes",
+      description: "Consulta y exportación de reportes académicos institucionales.",
+      permissions: [
+        {
+          code: INSTITUTIONAL_PERMISSION.REPORT_OVERVIEW_READ,
+          description: "Consultar indicadores generales de reportes",
+          grantable: true,
+          supportsTrainingPaths: true,
+          requiredPermissions: [],
+        },
+        {
+          code: INSTITUTIONAL_PERMISSION.REPORT_INSTRUMENTS_READ,
+          description: "Consultar y exportar reportes por instrumento",
+          grantable: true,
+          supportsTrainingPaths: true,
+          requiredPermissions: [],
+        },
+        {
+          code: INSTITUTIONAL_PERMISSION.REPORT_TEACHERS_READ,
+          description: "Consultar y exportar reportes por docente",
+          grantable: true,
+          supportsTrainingPaths: true,
+          requiredPermissions: [],
+        },
+      ],
+    };
+
+    render(<PermissionGroupsFields groups={[reportGroup]} />);
+
+    const instruments = screen.getByRole("checkbox", { name: "Consultar y exportar reportes por instrumento" });
+    await user.click(instruments);
+
+    expect(instruments).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Consultar indicadores generales de reportes" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Consultar y exportar reportes por docente" })).not.toBeChecked();
   });
 
   it("displays the GRADES permission group", () => {

@@ -16,15 +16,22 @@ type CourseEnrollmentFiltersProps = {
   status?: CourseEnrollmentStatus;
   academicStatus?: AcademicEnrollmentStatus;
   children?: ReactNode;
+  defaultStatusLabel?: string;
 };
 
-export function CourseEnrollmentFilters({ size, status, academicStatus, children }: CourseEnrollmentFiltersProps): ReactElement {
+export function CourseEnrollmentFilters({
+  size,
+  status,
+  academicStatus,
+  children,
+  defaultStatusLabel = "Todos los estados",
+}: CourseEnrollmentFiltersProps): ReactElement {
   const selectFilters: DataTableSelectFilter[] = [
     {
       defaultValue: "all",
       label: "Estado",
       name: "status",
-      options: [{ value: "all", label: "Todos los estados" }, ...COURSE_ENROLLMENT_STATUS_OPTIONS],
+      options: [{ value: "all", label: defaultStatusLabel }, ...COURSE_ENROLLMENT_STATUS_OPTIONS],
       value: status ?? "all",
     },
     {

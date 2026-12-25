@@ -2,19 +2,21 @@
 
 import type { ReactElement, ReactNode } from "react";
 
-import { SearchIcon, type LucideIcon } from "lucide-react";
+import { SearchIcon } from "lucide-react";
 
 import { DataTableEmptyStateActions } from "@common/components/ui/data-table-empty-state-actions";
 import { DataTableLoadingOverlay } from "@common/components/ui/data-table-loading-overlay";
 import { useDataTableNavigation } from "@common/components/ui/data-table-navigation";
 import { DataTablePagination } from "@common/components/ui/data-table-pagination";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@common/components/ui/empty";
 import type { PaginatedResponse } from "@common/types/paginated-response.types";
+import { cn } from "@common/utils/cn.util";
 import { getDataTableEmptyContent } from "@common/utils/data-table-empty-content.util";
 import { PAGE_SIZE_OPTIONS } from "@common/utils/pagination-query.util";
 
+import { ReportEmptyState } from "@features/institutional-reports/components/report-empty-state";
+
 export type ReportTableCopy = {
-  icon: LucideIcon;
+  icon: ReactElement;
   singular: string;
   plural: string;
   emptyTitle: string;
@@ -25,18 +27,20 @@ export function ReportTableFrame({
   copy: { icon, singular, plural, emptyTitle, emptyDescription },
   data: { items, page, size, totalItems, totalPages },
   hasSearch,
+  pageName = "page",
+  sizeName = "size",
   children,
 }: {
   copy: ReportTableCopy;
   data: PaginatedResponse<unknown>;
   hasSearch: boolean;
+  pageName?: string;
+  sizeName?: string;
   children: ReactNode;
 }): ReactElement {
   const { isPending, navigate } = useDataTableNavigation();
 
   const hasItemsOnOtherPages = totalItems > 0;
-
-  const EmptyIcon = hasSearch && !hasItemsOnOtherPages ? SearchIcon : icon;
 
   const emptyContent = getDataTableEmptyContent({
     hasItemsOnOtherPages,
@@ -48,38 +52,37 @@ export function ReportTableFrame({
   });
 
   return (
-    <div className="flex h-full flex-col gap-4">
-      <div className="relative overflow-hidden rounded-lg border" aria-busy={isPending}>
+    <div className={cn("flex flex-col gap-4", items.length === 0 && "flex-1")}>
+      <div className={cn("relative overflow-hidden rounded-lg", items.length > 0 ? "border" : "flex flex-1 flex-col")} aria-busy={isPending}>
         {items.length > 0 ? (
           children
         ) : (
-          <Empty className="min-h-56 p-6">
-            <EmptyHeader className="max-w-sm">
-              <EmptyMedia variant="icon">
-                <EmptyIcon className="size-5" aria-hidden="true" />
-              </EmptyMedia>
-              <EmptyTitle className="text-base">{emptyContent.title}</EmptyTitle>
-              <EmptyDescription>{emptyContent.description}</EmptyDescription>
-            </EmptyHeader>
+          <ReportEmptyState
+            icon={hasSearch && !hasItemsOnOtherPages ? <SearchIcon className="size-5" aria-hidden="true" /> : icon}
+            title={emptyContent.title}
+            description={emptyContent.description}
+          >
             <DataTableEmptyStateActions
               hasFilters={hasSearch}
               hasItemsOnOtherPages={hasItemsOnOtherPages}
-              onFirstPage={() => navigate({ page: "0" })}
+              onFirstPage={() => navigate({ [pageName]: "0" })}
             />
-          </Empty>
+          </ReportEmptyState>
         )}
         {isPending ? <DataTableLoadingOverlay label={`Cargando ${plural}`} /> : null}
       </div>
-      <DataTablePagination
-        page={page}
-        size={size}
-        summaryLabel={`${totalItems} ${totalItems === 1 ? singular : plural}.`}
-        totalPages={totalPages}
-        pageSizeOptions={PAGE_SIZE_OPTIONS}
-        isPending={isPending}
-        onPageChange={(nextPage) => navigate({ page: String(nextPage), size: String(size) })}
-        onPageSizeChange={(nextSize) => navigate({ page: "0", size: nextSize })}
-      />
+      {totalItems > 0 ? (
+        <DataTablePagination
+          page={page}
+          size={size}
+          summaryLabel={`${totalItems} ${totalItems === 1 ? singular : plural}.`}
+          totalPages={totalPages}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+          isPending={isPending}
+          onPageChange={(nextPage) => navigate({ [pageName]: String(nextPage), [sizeName]: String(size) })}
+          onPageSizeChange={(nextSize) => navigate({ [pageName]: "0", [sizeName]: nextSize })}
+        />
+      ) : null}
     </div>
   );
 }

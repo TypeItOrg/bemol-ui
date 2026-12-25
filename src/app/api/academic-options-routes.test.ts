@@ -65,6 +65,41 @@ describe("academic options routes", () => {
     expect(receivedInit).toEqual({ signal: request.signal });
   });
 
+  it.each(["REPORT_INSTRUMENTS_READ", "REPORT_TEACHERS_READ"])("forwards the %s operation when listing cycles", async (operation) => {
+    academicApiFetchMock.mockResolvedValue(Response.json({ items: [] }));
+    const request = new Request(
+      `http://localhost/api/institutional/academic/options/academic-years?institutionId=${institutionId}&active=all&operation=${operation}`,
+    );
+
+    const response = await getInstitutionalAcademicOptions(request, { params: Promise.resolve({ resource: "academic-years" }) });
+
+    expect(response.status).toBe(200);
+    const [scope, path] = academicApiFetchMock.mock.calls[0] ?? [];
+    expect(scope).toBe(AcademicScope.INSTITUTIONAL);
+    expect(new URL(path ?? "", "http://localhost").searchParams.get("operation")).toBe(operation);
+  });
+
+  it("requests report instruments for the selected cycle and path through the institutional session", async () => {
+    academicApiFetchMock.mockResolvedValue(Response.json({ items: [] }));
+    const academicYearId = "019e18e4-d919-76d8-9848-7f1b14e64453";
+    const trainingPathId = "019e18e4-d919-76d8-9848-7f1b14e64454";
+    const request = new Request(
+      `http://localhost/api/institutional/academic/options/instruments?institutionId=${institutionId}&operation=REPORT_INSTRUMENTS_READ&academicYearId=${academicYearId}&trainingPathId=${trainingPathId}&search=Flauta&page=1`,
+    );
+
+    const response = await getInstitutionalAcademicOptions(request, { params: Promise.resolve({ resource: "instruments" }) });
+
+    expect(response.status).toBe(200);
+    const [scope, path] = academicApiFetchMock.mock.calls[0] ?? [];
+    const url = new URL(path ?? "", "http://localhost");
+    expect(scope).toBe(AcademicScope.INSTITUTIONAL);
+    expect(url.pathname).toBe(`/api/v1/institutions/${institutionId}/academic-reports/instruments/options`);
+    expect(url.searchParams.get("academicYearId")).toBe(academicYearId);
+    expect(url.searchParams.get("trainingPathId")).toBe(trainingPathId);
+    expect(url.searchParams.get("search")).toBe("Flauta");
+    expect(url.searchParams.get("page")).toBe("1");
+  });
+
   it("rejects an unsupported option resource", async () => {
     const request = new Request(`http://localhost/api/institutional/academic/options/courses?institutionId=${institutionId}`);
 

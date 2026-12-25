@@ -1,4 +1,7 @@
 export const ENROLLMENT_MESSAGES = {
+  MEDIA_CONSENT_REQUIRED: "Elegí Sí o No para la autorización de imagen y voz.",
+  PREREQUISITE_OVERRIDE_DENIED: "No tenés permisos para autorizar la excepción.",
+  PREREQUISITE_REVIEW_REQUIRED: "Revisá las correlatividades antes de confirmar la inscripción.",
   FORM_VERSION_LOAD_FAILED: "No se pudo cargar la versión de este formulario. Recargá la inscripción antes de continuar.",
   DRAFT_REVISION_CONFLICT: "La inscripción cambió en otra sesión. Recargá antes de guardar o enviar.",
   DRAFT_REVISION_SUBMIT_CONFLICT: "La inscripción cambió en otra sesión. Recargá antes de enviar; tus cambios siguen en pantalla.",

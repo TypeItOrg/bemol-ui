@@ -20,6 +20,14 @@ import { formatEnrollmentAnswer } from "@features/enrollment-applications/utils/
 import { enrollmentFormDefinitionSchema } from "@features/enrollment-forms/schemas/enrollment-form-definition.schema";
 import type { EnrollmentFormDefinition } from "@features/enrollment-forms/types/enrollment-form-definition.types";
 
+function mediaAnswer(value: boolean | null | undefined): string {
+  if (value == null) {
+    return "No informado";
+  }
+
+  return value ? "Sí" : "No";
+}
+
 export function EnrollmentConfiguredSummary({
   application,
   scope,
@@ -42,6 +50,8 @@ export function EnrollmentConfiguredSummary({
   }
 
   const data = application.data ?? {};
+
+  const hasMediaConsent = parsed.data.sections.some((item) => item.nativeBlock === "MEDIA_CONSENT_V1");
 
   const cards = parsed.data.sections.flatMap((section) => {
     const node = renderSection(section);
@@ -82,7 +92,15 @@ export function EnrollmentConfiguredSummary({
           </DetailCard>
         );
       case "PREFERENCES":
-        return <EnrollmentPreferenceSummary {...props} preference={data.preference ?? {}} />;
+        return <EnrollmentPreferenceSummary {...props} preference={data.preference ?? {}} hideLegacyConsent={hasMediaConsent} />;
+      case "MEDIA_CONSENT_V1":
+        return (
+          <DetailCard {...props} icon={SlidersHorizontalIcon} description="Registro y difusión de fotografías, videos y voz.">
+            <dl>
+              <DetailItem label="Autorización" value={mediaAnswer(data.preference?.mediaConsent)} fallback="No informado" />
+            </dl>
+          </DetailCard>
+        );
       case "PREFERRED_SHIFT":
         return (
           <DetailCard {...props} icon={SlidersHorizontalIcon} description="Preferencia declarada para la cursada.">
