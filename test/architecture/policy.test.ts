@@ -65,10 +65,21 @@ function rel(filePath: string): string {
   return path.relative(ROOT, filePath).split(path.sep).join("/");
 }
 
-function parseSource(filePath: string): ts.SourceFile {
-  const kind = filePath.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+const sourceFileCache = new Map<string, ts.SourceFile>();
 
-  return ts.createSourceFile(filePath, fs.readFileSync(filePath, "utf8"), ts.ScriptTarget.Latest, true, kind);
+function parseSource(filePath: string): ts.SourceFile {
+  const cached = sourceFileCache.get(filePath);
+
+  if (cached) {
+    return cached;
+  }
+
+  const kind = filePath.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const sourceFile = ts.createSourceFile(filePath, fs.readFileSync(filePath, "utf8"), ts.ScriptTarget.Latest, true, kind);
+
+  sourceFileCache.set(filePath, sourceFile);
+
+  return sourceFile;
 }
 
 function hasDirective(sf: ts.SourceFile, directive: string): boolean {

@@ -4,7 +4,7 @@ import { parseInstitutionalActivityFilters } from "@features/institutional-activ
 import { INSTITUTIONAL_PERMISSION } from "@features/institutional-auth/types/institutional-permission.types";
 import type { InstitutionalUser } from "@features/institutional-auth/types/institutional-user.types";
 import { getInstitutionalNavigationSections } from "@features/institutional-auth/utils/institutional-navigation.util";
-import { buildAuditApiParams } from "@features/platform-audit/utils/audit-query.util";
+import { buildAuditApiParams, parseAuditFilters } from "@features/platform-audit/utils/audit-query.util";
 
 it("does not forward platform, institution or technical filters from the URL", () => {
   const filters = parseInstitutionalActivityFilters(
@@ -83,4 +83,10 @@ it.each([
   } else {
     expect(group).toMatchObject({ title: "Actividad", items: paths.map((url) => expect.objectContaining({ url })) });
   }
+});
+
+it("accepts new audit filter codes and rejects malformed or email modules", () => {
+  expect(parseAuditFilters({ module: "NEW_MODULE", action: "NEW_OPERATION" })).toMatchObject({ module: "NEW_MODULE", action: "NEW_OPERATION" });
+  expect(parseAuditFilters({ module: "x<script>", action: "invalid action" })).toMatchObject({ module: undefined, action: undefined });
+  expect(parseAuditFilters({ module: "EMAILS", action: "EMAIL_SENT" })).toMatchObject({ module: undefined, action: undefined });
 });

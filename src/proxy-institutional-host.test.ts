@@ -1,13 +1,25 @@
 import { NextRequest } from "next/server";
 
-import { waitFor } from "@testing-library/react";
-
 import {
   INSTITUTIONAL_ACCESS_TOKEN_COOKIE,
   INSTITUTIONAL_REFRESH_TOKEN_COOKIE,
 } from "@features/institutional-auth/utils/institutional-auth-cookies.util";
 
 import { proxy } from "@/proxy";
+
+async function waitForAssertion(assertion: () => void): Promise<void> {
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    try {
+      assertion();
+
+      return;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 1));
+    }
+  }
+
+  assertion();
+}
 
 const boeroInstitution = {
   id: "22222222-2222-4222-8222-222222222222",
@@ -264,7 +276,7 @@ it("[A05.refresh-regression] shared endpoint/token refresh is revalidated separa
     }),
   );
 
-  await waitFor(() => {
+  await waitForAssertion(() => {
     const refreshCalls = fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/refresh"));
     expect(refreshCalls).toHaveLength(1);
   });

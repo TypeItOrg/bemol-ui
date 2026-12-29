@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -88,10 +88,10 @@ const server = setupServer(
 
 async function fillForm(user: ReturnType<typeof userEvent.setup>): Promise<void> {
   await user.click(screen.getByRole("tab", { name: "Registrar persona nueva" }));
-  await user.type(screen.getByLabelText(/^Nombre/), "Mateo");
-  await user.type(screen.getByLabelText(/^Apellido/), "Gonzalez");
-  await user.type(screen.getByLabelText(/^Documento/), "12345678");
-  await user.type(screen.getByLabelText(/^Teléfono/), "03534100000");
+  fireEvent.change(screen.getByLabelText(/^Nombre/), { target: { value: "Mateo" } });
+  fireEvent.change(screen.getByLabelText(/^Apellido/), { target: { value: "Gonzalez" } });
+  fireEvent.change(screen.getByLabelText(/^Documento/), { target: { value: "12345678" } });
+  fireEvent.change(screen.getByLabelText(/^Teléfono/), { target: { value: "03534100000" } });
   await user.click(screen.getByRole("combobox", { name: /Nacionalidad/ }));
   await user.click(await screen.findByRole("option", { name: "Argentina" }));
   await user.type(screen.getByRole("textbox", { name: /Fecha de nacimiento/ }), `0101${BIRTH_YEAR}`);

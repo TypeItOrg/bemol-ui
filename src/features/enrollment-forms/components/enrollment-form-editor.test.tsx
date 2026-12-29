@@ -9,6 +9,9 @@ import { EnrollmentFormEditor } from "@features/enrollment-forms/components/enro
 import { runEnrollmentFormCommand } from "@features/enrollment-forms/services/enrollment-form-client.service";
 import { formTestId, formVersionFixture } from "@features/enrollment-forms/testing/enrollment-form.fixture";
 
+jest.mock("@common/hooks/use-debounced-value", () => ({
+  useDebouncedValue: <TValue,>(value: TValue) => value,
+}));
 jest.mock("@features/enrollment-forms/services/enrollment-form-client.service", () => ({
   runEnrollmentFormCommand: jest.fn(),
   readEnrollmentFormResource: jest.fn(),
@@ -56,7 +59,7 @@ it("preserves edits and the expected revision after a conflict without automatic
   await userEvent.click(screen.getByRole("button", { name: "Abrir acciones de la sección Instrumentos" }));
   await userEvent.click(screen.getByRole("menuitem", { name: "Cambiar nombre" }));
   fireEvent.change(screen.getByDisplayValue("Instrumentos"), { target: { value: "Instrumentos locales" } });
-  await screen.findByText("Los datos cambiaron", undefined, { timeout: 3000 });
+  expect(await screen.findByText("Los datos cambiaron")).toBeInTheDocument();
   expect(screen.getByDisplayValue("Instrumentos locales")).toBeInTheDocument();
   expect(screen.getByText(/Tus cambios se conservan/)).toBeInTheDocument();
   expect(runEnrollmentFormCommand).toHaveBeenCalledTimes(1);
@@ -78,7 +81,7 @@ it("clears the dirty state only after saving the server's returned revision", as
   await userEvent.click(screen.getByRole("button", { name: "Abrir acciones de la sección Instrumentos" }));
   await userEvent.click(screen.getByRole("menuitem", { name: "Cambiar nombre" }));
   fireEvent.change(screen.getByDisplayValue("Instrumentos"), { target: { value: "Instrumentos locales" } });
-  await waitFor(() => expect(onSaved).toHaveBeenCalledWith(version), { timeout: 3000 });
+  await waitFor(() => expect(onSaved).toHaveBeenCalledWith(version));
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Guardado"));
   expect(screen.queryByRole("button", { name: "Guardar" })).not.toBeInTheDocument();
 });

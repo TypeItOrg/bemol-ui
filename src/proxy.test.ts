@@ -1,7 +1,7 @@
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest, type NextResponse } from "next/server";
 
-import { waitFor } from "@testing-library/react";
+import { getRouteAccess, RouteAccess } from "@common/services/auth-proxy/auth-proxy-route.util";
 
 import {
   INSTITUTIONAL_ACCESS_TOKEN_COOKIE,
@@ -10,6 +10,20 @@ import {
 import { PLATFORM_ACCESS_TOKEN_COOKIE, PLATFORM_REFRESH_TOKEN_COOKIE } from "@features/platform-auth/utils/platform-auth-cookies.util";
 
 import { config, proxy } from "@/proxy";
+
+async function waitForAssertion(assertion: () => void): Promise<void> {
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    try {
+      assertion();
+
+      return;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 1));
+    }
+  }
+
+  assertion();
+}
 
 const institution = {
   id: "22222222-2222-4222-8222-222222222222",
@@ -144,7 +158,7 @@ describe("proxy", () => {
     const firstResponsePromise = proxy(firstRequest);
     const secondResponsePromise = proxy(secondRequest);
 
-    await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/refresh"))).toHaveLength(1));
+    await waitForAssertion(() => expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/refresh"))).toHaveLength(1));
     resolveRefresh?.(
       new Response(
         JSON.stringify({
@@ -362,7 +376,7 @@ describe("proxy", () => {
     const firstResponsePromise = proxy(firstRequest);
     const secondResponsePromise = proxy(secondRequest);
 
-    await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/refresh"))).toHaveLength(1));
+    await waitForAssertion(() => expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/refresh"))).toHaveLength(1));
     resolveRefresh?.(
       new Response(JSON.stringify({ tokens: { accessToken: "new-access", refreshToken: "new-refresh" } }), {
         status: 200,
@@ -449,5 +463,13 @@ describe("proxy", () => {
     const response = await proxy(request);
 
     expect(response.headers.get("location")).toBe("https://admin.example.test/a");
+  });
+
+  it.each(["/auth/email-verification", "/auth/email-verification/confirm"])("allows anonymous access to %s", (path) => {
+    expect(getRouteAccess(path)).toBe(RouteAccess.Public);
+  });
+
+  it("does not broaden email verification route access to similarly named paths", () => {
+    expect(getRouteAccess("/auth/email-verification-private")).toBe(RouteAccess.InstitutionalSession);
   });
 });
