@@ -81,8 +81,9 @@ export function InstrumentReportClasses({
                         <EllipsisVerticalIcon aria-hidden="true" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start">
+                    <DropdownMenuContent align="start" className="w-56 p-1.5">
                       <DropdownMenuItem
+                        className="px-2.5 py-1.5"
                         onSelect={() =>
                           navigate({ classId: item.id, page: undefined, status: undefined, academicStatus: undefined }, { scroll: true })
                         }

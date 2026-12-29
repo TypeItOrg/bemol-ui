@@ -112,9 +112,11 @@ export function ReportExportMenu({
           <ChevronDownIcon aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => void download("xlsx")}>Excel</DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void download("pdf")}>
+      <DropdownMenuContent align="end" className="w-56 p-1.5">
+        <DropdownMenuItem className="px-2.5 py-1.5" onSelect={() => void download("xlsx")}>
+          Excel
+        </DropdownMenuItem>
+        <DropdownMenuItem className="px-2.5 py-1.5" onSelect={() => void download("pdf")}>
           PDF<span className="sr-only"> (abre en una nueva pestaña)</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
