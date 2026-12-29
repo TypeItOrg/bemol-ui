@@ -1,14 +1,13 @@
 import type { ReactElement } from "react";
 
-import { AcademicReportCard } from "@features/institutional-reports/components/academic-report-card";
-import { REPORT_PAGES } from "@features/institutional-reports/constants/report-pages.constants";
+import { ReportLinkCard } from "@features/institutional-reports/components/report-link-card";
 import { getReportHref } from "@features/institutional-reports/utils/academic-report.util";
 
 export function StudentHistoryCard(): ReactElement {
   return (
-    <AcademicReportCard
-      title={REPORT_PAGES["student-history"].title}
-      description="Logros por estudiante a lo largo de todos los ciclos lectivos."
+    <ReportLinkCard
+      report="student-history"
+      description="Logros de cada estudiante en todos los ciclos."
       href={getReportHref({ report: "student-history" })}
     />
   );

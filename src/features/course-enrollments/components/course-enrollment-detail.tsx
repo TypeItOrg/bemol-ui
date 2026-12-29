@@ -11,7 +11,10 @@ import { CourseEnrollmentHistorySection } from "@features/course-enrollments/com
 import { CourseEnrollmentScheduleCards } from "@features/course-enrollments/components/course-enrollment-schedule-cards";
 import type { CourseEnrollmentHistory } from "@features/course-enrollments/types/course-enrollment-history.types";
 import type { CourseEnrollment } from "@features/course-enrollments/types/course-enrollment.types";
-import { getCourseEnrollmentSituationLabel } from "@features/course-enrollments/utils/course-enrollment-situation.util";
+import {
+  getCourseEnrollmentSituationLabel,
+  getCourseEnrollmentSituationVariant,
+} from "@features/course-enrollments/utils/course-enrollment-situation.util";
 import { formatEnrollmentApplicationDate } from "@features/enrollment-applications/utils/enrollment-application-date.util";
 
 type CourseEnrollmentDetailProps = {
@@ -46,7 +49,7 @@ export function CourseEnrollmentDetail({ enrollment, history }: CourseEnrollment
           <Detail
             label="Situación"
             value={
-              <Badge variant={enrollment.status === "ENROLLED" ? "success" : "secondary"}>
+              <Badge variant={getCourseEnrollmentSituationVariant(enrollment.status, enrollment.academicStatus)}>
                 {getCourseEnrollmentSituationLabel(enrollment.status, enrollment.academicStatus)}
               </Badge>
             }

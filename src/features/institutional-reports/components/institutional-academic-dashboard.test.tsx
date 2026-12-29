@@ -130,7 +130,7 @@ describe("InstitutionalAcademicDashboard", () => {
       />,
     );
 
-    expect(screen.getByRole("link", { name: "Ver todos: Trayectoria académica" })).toHaveAttribute("href", "/reports?report=student-history");
+    expect(screen.getByRole("link", { name: /^Trayectoria académica/ })).toHaveAttribute("href", "/reports?report=student-history");
   });
 
   it("explains an empty cycle instead of drawing empty charts", () => {

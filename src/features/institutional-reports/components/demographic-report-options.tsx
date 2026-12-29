@@ -9,6 +9,7 @@ import { parseHttpResponse } from "@common/utils/http-response-error.util";
 
 import { fetchAcademicOptionPage } from "@features/academic/services/academic-options.service";
 import { AcademicScope } from "@features/academic/utils/academic-scope.util";
+import { formatReportOption, REPORT_LEVEL_OPTION_PROPS } from "@features/institutional-reports/utils/report-option.util";
 
 type Option = { id: string; name: string };
 
@@ -65,11 +66,10 @@ export function DemographicReportOptions({
         <AsyncDropdown<Option>
           id={levelField}
           value={levelId}
-          selectedLabel={levelName}
+          selectedLabel={levelName ? formatReportOption(levelName) : undefined}
           placeholder="Todos los niveles"
           clearable
-          getItemValue={(item) => item.id}
-          getItemLabel={(item) => item.name}
+          {...REPORT_LEVEL_OPTION_PROPS}
           queryKey={["demographic-levels", institutionId, academicYearId, trainingPathId]}
           onValueChange={(id) => navigate({ levelId: id })}
           disabled={isPending}

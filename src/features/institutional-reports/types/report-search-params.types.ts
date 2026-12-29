@@ -17,8 +17,6 @@ export type ReportSearchParams = CourseEnrollmentSearchParams & {
   category?: QueryParamValue;
   applicationStatus?: QueryParamValue;
   ageRanges?: QueryParamValue;
-  startDate?: QueryParamValue;
-  endDate?: QueryParamValue;
   filterInstrumentId?: QueryParamValue;
   report?: QueryParamValue;
   returnTo?: QueryParamValue;

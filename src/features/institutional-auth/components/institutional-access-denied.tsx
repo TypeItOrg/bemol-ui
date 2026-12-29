@@ -15,7 +15,7 @@ export function InstitutionalAccessDenied({
   description = "No tenés permisos para acceder a esta sección de la institución.",
 }: InstitutionalAccessDeniedProps): ReactElement {
   return (
-    <Empty className="bg-background m-4 min-h-96 sm:m-6">
+    <Empty className="bg-background m-4 min-h-96 w-auto sm:m-6">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <ShieldXIcon />

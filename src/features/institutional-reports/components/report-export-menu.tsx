@@ -2,7 +2,7 @@
 
 import { useState, type ReactElement } from "react";
 
-import { ChevronDownIcon, DownloadIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@common/components/ui/button";
@@ -107,14 +107,13 @@ export function ReportExportMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" type="button" disabled={disabled || isPending || exporting} aria-busy={exporting}>
-          <DownloadIcon aria-hidden />
+        <Button className="w-full" variant="outline" type="button" disabled={disabled || isPending || exporting} aria-busy={exporting}>
           {exporting ? "Exportando…" : "Exportar"}
           <ChevronDownIcon aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => void download("xlsx")}>Excel (.xlsx)</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void download("xlsx")}>Excel</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void download("pdf")}>
           PDF<span className="sr-only"> (abre en una nueva pestaña)</span>
         </DropdownMenuItem>

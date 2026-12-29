@@ -1,8 +1,10 @@
 import type { ReactElement } from "react";
 
-import { Document, Image, Page, Text, View } from "@react-pdf/renderer";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
 
 import { EnrollmentPdfFieldSection, missingStyle } from "@features/enrollment-pdf/components/enrollment-pdf-field-section";
+import { EnrollmentPdfInstitutionHeader } from "@features/enrollment-pdf/components/enrollment-pdf-institution-header";
+import { EnrollmentPdfPageFrame } from "@features/enrollment-pdf/components/enrollment-pdf-page-frame";
 import {
   ENROLLMENT_PDF_COLUMN_WIDTHS as COLUMN_WIDTHS,
   enrollmentPdfStyles as styles,
@@ -78,36 +80,15 @@ export function EnrollmentPdfDocument({ data, logo }: { data: EnrollmentPdfData;
     <Document title={documentTitle} author={institution.name} creator="Bemol" producer="Bemol" language="es-AR">
       <Page size="A4" style={styles.page}>
         <View style={styles.form}>
-          <View style={styles.institution} wrap={false}>
-            {logo ? (
-              <View style={styles.logoFrame}>
-                {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf images have no alt attribute. */}
-                <Image style={styles.logo} src={logo} />
-              </View>
-            ) : null}
-            <View style={styles.institutionDetails}>
-              <Text style={styles.institutionName}>{institution.name}</Text>
-              <Text style={[styles.institutionContact, missingStyle(institution.address)]}>{institution.address}</Text>
-              <View style={[styles.institutionContact, styles.institutionContacts]}>
-                <Text style={[styles.contactText, missingStyle(institution.phone)]}>{institution.phone}</Text>
-                <View style={styles.contactSeparator} />
-                <Text style={[styles.contactText, missingStyle(institution.email)]}>{institution.email}</Text>
-              </View>
-              {settings.headerText ? <Text style={styles.institutionHeading}>{settings.headerText}</Text> : null}
-            </View>
-            <View style={[styles.metadata, data.submittedAt ? {} : { justifyContent: "center" }]}>
-              {data.submittedAt ? (
-                <View>
-                  <Text style={styles.metadataTerm}>Fecha de presentación</Text>
-                  <Text style={styles.metadataValue}>{formatEnrollmentPdfDate(data.submittedAt)}</Text>
-                </View>
-              ) : null}
-              <View>
-                <Text style={styles.metadataTerm}>Fecha de emisión</Text>
-                <Text style={styles.metadataValue}>{formatEnrollmentPdfDate(data.generatedAt)}</Text>
-              </View>
-            </View>
-          </View>
+          <EnrollmentPdfInstitutionHeader
+            institution={institution}
+            logo={logo}
+            heading={settings.headerText}
+            metadata={[
+              ...(data.submittedAt ? [{ label: "Fecha de presentación", value: formatEnrollmentPdfDate(data.submittedAt) }] : []),
+              { label: "Fecha de emisión", value: formatEnrollmentPdfDate(data.generatedAt) },
+            ]}
+          />
           <View style={styles.identification} wrap={false}>
             <Text style={styles.title}>{settings.title}</Text>
           </View>
@@ -154,18 +135,7 @@ export function EnrollmentPdfDocument({ data, logo }: { data: EnrollmentPdfData;
             </View>
           ) : null}
         </View>
-        {/* Close the frame at page breaks; continued pages already start with a repeated title border. */}
-        <View
-          fixed
-          style={styles.frameLayer}
-          // react-pdf passes totalPages to View render at runtime, but its View type omits it.
-          render={(props) => {
-            const { pageNumber, totalPages } = props as typeof props & { totalPages: number };
-
-            return pageNumber < totalPages ? <View style={styles.frameBottom} /> : null;
-          }}
-        />
-        <Text style={styles.pageNumber} fixed render={({ pageNumber, totalPages }) => `Página ${pageNumber} / ${totalPages}`} />
+        <EnrollmentPdfPageFrame />
       </Page>
     </Document>
   );

@@ -2,148 +2,166 @@
 
 import { useId, useState, type ReactElement } from "react";
 
-import { PlusIcon, XIcon } from "lucide-react";
+import { ChevronsUpDownIcon, XIcon } from "lucide-react";
 
 import { Button } from "@common/components/ui/button";
 import { useDataTableNavigation } from "@common/components/ui/data-table-navigation";
 import { Input } from "@common/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@common/components/ui/popover";
 
-import { ReportExportMenu } from "@features/institutional-reports/components/report-export-menu";
 import { demographicRangesError } from "@features/institutional-reports/utils/demographic-report-query.util";
 
 type Range = { id: number; from: string; to: string };
 
-export function DemographicRangeFilters({
-  institutionId,
-  ageRanges = "",
-  startDate = "",
-  endDate = "",
-  needsDates,
-  exportHref,
-}: {
-  institutionId: string;
-  ageRanges?: string;
-  startDate?: string;
-  endDate?: string;
-  needsDates: boolean;
-  exportHref?: string;
-}): ReactElement {
-  const base = useId();
+function parseRanges(ageRanges: string): Range[] {
+  return ageRanges.split(",").map((value, id) => {
+    const [from, to = ""] = value.split("-");
+
+    return { id, from, to };
+  });
+}
+
+export function DemographicRangeFilters({ ageRanges }: { ageRanges: string }): ReactElement {
+  const id = useId();
 
   const { isPending, navigate } = useDataTableNavigation();
 
-  const [ranges, setRanges] = useState<Range[]>(() =>
-    ageRanges
-      ? ageRanges.split(",").map((value, id) => {
-          const [from, to] = value.split("-");
+  const [open, setOpen] = useState(false);
 
-          return { id, from, to: to ?? "" };
-        })
-      : [],
-  );
-
-  const [start, setStart] = useState(startDate);
-
-  const [end, setEnd] = useState(endDate);
+  const [ranges, setRanges] = useState<Range[]>([]);
 
   const [error, setError] = useState<string>();
 
-  const encoded = ranges.map(({ from, to }) => `${from}-${to}`).join(",");
+  function updateRanges(next: Range[]): void {
+    setRanges(next);
+    setError(undefined);
+  }
 
-  const dirty = encoded !== ageRanges || start !== startDate || end !== endDate;
+  function updateRange(rangeId: number, values: Partial<Range>): void {
+    updateRanges(ranges.map((range) => (range.id === rangeId ? { ...range, ...values } : range)));
+  }
+
+  function addRange(): void {
+    const last = ranges[ranges.length - 1];
+
+    updateRanges([...ranges, { id: last.id + 1, from: /^\d+$/.test(last.to) ? String(Number(last.to) + 1) : "", to: "" }]);
+  }
+
+  function applyRanges(): void {
+    const message = demographicRangesError(ranges.map(({ from, to }) => [from, to]));
+
+    setError(message);
+
+    if (!message) {
+      setOpen(false);
+      navigate({
+        ageRanges: ranges
+          .toSorted((first, second) => Number(first.from) - Number(second.from))
+          .map(({ from, to }) => `${Number(from)}-${Number(to)}`)
+          .join(","),
+      });
+    }
+  }
 
   return (
-    <>
-      <form
-        className="flex flex-col gap-3 rounded-lg border p-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-
-          const message = demographicRangesError(ranges.map(({ from, to }) => [from, to]));
-
-          setError(message);
-
-          if (!message) {
-            navigate({ ageRanges: encoded || undefined, startDate: start || undefined, endDate: end || undefined });
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <span id={`${id}-label`} className="text-foreground text-sm font-medium">
+        Rangos de edad
+      </span>
+      <Popover
+        open={open}
+        onOpenChange={(nextOpen) => {
+          if (nextOpen) {
+            updateRanges(parseRanges(ageRanges));
           }
+
+          setOpen(nextOpen);
         }}
       >
-        {needsDates ? (
-          <div className="flex flex-wrap gap-3">
-            <label className="flex flex-col gap-1 text-sm">
-              Inicio del ciclo
-              <Input type="date" value={start} onChange={(event) => setStart(event.target.value)} />
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              Fin del ciclo cerrado
-              <Input type="date" value={end} onChange={(event) => setEnd(event.target.value)} />
-            </label>
-          </div>
-        ) : null}
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-semibold">Rangos de edad</legend>
-          {ranges.map(({ id, from, to }, index) => (
-            <div className="flex flex-wrap items-end gap-2" key={id}>
-              <label htmlFor={`${base}-from-${id}`} className="flex flex-col gap-1 text-sm">
-                Desde <span className="sr-only">del rango {index + 1}</span>
-                <Input
-                  id={`${base}-from-${id}`}
-                  type="number"
-                  min="0"
-                  className="w-28"
-                  value={from}
-                  onChange={(event) => setRanges(ranges.map((row) => (row.id === id ? { ...row, from: event.target.value } : row)))}
-                />
-              </label>
-              <label htmlFor={`${base}-to-${id}`} className="flex flex-col gap-1 text-sm">
-                Hasta <span className="sr-only">del rango {index + 1}</span>
-                <Input
-                  id={`${base}-to-${id}`}
-                  type="number"
-                  min="0"
-                  className="w-28"
-                  value={to}
-                  onChange={(event) => setRanges(ranges.map((row) => (row.id === id ? { ...row, to: event.target.value } : row)))}
-                />
-              </label>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={`Quitar rango ${index + 1}`}
-                onClick={() => setRanges(ranges.filter((row) => row.id !== id))}
-              >
-                <XIcon aria-hidden />
-              </Button>
-            </div>
-          ))}
+        <PopoverTrigger asChild>
           <Button
+            id={`${id}-trigger`}
+            aria-labelledby={`${id}-label ${id}-trigger`}
+            className="w-full justify-between text-base md:text-sm"
+            disabled={isPending}
+            size="lg"
             type="button"
             variant="outline"
-            className="self-start"
-            onClick={() => {
-              const id = Math.max(-1, ...ranges.map((row) => row.id)) + 1;
-
-              setRanges([...ranges, { id, from: "", to: "" }]);
+          >
+            <span className="min-w-0 flex-1 truncate text-left font-normal">{ageRanges.replaceAll("-", "–").replaceAll(",", ", ")}</span>
+            <ChevronsUpDownIcon data-icon="inline-end" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="end"
+          collisionPadding={16}
+          aria-labelledby={`${id}-label`}
+          className="w-(--radix-popover-trigger-width) max-w-(--radix-popover-content-available-width) min-w-60 p-3 md:min-w-68"
+          // Focusing the first age would open the phone keyboard over the ranges.
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            (event.currentTarget as HTMLElement).focus();
+          }}
+        >
+          <form
+            className="flex flex-col gap-4"
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              applyRanges();
             }}
           >
-            <PlusIcon aria-hidden /> Agregar rango
-          </Button>
-        </fieldset>
-        {error ? (
-          <p role="alert" className="text-destructive text-sm">
-            {error}
-          </p>
-        ) : null}
-        <Button type="submit" className="self-start" disabled={isPending || !dirty}>
-          Aplicar filtros
-        </Button>
-      </form>
-      {exportHref ? (
-        <div className="flex justify-end">
-          <ReportExportMenu href={exportHref} institutionId={institutionId} disabled={dirty} />
-        </div>
-      ) : null}
-    </>
+            <ul className="-mx-1 flex max-h-72 flex-col gap-2 overflow-y-auto p-1">
+              {ranges.map(({ id: rangeId, from, to }, index) => (
+                <li key={rangeId} className="flex items-center gap-2">
+                  De
+                  <Input
+                    aria-label={`Desde del rango ${index + 1}`}
+                    className="max-w-16 flex-1 px-1 text-center"
+                    inputMode="numeric"
+                    maxLength={3}
+                    value={from}
+                    onChange={(event) => updateRange(rangeId, { from: event.target.value })}
+                  />
+                  a
+                  <Input
+                    aria-label={`Hasta del rango ${index + 1}`}
+                    className="max-w-16 flex-1 px-1 text-center"
+                    inputMode="numeric"
+                    maxLength={3}
+                    value={to}
+                    onChange={(event) => updateRange(rangeId, { to: event.target.value })}
+                  />
+                  años
+                  {ranges.length > 1 ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="ml-auto"
+                      aria-label={`Quitar rango ${index + 1}`}
+                      onClick={() => updateRanges(ranges.filter((range) => range.id !== rangeId))}
+                    >
+                      <XIcon aria-hidden="true" />
+                    </Button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            {error ? (
+              <p role="alert" className="text-destructive text-sm">
+                {error}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap gap-2 *:flex-[1_0_45%]">
+              <Button type="button" variant="outline" onClick={addRange}>
+                Agregar rango
+              </Button>
+              <Button type="submit">Aplicar</Button>
+            </div>
+          </form>
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }

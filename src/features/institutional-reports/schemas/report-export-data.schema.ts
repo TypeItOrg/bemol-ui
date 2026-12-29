@@ -4,6 +4,7 @@ const cell = z.union([z.string(), z.number()]);
 
 export const reportExportDataSchema = z
   .object({
+    institution: z.object({ name: z.string(), address: z.string(), phone: z.string(), email: z.string() }),
     report: z.object({
       title: z.string(),
       fileName: z.string().regex(/^[a-z0-9-]+$/),

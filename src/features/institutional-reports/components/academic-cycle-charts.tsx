@@ -23,7 +23,7 @@ export function AcademicCycleHistoryChart({ history }: { history: AcademicCycleA
   return (
     <ChartContainer
       aria-label="Estudiantes inscriptos por ciclo lectivo"
-      className="aspect-auto h-64 w-full min-w-0"
+      className="absolute inset-0 aspect-auto h-full w-full min-w-0"
       config={historyConfig}
       initialDimension={{ width: 280, height: 256 }}
     >

@@ -59,7 +59,7 @@ export async function TeacherReportSummary({
           operation={operation}
         />
       </ReportFilters>
-      <div className="flex justify-end">
+      <div className="sm:ml-auto">
         <TeacherReportExportMenu institutionId={institutionId} filters={{ ...filters, search, view: "SUMMARY" }} />
       </div>
       <TeacherReportTable

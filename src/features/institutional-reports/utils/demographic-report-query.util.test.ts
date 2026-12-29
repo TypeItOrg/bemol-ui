@@ -23,7 +23,6 @@ it("rejects shared endpoints and incomplete ranges", () => {
 it("keeps the applied ranges and frozen report period in the export URL", () => {
   const filters = demographicQuery({
     academicYearId: "cycle",
-    startDate: "2026-03-01",
     endDate: "2026-06-12",
     asOf: "2026-06-12T15:25:00Z",
     ageRanges: "9-9,12-17",
@@ -32,7 +31,6 @@ it("keeps the applied ranges and frozen report period in the export URL", () => 
 
   expect(Object.fromEntries(filters)).toEqual({
     academicYearId: "cycle",
-    startDate: "2026-03-01",
     endDate: "2026-06-12",
     asOf: "2026-06-12T15:25:00Z",
     ageRanges: "9-9,12-17",

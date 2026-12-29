@@ -10,11 +10,11 @@ import type { AcademicYear } from "@features/academic/types/academic-year.types"
 import { AcademicScope } from "@features/academic/utils/academic-scope.util";
 import type { CourseEnrollmentPaginationParams } from "@features/course-enrollments/utils/course-enrollment-pagination.util";
 import { institutionalApiFetch } from "@features/institutional-auth/services/institutional-api-fetch.service";
+import type { CycleReportOperation } from "@features/institutional-reports/types/cycle-report-operation.types";
 import type { InstitutionalAcademicReport } from "@features/institutional-reports/types/institutional-academic-report.types";
 import type { InstrumentEnrollmentCount } from "@features/institutional-reports/types/instrument-enrollment-count.types";
 import type { InstrumentReportClass } from "@features/institutional-reports/types/instrument-report-class.types";
 import type { InstrumentReportDetailData } from "@features/institutional-reports/types/instrument-report-detail.types";
-import type { CycleReportOperation } from "@features/institutional-reports/types/report-operation.types";
 import type { ReportSection } from "@features/institutional-reports/types/report-section.types";
 
 export async function fetchReportAcademicYear(

@@ -2,23 +2,27 @@ import type { ReactElement } from "react";
 
 import { UsersIcon } from "lucide-react";
 
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@common/components/ui/table";
 import { isHttpResponseError, parseHttpResponse } from "@common/utils/http-response-error.util";
 import { isValidUuid } from "@common/utils/uuid.util";
 
+import { fetchPage } from "@features/academic/services/academic-resource-read.service";
 import type { AcademicYear } from "@features/academic/types/academic-year.types";
+import { AcademicScope } from "@features/academic/utils/academic-scope.util";
 import { institutionalApiFetch } from "@features/institutional-auth/services/institutional-api-fetch.service";
 import { DemographicRangeFilters } from "@features/institutional-reports/components/demographic-range-filters";
+import { DemographicReportGroup } from "@features/institutional-reports/components/demographic-report-group";
 import { DemographicReportOptions } from "@features/institutional-reports/components/demographic-report-options";
 import { ReportEmptyState } from "@features/institutional-reports/components/report-empty-state";
+import { ReportExportMenu } from "@features/institutional-reports/components/report-export-menu";
 import { ReportFilters } from "@features/institutional-reports/components/report-filters";
+import { ReportSectionCard } from "@features/institutional-reports/components/report-section-card";
 import { ReportUnavailable } from "@features/institutional-reports/components/report-unavailable";
 import type { DemographicReport } from "@features/institutional-reports/types/demographic-report.types";
 import type { ReportContentProps } from "@features/institutional-reports/types/report-content-props.types";
 import { reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
-import { demographicQuery } from "@features/institutional-reports/utils/demographic-report-query.util";
+import { DEFAULT_AGE_RANGES, demographicQuery } from "@features/institutional-reports/utils/demographic-report-query.util";
 
-const dateLabel = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeZone: "UTC" });
+const dateLabel = new Intl.DateTimeFormat("es-AR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
 
 export async function DemographicReportContent({
   institutionId,
@@ -29,13 +33,9 @@ export async function DemographicReportContent({
 
   const levelId = isValidUuid(searchParams.levelId) ? searchParams.levelId : undefined;
 
-  const ageRanges = typeof searchParams.ageRanges === "string" ? searchParams.ageRanges : undefined;
+  const ageRanges = typeof searchParams.ageRanges === "string" ? searchParams.ageRanges : DEFAULT_AGE_RANGES;
 
-  const startDate = typeof searchParams.startDate === "string" ? searchParams.startDate : undefined;
-
-  const endDate = typeof searchParams.endDate === "string" ? searchParams.endDate : undefined;
-
-  const params = { academicYearId: academicYear.id, trainingPathId, levelId, ageRanges, startDate, endDate };
+  const params = { academicYearId: academicYear.id, trainingPathId, levelId, ageRanges };
 
   let data: DemographicReport | undefined;
 
@@ -53,75 +53,69 @@ export async function DemographicReportContent({
     error = failure.message;
   }
 
-  const exportHref = data
-    ? `/api/institutional/reports/demographics?${demographicQuery({ ...params, startDate: data.startDate, endDate: data.endDate, asOf: data.asOf, ageRanges: data.ageRanges })}`
-    : undefined;
+  // A failed report carries no names, so the applied path is looked up.
+  const pathOptions =
+    trainingPathId && !data
+      ? await fetchPage<{ id: string; name: string }>(AcademicScope.INSTITUTIONAL, institutionId, "academic-options/training-paths", {
+          operation: "REPORT_DEMOGRAPHICS_READ",
+          id: trainingPathId,
+          size: 1,
+        }).catch(() => undefined)
+      : undefined;
+
+  const exportHref = `/api/institutional/reports/demographics?${demographicQuery({ ...params, endDate: data?.endDate, asOf: data?.asOf, ageRanges: data?.ageRanges })}`;
 
   return (
     <>
-      <ReportFilters institutionId={institutionId} academicYear={academicYear} operation="REPORT_DEMOGRAPHICS_READ">
+      <ReportFilters
+        institutionId={institutionId}
+        academicYear={academicYear}
+        operation="REPORT_DEMOGRAPHICS_READ"
+        className="grid @lg/page-shell:grid-cols-2 @4xl/page-shell:grid-cols-4"
+      >
         <DemographicReportOptions
           institutionId={institutionId}
           academicYearId={academicYear.id}
           trainingPathId={trainingPathId}
-          pathName={data?.trainingPath}
+          pathName={data?.trainingPath ?? pathOptions?.items[0]?.name ?? "Trayecto no disponible"}
           levelId={levelId}
-          levelName={data?.level}
+          levelName={data?.level ?? "Nivel no disponible"}
         />
+        <DemographicRangeFilters ageRanges={ageRanges} />
       </ReportFilters>
-      <DemographicRangeFilters
-        key={JSON.stringify([academicYear.id, ageRanges, startDate, endDate])}
-        institutionId={institutionId}
-        ageRanges={ageRanges}
-        startDate={startDate}
-        endDate={endDate}
-        needsDates={Boolean(error || startDate || endDate)}
-        exportHref={exportHref}
-      />
-      {data ? <DemographicResults data={data} /> : <ReportUnavailable description={error ?? "No hay resultados disponibles."} />}
+      {data ? (
+        <ReportSectionCard
+          icon={UsersIcon}
+          title="Composición de la matrícula"
+          description="Estudiantes inscriptos, agrupados por sus datos registrados."
+          details={[
+            { label: "Estudiantes", value: reportNumberFormatter.format(data.totalStudents) },
+            { label: "Ciclo lectivo", value: data.year },
+            { label: "Matrícula hasta", value: dateLabel.format(new Date(data.endDate)) },
+          ]}
+          action={<ReportExportMenu href={exportHref} institutionId={institutionId} />}
+        >
+          <DemographicResults data={data} />
+        </ReportSectionCard>
+      ) : (
+        <ReportUnavailable description={error ?? "No hay resultados disponibles."} />
+      )}
     </>
   );
 }
 
 function DemographicResults({ data }: { data: DemographicReport }): ReactElement {
-  return (
-    <>
-      <p className="text-muted-foreground text-sm">
-        Período del {dateLabel.format(new Date(data.startDate))} al {dateLabel.format(new Date(data.endDate))}
-      </p>
-      {data.totalStudents === 0 ? (
-        <ReportEmptyState
-          icon={<UsersIcon className="size-5" aria-hidden="true" />}
-          title="Sin matrícula efectiva"
-          description="No hay estudiantes para los filtros y el período seleccionados."
-        />
-      ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
-          {data.groups.map(({ title, counts }) => (
-            <section key={title} className="min-w-0 rounded-lg border">
-              <h2 className="px-4 py-3 font-semibold">{title}</h2>
-              <Table>
-                <TableHeader className="bg-muted">
-                  <TableRow>
-                    <TableHead scope="col">Categoría</TableHead>
-                    <TableHead scope="col" className="text-right">
-                      Estudiantes
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {counts.map(({ label, students }) => (
-                    <TableRow key={label}>
-                      <TableCell>{label}</TableCell>
-                      <TableCell className="text-right tabular-nums">{reportNumberFormatter.format(students)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </section>
-          ))}
-        </div>
-      )}
-    </>
+  return data.totalStudents === 0 ? (
+    <ReportEmptyState
+      icon={<UsersIcon className="size-5" aria-hidden="true" />}
+      title="Sin matrícula efectiva"
+      description="No hay estudiantes para los filtros y el período seleccionados."
+    />
+  ) : (
+    <div className="grid gap-4 @2xl:grid-cols-2">
+      {data.groups.map((group) => (
+        <DemographicReportGroup key={group.title} group={group} total={data.totalStudents} />
+      ))}
+    </div>
   );
 }

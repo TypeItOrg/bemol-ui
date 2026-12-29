@@ -18,6 +18,7 @@ import { hasAnyInstitutionalPermission, hasInstitutionalPermission } from "@feat
 import { ApplicationReportCard } from "@features/institutional-reports/components/application-report-card";
 import { InstitutionalAcademicDashboard } from "@features/institutional-reports/components/institutional-academic-dashboard";
 import { InstrumentReportDetail } from "@features/institutional-reports/components/instrument-report-detail";
+import { ReportLinkList } from "@features/institutional-reports/components/report-link-list";
 import { ReportListContent } from "@features/institutional-reports/components/report-list-content";
 import { ReportListShell } from "@features/institutional-reports/components/report-list-shell";
 import { ReportUnavailable } from "@features/institutional-reports/components/report-unavailable";
@@ -88,7 +89,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   }
 
   if (invalidParams) {
-    return <ReportUnavailable description="El reporte o los filtros solicitados no están disponibles." />;
+    return <ReportUnavailablePage description="El reporte o los filtros solicitados no están disponibles." />;
   }
 
   if (!section) {
@@ -135,7 +136,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           </ReportListShell>
         }
       >
-        <ReportContent load={loadDetail} />
+        <ReportContent load={loadDetail} fullPage />
       </Suspense>
     );
   }
@@ -155,7 +156,7 @@ function ReportSkeleton(): ReactElement {
   return <Skeleton className="h-56 w-full" role="status" aria-label="Cargando reporte" />;
 }
 
-async function ReportContent({ load }: { load: () => Promise<ReactElement> }): Promise<ReactElement> {
+async function ReportContent({ load, fullPage = false }: { load: () => Promise<ReactElement>; fullPage?: boolean }): Promise<ReactElement> {
   try {
     return await load();
   } catch (error) {
@@ -164,11 +165,21 @@ async function ReportContent({ load }: { load: () => Promise<ReactElement> }): P
     }
 
     if (isHttpResponseError(error, 404)) {
-      return <ReportUnavailable description="El ciclo, el trayecto o el detalle solicitado no está disponible." />;
+      const Unavailable = fullPage ? ReportUnavailablePage : ReportUnavailable;
+
+      return <Unavailable description="El ciclo, el trayecto o el detalle solicitado no está disponible." />;
     }
 
     throw error;
   }
+}
+
+function ReportUnavailablePage({ description }: { description: string }): ReactElement {
+  return (
+    <PlatformPageShell title={title} breadcrumb={<InstitutionalBreadcrumb />} actions={<PlatformPageIcon icon={ChartNoAxesCombinedIcon} />}>
+      <ReportUnavailable description={description} />
+    </PlatformPageShell>
+  );
 }
 
 async function dashboardContent(institutionId: string, operations: ReportOperation[], academicYearId?: string): Promise<ReactElement> {
@@ -212,10 +223,10 @@ async function dashboardContent(institutionId: string, operations: ReportOperati
 
   if (showStudentHistory || canViewApplications) {
     return (
-      <div className="grid gap-4">
+      <ReportLinkList>
         {canViewApplications ? <ApplicationReportCard /> : null}
         {showStudentHistory ? <StudentHistoryCard /> : null}
-      </div>
+      </ReportLinkList>
     );
   }
 

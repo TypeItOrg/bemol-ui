@@ -4,8 +4,6 @@ export type ApplicationReport = {
   year: number;
   asOf: string;
   ageDate: string;
-  startDate: string | null;
-  endDate: string;
   trainingPath: string;
   level: string;
   applications: PaginatedResponse<{

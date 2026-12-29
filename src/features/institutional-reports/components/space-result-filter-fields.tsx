@@ -11,6 +11,7 @@ import { fetchAcademicOptionPage } from "@features/academic/services/academic-op
 import { AcademicScope } from "@features/academic/utils/academic-scope.util";
 import { formatStudyPlanLabel } from "@features/academic/utils/study-plan-label.util";
 import { ReportTrainingPathFilter } from "@features/institutional-reports/components/report-training-path-filter";
+import { formatReportOption, REPORT_LEVEL_OPTION_PROPS } from "@features/institutional-reports/utils/report-option.util";
 import { getSpaceResultQuery } from "@features/institutional-reports/utils/space-result-query.util";
 
 type Option = { id: string; name: string };
@@ -82,13 +83,12 @@ export function SpaceResultFilterFields({
         <AsyncDropdown<Option>
           id={levelField}
           value={levelId}
-          selectedLabel={levelName}
+          selectedLabel={levelName ? formatReportOption(levelName) : undefined}
           placeholder="Todos los niveles"
           searchPlaceholder="Buscar nivel…"
           clearable
           clearLabel="Quitar filtro de nivel"
-          getItemValue={(item) => item.id}
-          getItemLabel={(item) => item.name}
+          {...REPORT_LEVEL_OPTION_PROPS}
           queryKey={["space-result-levels", institutionId, academicYearId, trainingPathId, studyPlanId]}
           onValueChange={(levelId) => navigate({ levelId, page: undefined })}
           disabled={isPending}

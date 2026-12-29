@@ -11,6 +11,7 @@ import { parseHttpResponse } from "@common/utils/http-response-error.util";
 import { toAsyncDropdownPage } from "@common/utils/to-async-dropdown-page.util";
 
 import { ACADEMIC_ENROLLMENT_STATUS_LABELS } from "@features/course-enrollments/constants/course-enrollment.constants";
+import { formatReportOption, REPORT_LEVEL_OPTION_PROPS } from "@features/institutional-reports/utils/report-option.util";
 import {
   HISTORY_OPTIONS,
   HISTORY_RESULTS,
@@ -60,6 +61,7 @@ export function StudentHistoryFilters({
 
   return (
     <DataTableFilters
+      className="md:items-start"
       selectFilters={
         student
           ? [
@@ -121,12 +123,13 @@ export function StudentHistoryFilters({
                 <AsyncDropdown<HistoryOption>
                   id={`${id}-${key}`}
                   value={filters[key]}
-                  selectedLabel={labels[key]}
+                  selectedLabel={labels[key] ? formatReportOption(labels[key]) : undefined}
                   placeholder={all}
                   clearable
                   clearLabel={`Quitar filtro de ${label.toLowerCase()}`}
                   getItemValue={(item) => item.id}
-                  getItemLabel={(item) => item.name}
+                  getItemLabel={(item) => formatReportOption(item.name)}
+                  {...(key === "levelId" ? REPORT_LEVEL_OPTION_PROPS : {})}
                   fetchPage={(input) => fetchPage<HistoryOption>(input, optionFilters)}
                   queryKey={["student-history-options", institutionId, String(historyQuery(optionFilters))]}
                   onValueChange={(value) => selectOption(key, value)}
