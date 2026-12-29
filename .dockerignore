@@ -5,9 +5,16 @@
 .next
 .pnpm-store
 .swc
+.jest-cache
+.eslintcache
+.prettiercache
 node_modules
 dist
 coverage
+test
+**/*.test.ts
+**/*.test.tsx
+*.tsbuildinfo
 npm-debug.log*
 pnpm-debug.log*
 yarn-debug.log*
