@@ -2,12 +2,14 @@ import type { ReactElement } from "react";
 
 import { RouteIcon } from "lucide-react";
 
+import { Badge } from "@common/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@common/components/ui/table";
 import { parsePaginationQuery } from "@common/utils/pagination-query.util";
 
 import { ACADEMIC_ENROLLMENT_STATUS_LABELS } from "@features/course-enrollments/constants/course-enrollment.constants";
 import { ReportEmptyState } from "@features/institutional-reports/components/report-empty-state";
 import { ReportExportMenu } from "@features/institutional-reports/components/report-export-menu";
+import { ReportSpaceCell } from "@features/institutional-reports/components/report-space-cell";
 import { ReportTableFrame } from "@features/institutional-reports/components/report-table-frame";
 import { StudentHistoryFilters } from "@features/institutional-reports/components/student-history-filters";
 import { fetchHistoryOption, fetchStudentHistory } from "@features/institutional-reports/services/student-history.service";
@@ -57,16 +59,14 @@ export async function StudentHistoryContent({ institutionId, searchParams }: Rep
   return (
     <>
       <StudentHistoryFilters institutionId={institutionId} filters={filters} student={student} labels={labels} />
-      <div className="flex justify-end">
+      <div className="sm:ml-auto">
         <ReportExportMenu href={exportHref} institutionId={institutionId} />
       </div>
       <ReportTableFrame copy={copy} data={achievements} hasSearch={hasFilters}>
-        <Table className="min-w-192">
+        <Table className="min-w-144">
           <TableHeader className="bg-muted">
             <TableRow className="h-11">
               <TableHead>Espacio</TableHead>
-              <TableHead>Plan y versión</TableHead>
-              <TableHead>Trayecto</TableHead>
               <TableHead>Nivel</TableHead>
               <TableHead>Ciclo del logro</TableHead>
               <TableHead>Resultado</TableHead>
@@ -75,14 +75,14 @@ export async function StudentHistoryContent({ institutionId, searchParams }: Rep
           <TableBody>
             {achievements.items.map((row) => (
               <TableRow key={row.spaceId}>
-                <TableCell className="font-medium">{row.spaceName}</TableCell>
+                <ReportSpaceCell name={row.spaceName} plan={row} />
+                <TableCell>{row.academicLevelName ?? "Sin nivel"}</TableCell>
+                <TableCell className="tabular-nums">{row.academicYear}</TableCell>
                 <TableCell>
-                  {row.studyPlanName} · v{row.studyPlanVersion}
+                  <Badge variant={row.academicStatus === "REGULARIZED" ? "secondary" : "success"}>
+                    {ACADEMIC_ENROLLMENT_STATUS_LABELS[row.academicStatus]}
+                  </Badge>
                 </TableCell>
-                <TableCell>{row.trainingPathName}</TableCell>
-                <TableCell>{row.academicLevelNumber ?? row.academicLevelName?.replace(/^Nivel\s+(?=\d+$)/i, "") ?? "Sin nivel"}</TableCell>
-                <TableCell>{row.academicYear}</TableCell>
-                <TableCell>{ACADEMIC_ENROLLMENT_STATUS_LABELS[row.academicStatus]}</TableCell>
               </TableRow>
             ))}
           </TableBody>

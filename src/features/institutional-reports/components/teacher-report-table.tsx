@@ -4,9 +4,10 @@ import type { ReactElement } from "react";
 
 import Link from "next/link";
 
-import { GraduationCapIcon } from "lucide-react";
+import { EllipsisVerticalIcon, GraduationCapIcon } from "lucide-react";
 
 import { Button } from "@common/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@common/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@common/components/ui/table";
 import type { PaginatedResponse } from "@common/types/paginated-response.types";
 
@@ -38,19 +39,39 @@ export function TeacherReportTable({
 }): ReactElement {
   return (
     <ReportTableFrame copy={copy} data={data} hasSearch={hasSearch}>
-      <Table>
+      <Table stickyActions>
         <TableHeader className="bg-muted">
           <TableRow className="h-11">
-            <TableHead>Docente</TableHead>
-            <TableHead className="w-1/3">Estudiantes</TableHead>
-            <TableHead className="w-24">
+            <TableHead className="w-16">
               <span className="sr-only">Acciones</span>
             </TableHead>
+            <TableHead>Docente</TableHead>
+            <TableHead className="w-1/3">Estudiantes</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {data.items.map(({ id, firstName, lastName, count }) => (
             <TableRow key={id} className="h-12">
+              <TableCell className="w-16">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label={`Abrir acciones de ${firstName} ${lastName}`}>
+                      <EllipsisVerticalIcon aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-56 p-1.5">
+                    <DropdownMenuItem asChild>
+                      <Link
+                        className="px-2.5 py-1.5"
+                        href={getReportHref({ report: "teachers", academicYearId, trainingPathId, teacherId: id, returnTo })}
+                        prefetch={false}
+                      >
+                        Ver detalle
+                      </Link>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </TableCell>
               <TableCell className="font-medium whitespace-normal">
                 <span className="inline-flex items-center gap-2.5">
                   <PersonInitialsAvatar firstName={firstName} lastName={lastName} />
@@ -58,17 +79,6 @@ export function TeacherReportTable({
                 </span>
               </TableCell>
               <TableCell className="tabular-nums">{reportNumberFormatter.format(count)}</TableCell>
-              <TableCell>
-                <Button asChild variant="link" className="px-0">
-                  <Link
-                    href={getReportHref({ report: "teachers", academicYearId, trainingPathId, teacherId: id, returnTo })}
-                    aria-label={`Ver detalle de ${firstName} ${lastName}`}
-                    prefetch={false}
-                  >
-                    Ver detalle
-                  </Link>
-                </Button>
-              </TableCell>
             </TableRow>
           ))}
         </TableBody>

@@ -4,9 +4,17 @@ import { reportNumberFormatter } from "@features/institutional-reports/utils/aca
 
 type AcademicReportListEntry = { id: string; name: string; detail?: string; count: number; icon: ReactNode };
 
-export function AcademicReportList({ label, entries, empty }: { label: string; entries: AcademicReportListEntry[]; empty: string }): ReactElement {
+export function AcademicReportList({
+  label,
+  entries,
+  empty,
+}: {
+  label: string;
+  entries: AcademicReportListEntry[];
+  empty: ReactElement;
+}): ReactElement {
   if (entries.length === 0) {
-    return <p className="text-muted-foreground pt-4">{empty}</p>;
+    return empty;
   }
 
   return (

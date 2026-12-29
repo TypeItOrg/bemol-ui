@@ -3,19 +3,14 @@ import { isValidUuid } from "@common/utils/uuid.util";
 import type { ReportSearchParams } from "@features/institutional-reports/types/report-search-params.types";
 
 export const APPLICATION_REPORT_FILTERS = ["academicYearId", "trainingPathId", "levelId", "applicationStatus", "asOf"] as const;
-export const APPLICATION_STATUS_LABELS = {
-  SUBMITTED: "Enviada",
-  PROVISIONALLY_APPROVED: "Aprobada provisoriamente",
-  APPROVED: "Aprobada",
-  REJECTED: "Rechazada",
-} as const;
+export const APPLICATION_REPORT_STATUSES = ["SUBMITTED", "PROVISIONALLY_APPROVED", "APPROVED", "REJECTED"] as const;
 
 export function applicationReportFilters(academicYearId: string, params: ReportSearchParams) {
   return {
     academicYearId,
     trainingPathId: isValidUuid(params.trainingPathId) ? params.trainingPathId : undefined,
     levelId: isValidUuid(params.levelId) ? params.levelId : undefined,
-    applicationStatus: Object.keys(APPLICATION_STATUS_LABELS).find((status) => status === params.applicationStatus),
+    applicationStatus: APPLICATION_REPORT_STATUSES.find((status) => status === params.applicationStatus),
   };
 }
 

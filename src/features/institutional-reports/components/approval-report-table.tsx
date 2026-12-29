@@ -4,17 +4,18 @@ import type { ReactElement } from "react";
 
 import Link from "next/link";
 
-import { BookMarkedIcon, BookOpenIcon } from "lucide-react";
+import { BookOpenIcon, EllipsisVerticalIcon } from "lucide-react";
 
 import { Button } from "@common/components/ui/button";
-import { DataTableIconLabel } from "@common/components/ui/data-table-icon-badge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@common/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@common/components/ui/table";
 import type { PaginatedResponse } from "@common/types/paginated-response.types";
 
+import { ReportSpaceCell } from "@features/institutional-reports/components/report-space-cell";
 import { ReportTableFrame } from "@features/institutional-reports/components/report-table-frame";
 import type { ApprovedSpaceCount } from "@features/institutional-reports/types/approved-space-count.types";
 import type { SpaceResultCategory } from "@features/institutional-reports/types/space-result-category.types";
-import { getReportHref, reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
+import { formatApprovedSpacePlan, getReportHref, reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
 
 const copy = {
   icon: <BookOpenIcon className="size-5" aria-hidden="true" />,
@@ -23,6 +24,11 @@ const copy = {
   emptyTitle: "No hay resultados para mostrar",
   emptyDescription: "Los espacios con resultados de regularización, aprobación o promoción van a aparecer acá.",
 };
+
+const rosters: { category: SpaceResultCategory; label: string }[] = [
+  { category: "APPROVED", label: "Ver aprobados" },
+  { category: "REGULARIZED", label: "Ver regularizados" },
+];
 
 export function ApprovalReportTable({
   data,
@@ -41,57 +47,49 @@ export function ApprovalReportTable({
 
   return (
     <ReportTableFrame copy={copy} data={data} hasSearch={hasSearch}>
-      <Table className="min-w-192">
+      <Table stickyActions className="min-w-160">
         <TableHeader className="bg-muted">
           <TableRow className="h-11">
+            <TableHead className="w-16">
+              <span className="sr-only">Acciones</span>
+            </TableHead>
             <TableHead>Espacio</TableHead>
-            <TableHead>Plan y versión</TableHead>
-            <TableHead>Trayecto</TableHead>
             <TableHead>Nivel</TableHead>
             <TableHead>Regularizados</TableHead>
-            <TableHead>
-              Aprobados
-              <span className="text-muted-foreground block text-xs font-normal">Incluye promocionados</span>
-            </TableHead>
+            <TableHead>Aprobados</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.items.map((space) => (
-            <TableRow key={space.id} className="h-12">
-              <TableCell className="font-medium whitespace-normal">
-                <DataTableIconLabel icon={BookOpenIcon}>{space.name}</DataTableIconLabel>
-              </TableCell>
-              <TableCell>
-                <DataTableIconLabel icon={BookMarkedIcon}>
-                  {space.studyPlanName} · v{space.studyPlanVersion}
-                </DataTableIconLabel>
-              </TableCell>
-              <TableCell>{space.trainingPathName}</TableCell>
-              <TableCell>{space.academicLevelName ?? "Sin nivel"}</TableCell>
-              <TableCell className="tabular-nums">
-                <Button variant="link" asChild className="px-0">
-                  <Link
-                    href={rosterHref(space.id, "REGULARIZED")}
-                    prefetch={false}
-                    aria-label={`Ver nómina de regularizados de ${space.name}, ${space.studyPlanName} v${space.studyPlanVersion}, ${space.trainingPathName}`}
-                  >
-                    {reportNumberFormatter.format(space.regularizedCount)}
-                  </Link>
-                </Button>
-              </TableCell>
-              <TableCell className="tabular-nums">
-                <Button variant="link" asChild className="px-0">
-                  <Link
-                    href={rosterHref(space.id, "APPROVED")}
-                    prefetch={false}
-                    aria-label={`Ver nómina de aprobados de ${space.name}, ${space.studyPlanName} v${space.studyPlanVersion}, ${space.trainingPathName}`}
-                  >
-                    {reportNumberFormatter.format(space.count)}
-                  </Link>
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
+          {data.items.map((space) => {
+            const plan = formatApprovedSpacePlan(space);
+
+            return (
+              <TableRow key={space.id} className="h-12">
+                <TableCell className="w-16">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={`Abrir acciones de ${space.name}, ${plan}`}>
+                        <EllipsisVerticalIcon aria-hidden="true" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="w-56 p-1.5">
+                      {rosters.map(({ category, label }) => (
+                        <DropdownMenuItem key={category} asChild>
+                          <Link className="px-2.5 py-1.5" href={rosterHref(space.id, category)} prefetch={false}>
+                            {label}
+                          </Link>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+                <ReportSpaceCell name={space.name} plan={space} />
+                <TableCell>{space.academicLevelName ?? "Sin nivel"}</TableCell>
+                <TableCell className="tabular-nums">{reportNumberFormatter.format(space.regularizedCount)}</TableCell>
+                <TableCell className="tabular-nums">{reportNumberFormatter.format(space.count)}</TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </ReportTableFrame>

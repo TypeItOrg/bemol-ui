@@ -17,17 +17,17 @@ export function AcademicReportCard({
   description: string;
   href?: string;
   className?: string;
-  children?: ReactNode;
+  children: ReactNode;
 }): ReactElement {
   return (
     <Card className={cn("bg-background min-w-0 p-5 shadow-xs ring-0 sm:p-6", className)}>
       <CardHeader className="p-0">
-        <CardTitle className="font-semibold">
+        <CardTitle className="self-center font-semibold">
           <h2>{title}</h2>
         </CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardDescription className="@max-lg/card-header:col-span-full">{description}</CardDescription>
         {href ? (
-          <CardAction>
+          <CardAction className="@max-lg/card-header:row-end-2">
             <Button asChild variant="outline">
               <Link aria-label={`Ver todos: ${title}`} href={href} prefetch={false}>
                 Ver todos
@@ -36,7 +36,7 @@ export function AcademicReportCard({
           </CardAction>
         ) : null}
       </CardHeader>
-      {children ? <CardContent className="min-w-0 flex-1 border-t p-0">{children}</CardContent> : null}
+      <CardContent className="-mx-5 flex min-w-0 flex-1 flex-col border-t px-5 sm:-mx-6 sm:px-6">{children}</CardContent>
     </Card>
   );
 }

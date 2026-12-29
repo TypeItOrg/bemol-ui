@@ -1,133 +1,77 @@
 import type { ReactElement } from "react";
 
-import { Document, Image as PdfImage, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
 
+import { EnrollmentPdfFieldSection } from "@features/enrollment-pdf/components/enrollment-pdf-field-section";
+import { EnrollmentPdfInstitutionHeader } from "@features/enrollment-pdf/components/enrollment-pdf-institution-header";
+import { EnrollmentPdfPageFrame } from "@features/enrollment-pdf/components/enrollment-pdf-page-frame";
+import { enrollmentPdfStyles as styles } from "@features/enrollment-pdf/constants/enrollment-pdf-document.styles";
+import { formatEnrollmentPdfDate } from "@features/enrollment-pdf/utils/format-enrollment-pdf-date.util";
+import { ReportPdfRow, type ReportPdfColumn } from "@features/institutional-reports/components/report-pdf-row";
+import {
+  REPORT_PDF_COLUMN_WIDTHS,
+  REPORT_PDF_DEFAULT_COLUMN_WIDTH,
+  REPORT_PDF_TABLE_TITLES,
+} from "@features/institutional-reports/constants/report-pdf.constants";
 import type { ReportExportData } from "@features/institutional-reports/types/report-export-data.types";
+import { reportNumberFormatter } from "@features/institutional-reports/utils/academic-report.util";
+import { formatReportPdfValue } from "@features/institutional-reports/utils/report-pdf-value.util";
 
-const styles = StyleSheet.create({
-  page: { fontFamily: "Manrope", fontSize: 9, color: "#17243a", paddingTop: 75, paddingHorizontal: 33, paddingBottom: 38 },
-  header: {
-    position: "absolute",
-    top: 26,
-    left: 33,
-    right: 33,
-    height: 35,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#a9b9cc",
-  },
-  title: { fontSize: 15, fontWeight: 700 },
-  logo: { width: 53, height: 26, objectFit: "contain" },
-  footer: { position: "absolute", left: 33, right: 33, bottom: 18, textAlign: "right", color: "#415470" },
-  filters: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 5, paddingBottom: 12 },
-  row: { flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderBottomColor: "#dae2ec" },
-  column: { paddingVertical: 5, paddingHorizontal: 6 },
-  records: { rowGap: 3 },
-  tableHeader: { flexDirection: "row", alignItems: "center", backgroundColor: "#243954", color: "#ffffff", fontWeight: 700 },
-  empty: { padding: 10, color: "#415470" },
-});
+// Several "label: value" lines read better aligned to the left.
+const LIST_COLUMNS = new Set(["Datos personales", "Turno y autorización"]);
 
-const number = new Intl.NumberFormat("es-AR");
+function getColumns(labels: string[]): ReportPdfColumn[] {
+  const widths = labels.map((label) => REPORT_PDF_COLUMN_WIDTHS[label] ?? REPORT_PDF_DEFAULT_COLUMN_WIDTH);
 
-const yearLabels = new Set(["Ciclo lectivo", "Ciclo del logro"]);
+  const total = widths.reduce((sum, width) => sum + width, 0);
 
-function formatNumber(value: number, label: string): string {
-  return yearLabels.has(label) ? String(value) : number.format(value);
+  return labels.map((label, index) => ({ label, width: (widths[index] / total) * 100, isList: LIST_COLUMNS.has(label) }));
 }
 
-function formatValue(value: string | number, label = ""): string {
-  if (typeof value === "number") {
-    return formatNumber(value, label);
-  }
+export function ReportPdfDocument({ data: { institution, report, rows }, logo }: { data: ReportExportData; logo?: string }): ReactElement {
+  const columns = getColumns(report.columns);
 
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    const [year, month, day] = value.split("-");
+  // The API sends UTC without an offset.
+  const issuedAt = formatEnrollmentPdfDate(/(Z|[+-]\d{2}:\d{2})$/.test(report.cutoffUtc) ? report.cutoffUtc : `${report.cutoffUtc}Z`);
 
-    return `${day}/${month}/${year}`;
-  }
-
-  return value;
-}
-
-function fitsOnPage(row: (string | number)[], widths: number[], landscape: boolean): boolean {
-  const tableWidth = landscape ? 775 : 529;
-
-  const totalWeight = widths.reduce((total, width) => total + width, 0);
-
-  return row.every((value, index) => {
-    const columnWidth = (widths[index] / totalWeight) * tableWidth - 12;
-
-    const charactersPerLine = Math.max(1, Math.floor(columnWidth / 9));
-
-    const lines = String(value)
-      .split("\n")
-      .reduce((total, line) => total + Math.max(1, Math.ceil(line.length / charactersPerLine)), 0);
-
-    return lines < 22;
-  });
-}
-
-export function ReportPdfDocument({ data: { report, rows }, logo }: { data: ReportExportData; logo?: string }): ReactElement {
-  const landscape = report.columns.length > 4;
-
-  const widths = report.columns.map((label) => {
-    if (label === "Nivel y espacio") {
-      return 1.65;
-    }
-
-    if (label === "Curso" || label === "Cupos vacantes" || label.includes("Horarios")) {
-      return 2;
-    }
-
-    if (label === "Nivel" || label === "Clase" || label === "Estudiantes") {
-      return 0.7;
-    }
-
-    return 1;
-  });
-
-  const [day, time] = report.cutoffUtc.split("T");
+  const fields = Object.entries(report.filters)
+    .filter(([label]) => label !== "Orden")
+    .map(([label, value]) => ({ label, value: formatReportPdfValue(value, label) }));
 
   return (
-    <Document title={report.title} language="es-AR">
-      <Page size="A4" orientation={landscape ? "landscape" : "portrait"} style={styles.page}>
-        <View style={styles.header} fixed>
-          {logo ? <PdfImage src={logo} style={styles.logo} /> : null}
-          <Text style={styles.title}>{report.title}</Text>
-        </View>
-        <View style={styles.filters}>
-          <Text>
-            Fecha de corte {formatValue(day)} {time?.slice(0, 8)} UTC
-          </Text>
-          <Text>Filas {number.format(report.totalRows)}</Text>
-          {Object.entries(report.filters).map(([label, value]) => (
-            <Text key={label}>
-              {label} · {formatValue(value, label)}
-            </Text>
-          ))}
-        </View>
-        <View style={styles.tableHeader} fixed>
-          {report.columns.map((label, index) => (
-            <Text key={label} style={[styles.column, { flexBasis: 0, flexGrow: widths[index] }]}>
-              {label}
-            </Text>
-          ))}
-        </View>
-        {rows.map((row, rowIndex) => (
-          <View key={rowIndex} style={styles.row} wrap={!fitsOnPage(row, widths, landscape)}>
-            {row.map((value, index) => (
-              <View key={report.columns[index]} style={[styles.column, styles.records, { flexBasis: 0, flexGrow: widths[index] }]}>
-                {(typeof value === "number" ? formatNumber(value, report.columns[index]) : value).split("\n\n").map((entry, entryIndex) => (
-                  <Text key={entryIndex}>{entry}</Text>
-                ))}
-              </View>
-            ))}
+    <Document title={`${report.title} | ${institution.name} - Bemol`} author={institution.name} creator="Bemol" producer="Bemol" language="es-AR">
+      <Page size="A4" style={styles.page}>
+        <View style={styles.form}>
+          <EnrollmentPdfInstitutionHeader
+            institution={institution}
+            logo={logo}
+            metadata={[
+              { label: "Fecha de emisión", value: issuedAt },
+              { label: "Registros", value: reportNumberFormatter.format(report.totalRows) },
+            ]}
+          />
+          <View style={styles.identification} wrap={false}>
+            <Text style={styles.title}>{report.title}</Text>
           </View>
-        ))}
-        {rows.length === 0 ? <Text style={styles.empty}>No hay resultados para los filtros aplicados.</Text> : null}
-        <Text style={styles.footer} fixed render={({ pageNumber, totalPages }) => `Página ${pageNumber} de ${totalPages}`} />
+          <EnrollmentPdfFieldSection section={{ title: "Datos del reporte", fields, allowPageBreaks: false }} />
+          <View style={styles.grow}>
+            <Text style={styles.heading} fixed minPresenceAhead={60}>
+              {REPORT_PDF_TABLE_TITLES[report.columns[0]] ?? report.title}
+            </Text>
+            <View style={styles.tableRow} fixed minPresenceAhead={40}>
+              {columns.map(({ label, width }, index) => (
+                <Text key={label} style={[styles.headerCell, index ? styles.headerDivider : styles.firstCell, { width: `${width}%` }]}>
+                  {label}
+                </Text>
+              ))}
+            </View>
+            {rows.map((row, index) => (
+              <ReportPdfRow key={index} row={row} columns={columns} />
+            ))}
+            {rows.length === 0 ? <Text style={styles.introduction}>No hay resultados para los filtros aplicados.</Text> : null}
+          </View>
+        </View>
+        <EnrollmentPdfPageFrame />
       </Page>
     </Document>
   );

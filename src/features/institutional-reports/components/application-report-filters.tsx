@@ -9,8 +9,10 @@ import type { PaginatedResponse } from "@common/types/paginated-response.types";
 import { parseHttpResponse } from "@common/utils/http-response-error.util";
 import { toAsyncDropdownPage } from "@common/utils/to-async-dropdown-page.util";
 
+import { getEnrollmentApplicationStatusLabel } from "@features/enrollment-applications/utils/enrollment-application-status.util";
 import { ReportTrainingPathFilter } from "@features/institutional-reports/components/report-training-path-filter";
-import { APPLICATION_STATUS_LABELS, applicationReportQuery } from "@features/institutional-reports/utils/application-report-query.util";
+import { APPLICATION_REPORT_STATUSES, applicationReportQuery } from "@features/institutional-reports/utils/application-report-query.util";
+import { formatReportOption, REPORT_LEVEL_OPTION_PROPS } from "@features/institutional-reports/utils/report-option.util";
 
 export function ApplicationReportFilters({
   institutionId,
@@ -51,7 +53,7 @@ export function ApplicationReportFilters({
           defaultValue: "ALL",
           options: [
             { value: "ALL", label: "Todos los estados" },
-            ...Object.entries(APPLICATION_STATUS_LABELS).map(([value, label]) => ({ value, label })),
+            ...APPLICATION_REPORT_STATUSES.map((value) => ({ value, label: getEnrollmentApplicationStatusLabel(value) })),
           ],
         }}
         onValueChange={(status) => navigate({ applicationStatus: status === "ALL" ? undefined : status, levelId: undefined, page: undefined })}
@@ -63,13 +65,12 @@ export function ApplicationReportFilters({
         <AsyncDropdown<{ id: string; name: string }>
           id={id}
           value={levelId}
-          selectedLabel={levelName}
+          selectedLabel={levelName ? formatReportOption(levelName) : undefined}
           placeholder="Todos los niveles"
           clearable
           clearLabel="Quitar filtro de nivel"
           disabled={isPending}
-          getItemValue={(item) => item.id}
-          getItemLabel={(item) => item.name}
+          {...REPORT_LEVEL_OPTION_PROPS}
           queryKey={["application-report-levels", institutionId, academicYearId, trainingPathId, applicationStatus]}
           onValueChange={(value) => navigate({ levelId: value, page: undefined })}
           fetchPage={async ({ page, size, search, signal }) => {

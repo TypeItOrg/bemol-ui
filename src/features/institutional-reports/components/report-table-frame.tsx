@@ -53,7 +53,10 @@ export function ReportTableFrame({
 
   return (
     <div className={cn("flex flex-col gap-4", items.length === 0 && "flex-1")}>
-      <div className={cn("relative overflow-hidden rounded-lg", items.length > 0 ? "border" : "flex flex-1 flex-col")} aria-busy={isPending}>
+      <div
+        className={cn("relative overflow-hidden rounded-lg", items.length > 0 ? "bg-background border" : "flex flex-1 flex-col")}
+        aria-busy={isPending}
+      >
         {items.length > 0 ? (
           children
         ) : (

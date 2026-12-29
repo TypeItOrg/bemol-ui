@@ -3,10 +3,11 @@
 import type { ReactElement, ReactNode } from "react";
 
 import { DataTableFilters } from "@common/components/ui/data-table-filters";
+import { cn } from "@common/utils/cn.util";
 
 import type { AcademicYear } from "@features/academic/types/academic-year.types";
 import { ReportAcademicYearFilter } from "@features/institutional-reports/components/report-academic-year-filter";
-import type { CycleReportOperation } from "@features/institutional-reports/types/report-operation.types";
+import type { CycleReportOperation } from "@features/institutional-reports/types/cycle-report-operation.types";
 
 export function ReportFilters({
   institutionId,
@@ -26,7 +27,7 @@ export function ReportFilters({
   searchPlaceholder?: string;
 }): ReactElement {
   return (
-    <DataTableFilters className={className} search={search} searchPlaceholder={searchPlaceholder}>
+    <DataTableFilters className={cn("md:items-start", className)} search={search} searchPlaceholder={searchPlaceholder}>
       <ReportAcademicYearFilter institutionId={institutionId} academicYear={academicYear} operation={operation} />
       {children}
     </DataTableFilters>

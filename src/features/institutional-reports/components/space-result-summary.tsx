@@ -73,7 +73,7 @@ export async function SpaceResultSummary({
           levelName={level?.items[0]?.name}
         />
       </ReportFilters>
-      <div className="flex justify-end">
+      <div className="sm:ml-auto">
         <ReportExportMenu href={exportHref} institutionId={institutionId} />
       </div>
       <ApprovalReportTable

@@ -5,15 +5,15 @@ import { GraduationCapIcon } from "lucide-react";
 import { DataTableNavigationProvider } from "@common/components/ui/data-table-navigation";
 import { isHttpResponseError } from "@common/utils/http-response-error.util";
 import { parsePaginationQuery } from "@common/utils/pagination-query.util";
+import { getQueryParamValue } from "@common/utils/query-param.util";
 import { getSafeReturnTo } from "@common/utils/return-to.util";
 import { isValidUuid } from "@common/utils/uuid.util";
 
-import { CourseEnrollmentFilters } from "@features/course-enrollments/components/course-enrollment-filters";
 import { parseCourseEnrollmentPaginationParams } from "@features/course-enrollments/utils/course-enrollment-pagination.util";
 import { InstitutionalBreadcrumb } from "@features/institutional-auth/components/institutional-breadcrumb";
-import { AcademicReportRosterTable } from "@features/institutional-reports/components/academic-report-roster-table";
-import { InstrumentReportClasses, InstrumentReportRosterHeading } from "@features/institutional-reports/components/instrument-report-classes";
+import { InstrumentReportClasses } from "@features/institutional-reports/components/instrument-report-classes";
 import { ReportFilters } from "@features/institutional-reports/components/report-filters";
+import { ReportRosterSection } from "@features/institutional-reports/components/report-roster-section";
 import { ReportUnavailable } from "@features/institutional-reports/components/report-unavailable";
 import { TeacherReportExportMenu } from "@features/institutional-reports/components/teacher-report-export-menu";
 import { fetchReportAcademicYear } from "@features/institutional-reports/services/instrument-report.service";
@@ -48,9 +48,9 @@ export async function TeacherReportDetail({
 
   const result = await Promise.all([
     fetchTeacherReportRoster(institutionId, { ...filters, classId }, rosterPagination),
-    fetchTeacherReportClasses(institutionId, filters, classPagination),
+    classId ? undefined : fetchTeacherReportClasses(institutionId, filters, classPagination),
   ]).catch((error) => {
-    if (isHttpResponseError(error, 404)) {
+    if (isHttpResponseError(error, 404) && !classId) {
       return null;
     }
 
@@ -59,7 +59,9 @@ export async function TeacherReportDetail({
 
   const [roster, classes] = result ?? [];
 
-  const title = roster ? `${roster.teacher.firstName} ${roster.teacher.lastName}` : "Detalle del docente";
+  const teacherName = roster ? `${roster.teacher.firstName} ${roster.teacher.lastName}` : "Detalle del docente";
+
+  const title = roster?.selectedClass?.academicSpaceName ?? teacherName;
 
   const fallback = getReportHref({ report: "teachers", academicYearId: academicYear.id, trainingPathId });
 
@@ -74,7 +76,15 @@ export async function TeacherReportDetail({
       ? requestedReturn.pathname + requestedReturn.search
       : fallback;
 
-  const { size, status, academicStatus } = rosterPagination;
+  const { status, academicStatus } = rosterPagination;
+
+  const teacherHref = getReportHref({
+    ...filters,
+    report: "teachers",
+    classPage: getQueryParamValue(searchParams.classPage),
+    classSize: getQueryParamValue(searchParams.classSize),
+    returnTo: listHref,
+  });
 
   return (
     <PlatformPageShell
@@ -83,35 +93,34 @@ export async function TeacherReportDetail({
       breadcrumb={
         <InstitutionalBreadcrumb
           segmentHrefs={{ reports: getReportHref({ academicYearId: academicYear.id }) }}
-          trailingParents={[{ label: "Docentes", href: listHref }]}
+          trailingParents={[{ label: "Docentes", href: listHref }, ...(classId ? [{ label: teacherName, href: teacherHref }] : [])]}
           trailingLabel={title}
         />
       }
-      backHref={listHref}
+      backHref={classId ? teacherHref : listHref}
       actions={<PlatformPageIcon icon={GraduationCapIcon} />}
     >
       <DataTableNavigationProvider>
-        <ReportFilters institutionId={institutionId} academicYear={academicYear} operation={operation} />
-        {roster && classes ? (
+        {classId ? null : <ReportFilters institutionId={institutionId} academicYear={academicYear} operation={operation} />}
+        {roster ? (
           <>
-            <InstrumentReportClasses
-              data={classes}
-              selectedClassId={classId}
-              showAvailability={false}
-              exportAction={<TeacherReportExportMenu institutionId={institutionId} filters={{ ...filters, view: "CLASSES" }} />}
-            />
-            <InstrumentReportRosterHeading
-              selectedClassLabel={roster.selectedClassLabel}
-              exportAction={
+            {classes ? (
+              <InstrumentReportClasses
+                data={classes}
+                showAvailability={false}
+                exportAction={<TeacherReportExportMenu institutionId={institutionId} filters={{ ...filters, view: "CLASSES" }} />}
+              />
+            ) : null}
+            <ReportRosterSection
+              icon={GraduationCapIcon}
+              year={academicYear.year}
+              selectedClass={roster.selectedClass}
+              enrollments={roster.enrollments}
+              pagination={rosterPagination}
+              emptyDescription="Las cursadas de este docente van a aparecer acá."
+              action={
                 <TeacherReportExportMenu institutionId={institutionId} filters={{ ...filters, view: "ROSTER", classId, status, academicStatus }} />
               }
-            />
-            <CourseEnrollmentFilters size={size} status={status} academicStatus={academicStatus} defaultStatusLabel="Matrícula efectiva" />
-            <AcademicReportRosterTable
-              icon={GraduationCapIcon}
-              enrollments={roster.enrollments}
-              hasSearch={Boolean(status || academicStatus || classId)}
-              emptyDescription="Las cursadas de este docente van a aparecer acá."
             />
           </>
         ) : (

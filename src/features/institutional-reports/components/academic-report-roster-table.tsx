@@ -6,9 +6,12 @@ import { Badge } from "@common/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@common/components/ui/table";
 import type { PaginatedResponse } from "@common/types/paginated-response.types";
 
-import { formatStudyPlanLabel } from "@features/academic/utils/study-plan-label.util";
 import { CourseEnrollmentSchedules } from "@features/course-enrollments/components/course-enrollment-schedules";
-import { getCourseEnrollmentSituationLabel } from "@features/course-enrollments/utils/course-enrollment-situation.util";
+import {
+  getCourseEnrollmentSituationLabel,
+  getCourseEnrollmentSituationVariant,
+} from "@features/course-enrollments/utils/course-enrollment-situation.util";
+import { ReportSpaceCell } from "@features/institutional-reports/components/report-space-cell";
 import { ReportTableFrame } from "@features/institutional-reports/components/report-table-frame";
 import type { InstrumentReportEnrollment } from "@features/institutional-reports/types/instrument-report-enrollment.types";
 
@@ -16,11 +19,13 @@ export function AcademicReportRosterTable({
   icon: Icon,
   enrollments,
   hasSearch,
+  showClass,
   emptyDescription,
 }: {
   icon: LucideIcon;
   enrollments: PaginatedResponse<InstrumentReportEnrollment>;
   hasSearch: boolean;
+  showClass: boolean;
   emptyDescription: string;
 }): ReactElement {
   return (
@@ -35,12 +40,16 @@ export function AcademicReportRosterTable({
       data={enrollments}
       hasSearch={hasSearch}
     >
-      <Table className="min-w-192">
+      <Table className={showClass ? "min-w-192" : "min-w-128"}>
         <TableHeader className="bg-muted">
           <TableRow>
             <TableHead>Estudiante</TableHead>
-            <TableHead>Espacio y clase</TableHead>
-            <TableHead>Plan de estudios</TableHead>
+            {showClass ? (
+              <>
+                <TableHead>Curso</TableHead>
+                <TableHead>Clase</TableHead>
+              </>
+            ) : null}
             <TableHead>Horarios</TableHead>
             <TableHead>Situación</TableHead>
           </TableRow>
@@ -49,19 +58,17 @@ export function AcademicReportRosterTable({
           {enrollments.items.map((row) => (
             <TableRow key={row.id}>
               <TableCell>{row.studentName}</TableCell>
-              <TableCell>
-                <div className="font-medium">{row.academicSpaceName}</div>
-                <div className="text-muted-foreground">{row.courseClassLabel}</div>
-              </TableCell>
-              <TableCell>
-                <div>{formatStudyPlanLabel(row)}</div>
-                <div className="text-muted-foreground">{row.academicLevelName ?? "Sin nivel"}</div>
-              </TableCell>
+              {showClass ? (
+                <>
+                  <ReportSpaceCell name={row.academicSpaceName} plan={row} />
+                  <TableCell className="tabular-nums">{row.courseClassLabel.replace(/^Clase /i, "")}</TableCell>
+                </>
+              ) : null}
               <TableCell>
                 <CourseEnrollmentSchedules schedules={row.schedules} />
               </TableCell>
               <TableCell>
-                <Badge variant={row.status === "ENROLLED" ? "success" : "secondary"}>
+                <Badge variant={getCourseEnrollmentSituationVariant(row.status, row.academicStatus)}>
                   {getCourseEnrollmentSituationLabel(row.status, row.academicStatus)}
                 </Badge>
               </TableCell>

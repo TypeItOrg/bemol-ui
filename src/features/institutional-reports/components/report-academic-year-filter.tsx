@@ -8,7 +8,7 @@ import { useDataTableNavigation } from "@common/components/ui/data-table-navigat
 import { fetchAcademicOptionPage } from "@features/academic/services/academic-options.service";
 import type { AcademicYear } from "@features/academic/types/academic-year.types";
 import { AcademicScope } from "@features/academic/utils/academic-scope.util";
-import type { CycleReportOperation } from "@features/institutional-reports/types/report-operation.types";
+import type { CycleReportOperation } from "@features/institutional-reports/types/cycle-report-operation.types";
 
 type AcademicYearOption = Pick<AcademicYear, "id" | "year">;
 
@@ -64,7 +64,7 @@ export function ReportAcademicYearFilter({
             returnTo: undefined,
             ...(operation === "REPORT_SPACE_RESULTS_READ" ? { levelId: undefined, spaceId: undefined, category: undefined } : {}),
             ...(operation === "REPORT_APPLICATIONS_READ" ? { levelId: undefined } : {}),
-            ...(operation === "REPORT_DEMOGRAPHICS_READ" ? { levelId: undefined, startDate: undefined, endDate: undefined } : {}),
+            ...(operation === "REPORT_DEMOGRAPHICS_READ" ? { levelId: undefined } : {}),
           })
         }
         searchPlaceholder="Buscar ciclo lectivo…"

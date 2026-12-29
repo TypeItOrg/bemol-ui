@@ -1,4 +1,6 @@
-export const DEMOGRAPHIC_REPORT_FILTERS = ["academicYearId", "trainingPathId", "levelId", "startDate", "endDate", "ageRanges", "asOf"] as const;
+export const DEMOGRAPHIC_REPORT_FILTERS = ["academicYearId", "trainingPathId", "levelId", "endDate", "ageRanges", "asOf"] as const;
+
+export const DEFAULT_AGE_RANGES = "8-12,13-17,18-29";
 
 export function demographicQuery(params: Record<string, string | undefined>): URLSearchParams {
   const query = new URLSearchParams();

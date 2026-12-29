@@ -10,6 +10,10 @@ import type { SpaceResultCategory } from "@features/institutional-reports/types/
 
 export const reportNumberFormatter = new Intl.NumberFormat("es-AR");
 
+export function formatReportCount(value: number, singular: string): string {
+  return `${reportNumberFormatter.format(value)}\u00a0${singular}${value === 1 ? "" : "s"}`;
+}
+
 export function getReportAcademicYearId({ academicYearId }: ReportSearchParams): string | undefined {
   return isValidUuid(academicYearId) ? academicYearId : undefined;
 }
@@ -19,6 +23,8 @@ type ReportHrefParams = {
   report?: ReportSection;
   instrumentId?: string;
   teacherId?: string;
+  classPage?: string;
+  classSize?: string;
   trainingPathId?: string;
   studyPlanId?: string;
   levelId?: string;
@@ -36,6 +42,8 @@ export function getReportHref({
   report,
   instrumentId,
   teacherId,
+  classPage,
+  classSize,
   trainingPathId,
   studyPlanId,
   levelId,
@@ -54,6 +62,8 @@ export function getReportHref({
     report,
     instrumentId,
     teacherId,
+    classPage,
+    classSize,
     trainingPathId,
     studyPlanId,
     levelId,
@@ -97,7 +107,16 @@ export function paginateReport<T>(
   };
 }
 
+// The plan year never starts a line on its own; browsers also need the joiner after the hyphen.
+export function keepPlanYear(label: string): string {
+  return label.replace(/ - (?=\d{4}\b)/g, "\u00a0-\u2060\u00a0");
+}
+
 // Leaves out the space's own name, which the label would take as the plan's.
-export function formatApprovedSpacePlan({ studyPlanName, studyPlanVersion, trainingPathName }: ApprovedSpaceCount): string {
-  return formatStudyPlanLabel({ studyPlanName, studyPlanVersion, trainingPathName });
+export function formatApprovedSpacePlan({
+  studyPlanName,
+  studyPlanVersion,
+  trainingPathName,
+}: Pick<ApprovedSpaceCount, "studyPlanName" | "studyPlanVersion" | "trainingPathName">): string {
+  return keepPlanYear(formatStudyPlanLabel({ studyPlanName, studyPlanVersion, trainingPathName }));
 }

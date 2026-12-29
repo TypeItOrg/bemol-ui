@@ -14,6 +14,7 @@ import { getSafeReturnTo } from "@common/utils/return-to.util";
 import { ACADEMIC_ENROLLMENT_STATUS_LABELS } from "@features/course-enrollments/constants/course-enrollment.constants";
 import { InstitutionalBreadcrumb } from "@features/institutional-auth/components/institutional-breadcrumb";
 import { ReportExportMenu } from "@features/institutional-reports/components/report-export-menu";
+import { ReportSectionCard } from "@features/institutional-reports/components/report-section-card";
 import { ReportTableFrame } from "@features/institutional-reports/components/report-table-frame";
 import { ReportUnavailable } from "@features/institutional-reports/components/report-unavailable";
 import { REPORT_PAGES } from "@features/institutional-reports/constants/report-pages.constants";
@@ -79,54 +80,59 @@ export async function SpaceResultRoster({
       actions={<PlatformPageIcon icon={BookOpenIcon} />}
     >
       <DataTableNavigationProvider>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold">Nómina de {label.toLowerCase()}</h2>
-            <p className="text-muted-foreground text-sm">
-              {formatApprovedSpacePlan(space)} · {space.academicLevelName ?? "Sin nivel"} · {academicYear.year}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild>
-              <Link href={alternate} prefetch={false}>
-                Ver {approved ? "regularizados" : "aprobados"}
-              </Link>
-            </Button>
-            <ReportExportMenu href={exportHref} institutionId={institutionId} />
-          </div>
-        </div>
-        <ReportTableFrame
-          data={students}
-          hasSearch={false}
-          copy={{
-            icon: <UsersIcon className="size-5" aria-hidden="true" />,
-            singular: "estudiante",
-            plural: "estudiantes",
-            emptyTitle: "No hay estudiantes en esta categoría",
-            emptyDescription: "Los resultados registrados para este espacio van a aparecer acá.",
-          }}
+        <ReportSectionCard
+          icon={UsersIcon}
+          title={`Nómina de ${label.toLowerCase()}`}
+          description={approved ? "Estudiantes que aprobaron o promocionaron este espacio." : "Estudiantes que regularizaron este espacio."}
+          details={[
+            { label: "Plan de estudios", value: formatApprovedSpacePlan(space) },
+            { label: "Nivel", value: space.academicLevelName ?? "Sin nivel" },
+            { label: "Ciclo lectivo", value: academicYear.year },
+          ]}
+          action={
+            <div className="grid gap-2 @2xs/section-header:grid-cols-2 @xl/section-header:grid-cols-[auto_auto]">
+              <Button asChild>
+                <Link href={alternate} prefetch={false}>
+                  Ver {approved ? "regularizados" : "aprobados"}
+                </Link>
+              </Button>
+              <ReportExportMenu href={exportHref} institutionId={institutionId} />
+            </div>
+          }
         >
-          <Table>
-            <TableHeader className="bg-muted">
-              <TableRow>
-                <TableHead>Estudiante</TableHead>
-                <TableHead>Resultado</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {students.items.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell>
-                    {row.lastName}, {row.firstName}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={approved ? "success" : "secondary"}>{ACADEMIC_ENROLLMENT_STATUS_LABELS[row.academicStatus]}</Badge>
-                  </TableCell>
+          <ReportTableFrame
+            data={students}
+            hasSearch={false}
+            copy={{
+              icon: <UsersIcon className="size-5" aria-hidden="true" />,
+              singular: "estudiante",
+              plural: "estudiantes",
+              emptyTitle: "No hay estudiantes en esta categoría",
+              emptyDescription: "Los resultados registrados para este espacio van a aparecer acá.",
+            }}
+          >
+            <Table>
+              <TableHeader className="bg-muted">
+                <TableRow>
+                  <TableHead>Estudiante</TableHead>
+                  <TableHead>Resultado</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </ReportTableFrame>
+              </TableHeader>
+              <TableBody>
+                {students.items.map((row) => (
+                  <TableRow key={row.id}>
+                    <TableCell>
+                      {row.lastName}, {row.firstName}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={approved ? "success" : "secondary"}>{ACADEMIC_ENROLLMENT_STATUS_LABELS[row.academicStatus]}</Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </ReportTableFrame>
+        </ReportSectionCard>
       </DataTableNavigationProvider>
     </PlatformPageShell>
   );

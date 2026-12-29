@@ -57,7 +57,7 @@ export async function InstrumentReportSummary({
           operation={operation}
         />
       </ReportFilters>
-      <div className="flex justify-end">
+      <div className="sm:ml-auto">
         <InstrumentReportExportMenu
           institutionId={institutionId}
           filters={{ view: "SUMMARY", academicYearId: academicYear.id, trainingPathId, instrumentId: filterInstrumentId, search }}

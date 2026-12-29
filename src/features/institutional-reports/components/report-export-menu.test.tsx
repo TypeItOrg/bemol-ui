@@ -30,6 +30,7 @@ it("opens the authorized PDF in a new tab with the applied search even when ther
       columns: ["Instrumento"],
       totalRows: 0,
     },
+    institution: { name: "Conservatorio", address: "Sin informar", phone: "Sin informar", email: "Sin informar" },
     rows: [],
   };
 
@@ -64,7 +65,7 @@ it("shows the revoked-permission response without downloading an Excel file", as
   render(<InstrumentReportExportMenu institutionId={institutionId} filters={filters} />);
 
   await user.click(screen.getByRole("button", { name: "Exportar" }));
-  await user.click(screen.getByRole("menuitem", { name: "Excel (.xlsx)" }));
+  await user.click(screen.getByRole("menuitem", { name: "Excel" }));
 
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Acceso denegado."));
   expect(click).not.toHaveBeenCalled();

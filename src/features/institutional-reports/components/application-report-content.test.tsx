@@ -40,8 +40,6 @@ it("renders each application once, with all course associations and separate ans
     year: 2026,
     asOf: "2026-06-10T15:00:00Z",
     ageDate: "2026-06-10",
-    startDate: "2026-01-01",
-    endDate: "2026-06-10",
     trainingPath: "Profesorado",
     level: "Todos",
     applications: { items: [row, { ...row, id: "b", mediaConsent: null, associations: [] }], page: 0, size: 10, totalItems: 2, totalPages: 1 },
