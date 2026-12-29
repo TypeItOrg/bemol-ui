@@ -26,20 +26,17 @@ const customJestConfig = {
 
 const buildJestConfig = createJestConfig(customJestConfig);
 
+// Allowlist only ESM-only packages needed by MSW/tests so SWC skips CJS node_modules.
+const esmPackages = "msw|@mswjs|@open-draft|rettime|until-async|outvariant|headers-polyfill|strict-event-emitter|@bundled-es-modules";
+const esmNodeModulesPattern = `/node_modules/(?!(\\.pnpm/(?:${esmPackages})|${esmPackages}))`;
+
 async function buildFinalJestConfig() {
   const config = await buildJestConfig();
   const { maxWorkers, ...projectConfig } = config;
-  const browserTests = [
-    "<rootDir>/src/proxy.test.ts",
-    "<rootDir>/src/proxy-institutional-host.test.ts",
-    "<rootDir>/src/proxy-platform-host.test.ts",
-    "<rootDir>/src/common/hooks/**/*.test.ts",
-    "<rootDir>/src/features/institutional-auth/utils/webauthn-capability.util.test.ts",
-    "<rootDir>/src/features/institutional-auth/utils/passkey-authentication.util.test.ts",
-  ];
+  const browserTests = ["<rootDir>/src/common/hooks/**/*.test.ts"];
   const sharedConfig = {
     ...projectConfig,
-    transformIgnorePatterns: ["^.+\\.module\\.(css|sass|scss)$"],
+    transformIgnorePatterns: [esmNodeModulesPattern, "^.+\\.module\\.(css|sass|scss)$"],
   };
 
   return {
@@ -52,13 +49,7 @@ async function buildFinalJestConfig() {
         setupFiles: [],
         setupFilesAfterEnv: [],
         testMatch: ["<rootDir>/**/__tests__/**/*.?([mc])[jt]s", "<rootDir>/**/?(*.)+(spec|test).?([mc])[jt]s"],
-        testPathIgnorePatterns: [
-          ...config.testPathIgnorePatterns,
-          "<rootDir>/src/proxy.*test.ts",
-          "<rootDir>/src/common/hooks/",
-          "<rootDir>/src/features/institutional-auth/utils/webauthn-capability.util.test.ts",
-          "<rootDir>/src/features/institutional-auth/utils/passkey-authentication.util.test.ts",
-        ],
+        testPathIgnorePatterns: [...config.testPathIgnorePatterns, "<rootDir>/src/common/hooks/"],
       },
       {
         ...sharedConfig,

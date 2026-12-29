@@ -1,3 +1,4 @@
+import { courseEnrollmentGradeSchema } from "@features/course-enrollments/schemas/course-enrollment-grade.schema";
 import type { CourseEnrollmentAssignmentOptions } from "@features/course-enrollments/types/course-enrollment-assignment-options.types";
 import { validateEnrollmentAssignment } from "@features/course-enrollments/utils/course-enrollment-assignment-validation.util";
 
@@ -103,5 +104,25 @@ describe("validateEnrollmentAssignment", () => {
     const occupied = JSON.parse(JSON.stringify(OPTIONS)) as CourseEnrollmentAssignmentOptions;
     occupied.classes[0].days[0].schedules[0].individualSlots[0].available = false;
     expect(validateEnrollmentAssignment(formData([assignment]), occupied).ok).toBe(false);
+  });
+});
+
+describe("courseEnrollmentGradeSchema", () => {
+  it("accepts valid evaluation and grade with comma or dot decimals", () => {
+    expect(courseEnrollmentGradeSchema.safeParse({ evaluation: "Parcial 1", value: "7,50" }).success).toBe(true);
+    expect(courseEnrollmentGradeSchema.safeParse({ evaluation: "Parcial 1", value: "1" }).success).toBe(true);
+    expect(courseEnrollmentGradeSchema.safeParse({ evaluation: "Parcial 1", value: "10" }).success).toBe(true);
+  });
+
+  it("rejects empty or overly long evaluation", () => {
+    expect(courseEnrollmentGradeSchema.safeParse({ evaluation: "   ", value: 7 }).success).toBe(false);
+    expect(courseEnrollmentGradeSchema.safeParse({ evaluation: "a".repeat(150), value: 7 }).success).toBe(true);
+    expect(courseEnrollmentGradeSchema.safeParse({ evaluation: "a".repeat(151), value: 7 }).success).toBe(false);
+  });
+
+  it("rejects out of range, non-decimal, or >2-decimal grades", () => {
+    for (const value of [0, 10.01, "0x7", "0b111", "1e1", "+8", 7.555, "7,555"]) {
+      expect(courseEnrollmentGradeSchema.safeParse({ evaluation: "Parcial 1", value }).success).toBe(false);
+    }
   });
 });

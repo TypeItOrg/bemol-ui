@@ -1,5 +1,7 @@
 import { publicApiFetch } from "@common/services/public-api-fetch.service";
 
+import { getInstitutionLogoUrl } from "@features/institutions/utils/institution-logo-url.util";
+
 import { GET } from "@app/api/public/institutions/[institutionId]/logo/route";
 
 jest.mock("@common/services/public-api-fetch.service", () => ({ publicApiFetch: jest.fn() }));
@@ -96,3 +98,18 @@ it.each([Buffer.from("RIFF"), Buffer.from("RIFF0000WAVE"), Buffer.from("<html>in
     expect((await get()).status).toBe(503);
   },
 );
+
+it("[L03.logo-cache-fallback] maps opaque logo version to safe same-host public BFF", () => {
+  expect(getInstitutionLogoUrl(id, `/api/v1/institutions/${id}/logo?v=opaque%2Bversion`)).toBe(
+    `/api/public/institutions/${id}/logo?v=opaque%2Bversion`,
+  );
+});
+
+it.each([
+  null,
+  "https://private-storage.example/logo.png",
+  "/files/private.png",
+  "/api/v1/institutions/33333333-3333-4333-8333-333333333333/logo?v=1",
+])("[L03.logo-cache-fallback] does not expose private/provider/other-tenant path %s", (url) => {
+  expect(getInstitutionLogoUrl(id, url)).toBeNull();
+});
