@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
+  checks:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -34,20 +34,122 @@ jobs:
           node-version: "24"
           cache: pnpm
 
+      - name: Cache lint, format, and TypeScript state
+        uses: actions/cache@v5
+        with:
+          path: |
+            .eslintcache
+            .prettiercache
+            tsconfig.tsbuildinfo
+          key: ui-checks-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.mjs', '.prettierrc', 'tsconfig.json') }}-${{ github.sha }}
+          restore-keys: |
+            ui-checks-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.mjs', '.prettierrc', 'tsconfig.json') }}-
+            ui-checks-${{ runner.os }}-
+
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --prefer-offline
 
-      - name: Verify formatting
-        run: pnpm format:check
+      - name: Run format, lint, and typecheck in parallel
+        shell: bash
+        run: |
+          set -uo pipefail
+          pnpm format:check > /tmp/format.log 2>&1 &
+          pid_fmt=$!
+          pnpm lint > /tmp/lint.log 2>&1 &
+          pid_lint=$!
+          pnpm typecheck > /tmp/typecheck.log 2>&1 &
+          pid_tsc=$!
 
-      - name: Lint
-        run: pnpm lint
+          rc=0
+          wait "$pid_fmt" || { echo "::group::format:check failed"; cat /tmp/format.log; echo "::endgroup::"; rc=1; }
+          wait "$pid_lint" || { echo "::group::lint failed"; cat /tmp/lint.log; echo "::endgroup::"; rc=1; }
+          wait "$pid_tsc" || { echo "::group::typecheck failed"; cat /tmp/typecheck.log; echo "::endgroup::"; rc=1; }
+          exit "$rc"
 
-      - name: Check types
-        run: pnpm typecheck
+  test:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Cache Jest transforms
+        uses: actions/cache@v5
+        with:
+          path: .jest-cache
+          key: ui-jest-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'jest.config.mjs', 'jest.setup.ts', 'jest.polyfills.mjs') }}-${{ github.sha }}
+          restore-keys: |
+            ui-jest-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'jest.config.mjs', 'jest.setup.ts', 'jest.polyfills.mjs') }}-
+            ui-jest-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Run tests
-        run: pnpm test --runInBand
+        run: pnpm test --ci --maxWorkers=100% --cacheDirectory=.jest-cache
+
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Cache Next.js build
+        uses: actions/cache@v5
+        with:
+          path: .next/cache
+          key: ui-next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'next.config.ts') }}-${{ github.sha }}
+          restore-keys: |
+            ui-next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'next.config.ts') }}-
+            ui-next-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Build application
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          SKIP_TYPECHECK: "true"
         run: pnpm build
+
+  verify:
+    if: always()
+    needs:
+      - checks
+      - test
+      - build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Require successful verification jobs
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: test "$CHECKS_RESULT" = success && test "$TEST_RESULT" = success && test "$BUILD_RESULT" = success

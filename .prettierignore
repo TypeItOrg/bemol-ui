@@ -1,6 +1,15 @@
 # Ignore artifacts:
+.next/
+.swc/
+.jest-cache/
+.eslintcache
+.prettiercache
+.claude/
 build
 coverage
+next-env.d.ts
+*.tsbuildinfo
 pnpm-lock.yaml
+public/maintenance.html
 .agents/
 docs/
