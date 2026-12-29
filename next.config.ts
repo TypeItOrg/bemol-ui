@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   agentRules: false,
   logging: { serverFunctions: false },
+  typescript: {
+    ignoreBuildErrors: process.env.SKIP_TYPECHECK === "true",
+  },
   images: {
     // Omit image/avif: Cloudflare non-Enterprise ignores Vary: Accept on /_next/image.
     qualities: [75, 90],

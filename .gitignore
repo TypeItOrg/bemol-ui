@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/.jest-cache
+.eslintcache
+.prettiercache
 
 # next.js
 /.next/
