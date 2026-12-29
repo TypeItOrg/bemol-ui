@@ -18,6 +18,7 @@ import { ReportLinkCard } from "@features/institutional-reports/components/repor
 import { ReportLinkList } from "@features/institutional-reports/components/report-link-list";
 import { ReportPreviewEmpty } from "@features/institutional-reports/components/report-preview-empty";
 import { StudentHistoryCard } from "@features/institutional-reports/components/student-history-card";
+import { REPORT_PAGES } from "@features/institutional-reports/constants/report-pages.constants";
 import type { CycleReportOperation } from "@features/institutional-reports/types/cycle-report-operation.types";
 import type { InstitutionalAcademicReport } from "@features/institutional-reports/types/institutional-academic-report.types";
 import { formatApprovedSpacePlan, formatReportCount, getReportHref } from "@features/institutional-reports/utils/academic-report.util";
@@ -103,6 +104,7 @@ export function InstitutionalAcademicDashboard({
           <div className={previews > 1 ? "grid min-w-0 gap-4 @7xl/academic-reports:grid-cols-2" : "grid min-w-0 gap-4"}>
             {showInstruments ? (
               <AcademicReportCard
+                icon={REPORT_PAGES.instruments.icon}
                 title="Instrumentos"
                 description="Estudiantes inscriptos en el ciclo."
                 href={getReportHref({ academicYearId: instruments ? academicYear.id : undefined, report: "instruments" })}
@@ -128,6 +130,7 @@ export function InstitutionalAcademicDashboard({
             ) : null}
             {showTeachers ? (
               <AcademicReportCard
+                icon={REPORT_PAGES.teachers.icon}
                 title="Docentes"
                 description="Estudiantes en sus clases."
                 href={getReportHref({ academicYearId: teachers ? academicYear.id : undefined, report: "teachers" })}
@@ -154,6 +157,7 @@ export function InstitutionalAcademicDashboard({
             {showApprovals ? (
               <AcademicReportCard
                 className={previews === 3 ? "@7xl/academic-reports:col-span-2" : undefined}
+                icon={REPORT_PAGES.approvals.icon}
                 title="Resultados por espacio curricular"
                 description="Aprobados, incluidos los promocionados, y regularizados."
                 href={getReportHref({ academicYearId: approvedSpaces ? academicYear.id : undefined, report: "approvals" })}

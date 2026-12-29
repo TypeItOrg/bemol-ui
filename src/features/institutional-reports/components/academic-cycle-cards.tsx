@@ -17,6 +17,7 @@ export function AcademicCycleCards({ cycle, history }: { cycle: AcademicCycleAct
       <div className="grid min-w-0 gap-4 @4xl/academic-charts:grid-cols-3">
         <AcademicReportCard
           className="@4xl/academic-charts:col-span-2"
+          icon={CalendarRangeIcon}
           title="Matrícula por ciclo lectivo"
           description="Estudiantes inscriptos por ciclo en los últimos seis años."
         >
@@ -32,7 +33,7 @@ export function AcademicCycleCards({ cycle, history }: { cycle: AcademicCycleAct
             />
           )}
         </AcademicReportCard>
-        <AcademicReportCard title="Situación de cursadas" description="En curso, finalizadas y bajas.">
+        <AcademicReportCard icon={ChartPieIcon} title="Situación de cursadas" description="En curso, finalizadas y bajas.">
           {hasEnrollments ? (
             <div className="pt-5">
               <AcademicEnrollmentStatusChart cycle={cycle} />
