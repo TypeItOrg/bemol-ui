@@ -8,6 +8,8 @@ import { ReturnToLink } from "@common/components/navigation/return-to-link";
 import { Button } from "@common/components/ui/button";
 import { DataTableNavigationProvider } from "@common/components/ui/data-table-navigation";
 
+import { DataImportWorkflow } from "@features/data-imports/components/data-import-workflow";
+import { canImport } from "@features/data-imports/utils/import-permission.util";
 import { InstitutionalAccessDenied } from "@features/institutional-auth/components/institutional-access-denied";
 import { InstitutionalBreadcrumb } from "@features/institutional-auth/components/institutional-breadcrumb";
 import { requireInstitutionalUser } from "@features/institutional-auth/services/get-institutional-user.service";
@@ -64,6 +66,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
             </ReturnToLink>
           </Button>
         ) : undefined}
+        {canImport(user, "people-students") && <DataImportWorkflow type="people-students" />}
       </PlatformCollectionActions>
       <DataTableNavigationProvider>
         <PeopleSearchForm

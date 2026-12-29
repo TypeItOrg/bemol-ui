@@ -18,6 +18,9 @@ import {
   parseCourseEnrollmentPaginationParams,
   type CourseEnrollmentSearchParams,
 } from "@features/course-enrollments/utils/course-enrollment-pagination.util";
+import { DataImportWorkflow } from "@features/data-imports/components/data-import-workflow";
+import { fetchImportYears } from "@features/data-imports/services/import-api.service";
+import { canImport } from "@features/data-imports/utils/import-permission.util";
 import { InstitutionalAccessDenied } from "@features/institutional-auth/components/institutional-access-denied";
 import { InstitutionalBreadcrumb } from "@features/institutional-auth/components/institutional-breadcrumb";
 import { requireInstitutionalUser } from "@features/institutional-auth/services/get-institutional-user.service";
@@ -59,12 +62,12 @@ export default async function CourseEnrollmentsPage({
 
   const { page, size, status, academicStatus } = parseCourseEnrollmentPaginationParams(resolvedSearchParams);
 
-  const data = await fetchInstitutionalCourseEnrollments(user.institutionId, {
-    page,
-    size,
-    status,
-    academicStatus,
-  });
+  const canImportEnrollments = canImport(user, "course-enrollments");
+
+  const [data, importYears] = await Promise.all([
+    fetchInstitutionalCourseEnrollments(user.institutionId, { page, size, status, academicStatus }),
+    canImportEnrollments ? fetchImportYears(user.institutionId) : null,
+  ]);
 
   const canCreate = hasInstitutionalPermission(user, INSTITUTIONAL_PERMISSION.COURSE_ENROLLMENT_CREATE);
 
@@ -84,7 +87,7 @@ export default async function CourseEnrollmentsPage({
 
   return (
     <PlatformPageShell title="Cursadas" breadcrumb={<InstitutionalBreadcrumb />} actions={<PlatformPageIcon icon={GraduationCapIcon} />}>
-      {canCreate || canPublishGrades ? (
+      {canCreate || canPublishGrades || canImportEnrollments ? (
         <PlatformCollectionActions className="sm:justify-start">
           {canCreate ? (
             <Button asChild size="lg">
@@ -92,6 +95,7 @@ export default async function CourseEnrollmentsPage({
             </Button>
           ) : null}
           {canPublishGrades ? <BulkPublishGradesButton /> : null}
+          {canImportEnrollments && <DataImportWorkflow type="course-enrollments" years={importYears} />}
         </PlatformCollectionActions>
       ) : null}
       <DataTableNavigationProvider>

@@ -67,6 +67,7 @@ export const COURSE_DAY_LABELS: Record<string, string> = {
 export const COURSE_ENROLLMENT_OPERATION_LABELS: Record<string, string> = {
   APPLICATION_ENROLLMENT: "Inscripción desde solicitud",
   MANUAL_ENROLLMENT: "Alta manual",
+  IMPORTED_ENROLLMENT: "Importación masiva",
   ACADEMIC_STATUS_UPDATE: "Actualización del resultado académico",
   COURSE_FINISHED: "Finalización del curso",
   WITHDRAWN: "Baja voluntaria",
