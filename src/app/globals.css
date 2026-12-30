@@ -311,7 +311,18 @@ input:is([data-slot="input"], [data-slot="input-group-control"]):is(:autofill, :
 
 @layer components {
   [data-slot="table"][data-sticky-actions] {
+    border-collapse: separate;
+    border-spacing: 0;
     background-color: var(--background);
+  }
+
+  [data-slot="table"][data-sticky-actions] > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+    border-bottom: inherit;
+  }
+
+  [data-slot="table"][data-sticky-actions] > tfoot > tr:first-child,
+  [data-slot="table"][data-sticky-actions] > tfoot > tr:first-child > :is(th, td) {
+    border-top: inherit;
   }
 
   [data-slot="table"][data-sticky-actions] > :is(thead, tbody, tfoot) > tr > :is(th, td):first-child:not([colspan]) {
@@ -319,7 +330,6 @@ input:is([data-slot="input"], [data-slot="input-group-control"]):is(:autofill, :
     left: 0;
     z-index: 1;
     background-color: var(--background);
-    box-shadow: 1px 0 0 var(--border);
   }
 
   [data-slot="table"][data-sticky-actions] > thead > tr > th:first-child:not([colspan]) {
